@@ -6,6 +6,11 @@ import {
   analyzeImageWithGemini,
   analyzeARSnapshotWithGemini,
 } from "@/app/actions/gemini-analysis";
+import {
+  isActionResult,
+  isSanitisedServerError,
+  SANITISED_SERVER_MESSAGE,
+} from "@/app/lib/action-result";
 
 /** Deliberate submission only: live camera frames never call a paid/remote model. */
 export function DeepAnalysisButton({
@@ -24,9 +29,18 @@ export function DeepAnalysisButton({
     setError("");
     setMessage("");
     try {
-      const result = anchorId
+      const outcome = anchorId
         ? await analyzeARSnapshotWithGemini(anchorId)
         : await analyzeImageWithGemini(imageId!);
+      if (!isActionResult(outcome) || !outcome.ok) {
+        setError(
+          isActionResult(outcome) && !outcome.ok
+            ? outcome.error
+            : "Analysis failed. Existing findings have been retained.",
+        );
+        return;
+      }
+      const result = outcome.data;
       setMessage(
         `${result.provenance === "gemini" ? `Gemini (${result.model})` : "Heuristic fallback (non-ML)"}: ${result.summary}${result.fallbackReason ? ` ${result.fallbackReason}` : ""}`,
       );
@@ -43,10 +57,11 @@ export function DeepAnalysisButton({
         ].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
       );
     } catch (caught) {
+      const raw = caught instanceof Error ? caught.message : "";
       setError(
-        caught instanceof Error
-          ? caught.message
-          : "Analysis failed. Existing findings have been retained.",
+        raw && isSanitisedServerError(raw)
+          ? SANITISED_SERVER_MESSAGE
+          : raw || "Analysis failed. Existing findings have been retained.",
       );
     } finally {
       setPending(false);

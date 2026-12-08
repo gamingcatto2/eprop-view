@@ -7,6 +7,7 @@ import { scoreToSeverityLevel } from '@/app/lib/ai/severity-scoring'
 import { createClient } from '@/app/lib/supabase/server'
 import { requireRole } from '@/app/lib/dal'
 import { enforceRateLimit } from '@/app/lib/rate-limit'
+import { actionOk, actionRefuse, type ActionResult } from '@/app/lib/action-result'
 import { recordAuditEvent } from '@/app/lib/audit'
 import {
   GEMINI_DATA_NOTICE,
@@ -189,7 +190,10 @@ async function runHeuristicFallback(
     .limit(1)
     .maybeSingle()
 
-  if (modelError) throw modelError
+  if (modelError) {
+    console.error('Heuristic fallback model lookup failed:', modelError)
+    throw new Error('Gemini is unavailable and fallback configuration could not be loaded. Existing findings have been retained.')
+  }
   if (!model) throw new Error('Gemini is unavailable and no active heuristic configuration exists. Existing findings have been retained.')
 
   const { runDetection } = await import('@/app/lib/ai/inference-worker')
@@ -199,7 +203,10 @@ async function runHeuristicFallback(
     p_image_id: imageId, p_actor_id: userId, p_provenance: 'heuristic', p_job_id: null, p_model_id: model.id,
     p_rows: result.detections.map(detection => ({ ...detection, model_id: model.id })),
   })
-  if (insertError) throw insertError
+  if (insertError) {
+    console.error('commit_image_analysis (heuristic) failed:', insertError)
+    throw new Error('Analysis results could not be saved. Existing findings have been retained.')
+  }
 
   return inserted.detections as AIDamageDetection[]
 }
@@ -216,14 +223,22 @@ export interface DeepAnalysisResult {
   fallbackReason?: string
 }
 
-export async function analyzeImageWithGemini(imageId: string): Promise<DeepAnalysisResult> {
+export async function analyzeImageWithGemini(imageId: string): Promise<ActionResult<DeepAnalysisResult>> {
   const { userId, role } = await requireRole(['inspector', 'engineer', 'admin'])
-  const parsedImageId = z.string().uuid().parse(imageId)
+  const parsed = z.string().uuid().safeParse(imageId)
+  if (!parsed.success) return actionRefuse('Invalid image id.')
+  const parsedImageId = parsed.data
 
   // Deliberate-action budgets: a per-minute guard plus a daily quota that
   // matches the free tier so the demo degrades instead of failing hard.
-  await enforceRateLimit(`gemini:minute:${userId}`, 5, 60)
-  await enforceRateLimit(`gemini:day:${userId}`, 20, 86_400)
+  try {
+    await enforceRateLimit(`gemini:minute:${userId}`, 5, 60)
+    await enforceRateLimit(`gemini:day:${userId}`, 20, 86_400)
+  } catch (error) {
+    return actionRefuse(
+      error instanceof Error ? error.message : 'Deep AI analysis rate limit exceeded. Please try again later.'
+    )
+  }
 
   const supabase = await createClient()
   const { data: image, error: imageError } = await supabase
@@ -232,17 +247,17 @@ export async function analyzeImageWithGemini(imageId: string): Promise<DeepAnaly
     .eq('id', parsedImageId)
     .single()
 
-  if (imageError || !image) throw new Error('Inspection image not found')
+  if (imageError || !image) return actionRefuse('Inspection image not found.')
 
   const inspection = image.inspections as { lead_inspector_id?: string } | null
   if (
     role === 'inspector' &&
     inspection?.lead_inspector_id !== userId
   ) {
-    throw new Error('Access denied: inspectors may only analyse their assigned inspections.')
+    return actionRefuse('Access denied: inspectors may only analyse their assigned inspections.')
   }
 
-  if (!image.storage_path) throw new Error('This image has no stored file to analyse.')
+  if (!image.storage_path) return actionRefuse('This image has no stored file to analyse.')
 
   const location = resolveEvidenceLocation(image)
   const prompt = [
@@ -257,7 +272,7 @@ export async function analyzeImageWithGemini(imageId: string): Promise<DeepAnaly
   ].join(' ')
 
   const { data: blob, error: downloadError } = await supabase.storage.from(location.bucket).download(location.path)
-  if (downloadError || !blob) throw new Error('Stored image could not be read.')
+  if (downloadError || !blob) return actionRefuse('Stored image could not be read.')
 
   let result: DeepAnalysisResult
 
@@ -282,23 +297,43 @@ export async function analyzeImageWithGemini(imageId: string): Promise<DeepAnaly
     const { data: inserted, error: insertError } = await createServiceClient().rpc('commit_image_analysis', {
       p_image_id: parsedImageId, p_actor_id: userId, p_provenance: 'gemini', p_rows: rows, p_job_id: null, p_model_id: null,
     })
-    if (insertError) throw insertError
+    if (insertError) {
+      console.error('commit_image_analysis (gemini) failed:', insertError)
+      return actionRefuse('Analysis results could not be saved. Existing findings have been retained.')
+    }
     result = { provenance: 'gemini', model, detections: inserted.detections as AIDamageDetection[], summary: value.summary }
 
   } catch (error) {
     const unavailable = error instanceof GeminiUnavailableError
     if (!unavailable || error.code === 'invalid_response') {
-      // A malformed response is a real defect, not a quota problem. Surface it.
-      throw error
+      // A malformed response is a real defect, not a quota problem. Surface it cleanly.
+      console.error('Deep AI analysis failed:', error)
+      if (error instanceof z.ZodError || (unavailable && error.code === 'invalid_response')) {
+        return actionRefuse('Deep AI analysis returned an invalid response. Existing findings have been retained.')
+      }
+      return actionRefuse(
+        error instanceof Error
+          ? error.message
+          : 'Deep AI analysis failed. Existing findings have been retained.'
+      )
     }
 
-    const detections = await runHeuristicFallback(parsedImageId, blob, userId)
-    result = {
-      provenance: 'heuristic',
-      model: null,
-      detections,
-      summary: 'Gemini was unavailable, so the deterministic heuristic produced this result.',
-      fallbackReason: error.message,
+    try {
+      const detections = await runHeuristicFallback(parsedImageId, blob, userId)
+      result = {
+        provenance: 'heuristic',
+        model: null,
+        detections,
+        summary: 'Gemini was unavailable, so the deterministic heuristic produced this result.',
+        fallbackReason: error.message,
+      }
+    } catch (fallbackError) {
+      console.error('Heuristic fallback failed:', fallbackError)
+      return actionRefuse(
+        fallbackError instanceof Error
+          ? fallbackError.message
+          : 'Gemini was unavailable and heuristic fallback failed. Existing findings have been retained.'
+      )
     }
   }
 
@@ -315,7 +350,7 @@ export async function analyzeImageWithGemini(imageId: string): Promise<DeepAnaly
     },
   })
 
-  return result
+  return actionOk(result)
 }
 
 // -----------------------------------------------------------------
@@ -544,33 +579,41 @@ export async function draftReportNarrative(
 }
 
 /** Analyse an actual saved AR photograph; session-only XR points have no pixels. */
-export async function analyzeARSnapshotWithGemini(anchorId: string): Promise<DeepAnalysisResult> {
+export async function analyzeARSnapshotWithGemini(anchorId: string): Promise<ActionResult<DeepAnalysisResult>> {
   const { userId, role } = await requireRole(['inspector', 'engineer', 'admin'])
+  const parsedAnchorId = z.string().uuid().safeParse(anchorId)
+  if (!parsedAnchorId.success) return actionRefuse('Invalid inspection record id.')
   const supabase = await createClient()
   const { data: anchor, error } = await supabase.from('ar_anchors')
     .select('id, inspection_id, snapshot_path, snapshot_bucket, ar_sessions(started_by)')
-    .eq('id', z.string().uuid().parse(anchorId)).single()
-  if (error || !anchor?.snapshot_path) throw new Error('This point has no saved camera photograph to analyse.')
+    .eq('id', parsedAnchorId.data).single()
+  if (error || !anchor?.snapshot_path) return actionRefuse('This point has no saved camera photograph to analyse.')
   const session = anchor.ar_sessions as { started_by?: string } | null
-  if (role === 'inspector' && session?.started_by !== userId) throw new Error('Only your own saved photographs may be analysed.')
+  if (role === 'inspector' && session?.started_by !== userId) return actionRefuse('Only your own saved photographs may be analysed.')
   const location = resolveEvidenceLocation(anchor)
   const service = createServiceClient()
   const { data: existing, error: readError } = await service.from('inspection_images').select('id').eq('source_anchor_id', anchor.id).maybeSingle()
-  if (readError) throw readError
+  if (readError) {
+    console.error('Failed to look up AR snapshot image row:', readError)
+    return actionRefuse('Captured photograph could not be linked to its inspection.')
+  }
   let imageId: string | undefined = existing?.id
   if (!imageId) {
     const { data: inserted, error: insertError } = await service.from('inspection_images').upsert({
       source_anchor_id: anchor.id, inspection_id: anchor.inspection_id, storage_bucket: location.bucket,
       storage_path: location.path, caption: 'Captured scan photograph', uploader_id: userId,
     }, { onConflict: 'source_anchor_id', ignoreDuplicates: true }).select('id').maybeSingle()
-    if (insertError) throw insertError
+    if (insertError) {
+      console.error('Failed to link AR snapshot to inspection_images:', insertError)
+      return actionRefuse('Captured photograph could not be linked to its inspection.')
+    }
     imageId = inserted?.id
     if (!imageId) {
       const { data: concurrent } = await service.from('inspection_images').select('id').eq('source_anchor_id', anchor.id).single()
       imageId = concurrent?.id
     }
   }
-  if (!imageId) throw new Error('Captured photograph could not be linked to its inspection.')
+  if (!imageId) return actionRefuse('Captured photograph could not be linked to its inspection.')
   return analyzeImageWithGemini(imageId)
 }
 

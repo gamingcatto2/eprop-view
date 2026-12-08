@@ -9,7 +9,13 @@ const imageId = '11111111-1111-4111-8111-111111111111'
 const userId = '22222222-2222-4222-8222-222222222222'
 const input: Parameters<typeof import('../actions/gemini-analysis').suggestRepairCost>[0] = { damageType: 'crack', severity: 'medium', elementType: 'column', context: 'Measured surface crack; quantities require a site visit.' }
 
-function actions(response: unknown, unavailable = false, modelAvailable = false, owner: string | null = userId) {
+function actions(
+  response: unknown,
+  unavailable = false,
+  modelAvailable = false,
+  owner: string | null = userId,
+  rpcError: { code: string; message: string } | null = null,
+) {
   class UnavailableError extends Error { code = "transport" }
   let writes = 0
   let downloads = 0
@@ -17,6 +23,7 @@ function actions(response: unknown, unavailable = false, modelAvailable = false,
     rpc: async (_name:string,args:{p_rows?:Record<string,unknown>[];p_provenance:string}) => {
       writes++
       assert.equal(_name, 'commit_image_analysis')
+      if (rpcError) return { data: null, error: rpcError }
       return {data:{detections:(args.p_rows??[]).map(row=>({...row,id:imageId,provenance:args.p_provenance}))},error:null}
     },
     from: (table: string) => {
@@ -71,22 +78,27 @@ test('recommendation and narrative output identify actual Gemini provenance', as
 
 test('rejects invalid bounding boxes before any detection mutation', async () => {
   const { api, writes } = actions({ damage_type: 'crack', severity: 'medium', severity_score: 50, confidence: 0.7, summary: 'Visible surface discontinuity.', crack_width_mm: null, bbox: { x: 0.8, y: 0.2, width: 0.5, height: 0.4 } })
-  await assert.rejects(api.analyzeImageWithGemini(imageId))
+  const outcome = await api.analyzeImageWithGemini(imageId)
+  assert.equal(outcome.ok, false)
+  assert.match(outcome.error, /invalid response/i)
   assert.equal(writes(), 0)
 })
 
 test('uncalibrated images cannot create physical crack-width readings', async () => {
   const { api, writes } = actions({ damage_type: 'crack', severity: 'medium', severity_score: 50, confidence: 0.7, summary: 'Visible surface discontinuity.', crack_width_mm: 3.5, bbox: null })
-  await assert.rejects(api.analyzeImageWithGemini(imageId))
+  const outcome = await api.analyzeImageWithGemini(imageId)
+  assert.equal(outcome.ok, false)
+  assert.match(outcome.error, /invalid response/i)
   assert.equal(writes(), 0)
 })
 
 test('valid vision result is saved as Gemini output, with no fabricated measurement',async()=>{
  const {api,writes}=actions({damage_type:'crack',severity:'medium',severity_score:50,confidence:0.7,summary:'Visible surface discontinuity; measure it during field review.',crack_width_mm:null,bbox:{x:0.1,y:0.1,width:0.2,height:0.4}})
- const result=await api.analyzeImageWithGemini(imageId)
- assert.equal(result.provenance,'gemini')
- assert.equal(result.detections[0].damage_type,'crack')
- assert.equal(result.detections[0].crack_width_mm,undefined)
+ const outcome=await api.analyzeImageWithGemini(imageId)
+ assert.equal(outcome.ok,true)
+ assert.equal(outcome.data.provenance,'gemini')
+ assert.equal(outcome.data.detections[0].damage_type,'crack')
+ assert.equal(outcome.data.detections[0].crack_width_mm,undefined)
  assert.ok(writes()>0)
 })
 
@@ -108,30 +120,50 @@ test('no observed defect does not produce a repair quotation', async () => {
 
 test('negative vision result persists no new defect rows', async () => {
   const { api } = actions({ damage_type: 'none', severity: 'low', severity_score: 0, confidence: 0.7, summary: 'No visible defect pattern in this photograph.', crack_width_mm: null, bbox: null })
-  const result = await api.analyzeImageWithGemini(imageId)
-  assert.equal(result.provenance, 'gemini')
-  assert.equal(result.detections.length, 0)
+  const outcome = await api.analyzeImageWithGemini(imageId)
+  assert.equal(outcome.ok, true)
+  assert.equal(outcome.data.provenance, 'gemini')
+  assert.equal(outcome.data.detections.length, 0)
 })
 
 
 test('missing fallback configuration cannot masquerade as a successful empty analysis', async () => {
   const { api, writes } = actions({}, true)
-  await assert.rejects(api.analyzeImageWithGemini(imageId), /no active heuristic configuration/)
+  const outcome = await api.analyzeImageWithGemini(imageId)
+  assert.equal(outcome.ok, false)
+  assert.match(outcome.error, /no active heuristic configuration/)
   assert.equal(writes(), 0)
 })
 
 test('a provider outage finishes a local run from the same downloaded pixels', async () => {
   const { api, writes, downloads } = actions({}, true, true)
-  const result = await api.analyzeImageWithGemini(imageId)
-  assert.equal(result.provenance, 'heuristic')
-  assert.deepEqual(result.detections, [])
+  const outcome = await api.analyzeImageWithGemini(imageId)
+  assert.equal(outcome.ok, true)
+  assert.equal(outcome.data.provenance, 'heuristic')
+  assert.deepEqual(outcome.data.detections, [])
   assert.equal(downloads(), 1)
   assert.equal(writes(), 1)
 })
 
 test('an inspector needs an assigned inspection before its photo can be processed', async () => {
   const { api, downloads, writes } = actions({}, false, false, null)
-  await assert.rejects(api.analyzeImageWithGemini(imageId), /assigned inspections/)
+  const outcome = await api.analyzeImageWithGemini(imageId)
+  assert.equal(outcome.ok, false)
+  assert.match(outcome.error, /assigned inspections/)
   assert.equal(downloads(), 0)
   assert.equal(writes(), 0)
+})
+
+test('persistence RPC failures return a structured refusal instead of throwing a raw DB error', async () => {
+  const { api } = actions(
+    { damage_type: 'crack', severity: 'medium', severity_score: 50, confidence: 0.7, summary: 'Visible surface discontinuity; measure it during field review.', crack_width_mm: null, bbox: { x: 0.1, y: 0.1, width: 0.2, height: 0.4 } },
+    false,
+    false,
+    userId,
+    { code: 'PGRST202', message: 'Could not find the function public.commit_image_analysis in the schema cache' },
+  )
+  const outcome = await api.analyzeImageWithGemini(imageId)
+  assert.equal(outcome.ok, false)
+  assert.match(outcome.error, /could not be saved/i)
+  assert.doesNotMatch(outcome.error, /PGRST202/)
 })
