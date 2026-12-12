@@ -39,7 +39,7 @@ export function DemoDataPanel() {
   return (
     <Panel
       title="Demo Data"
-      description="Populates the preview database with one site, three inspections, imagery, detections, field tests, checklists and a signed report."
+      description="Populates the preview database with one site, three inspections, imagery, detections, field tests, checklists, a signed report and demo hazard map layers. If the demo site already exists, only its hazard layers are refreshed."
     >
       {availability == null && <p className="text-xs text-slate-500 font-medium">Checking availability…</p>}
 

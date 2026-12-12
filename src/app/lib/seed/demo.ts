@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { seedDemoHazardZones } from './demo-hazards'
 
 /**
  * Demo dataset for the preview environment.
@@ -7,8 +8,9 @@ import type { SupabaseClient } from '@supabase/supabase-js'
  * a building with movement readings, field tests, ground conditions, checklists,
  * detections that can be classified, and a report with a signed recommendation.
  *
- * Idempotent: if the demo project already exists the function reports that and
- * writes nothing. It never deletes anything.
+ * Idempotent: if the demo project already exists, only its demo hazard map
+ * layers are upserted (the same rows every time) and nothing else is written.
+ * It never deletes anything.
  */
 
 export const DEMO_PROJECT_NAME = 'Northgate Riverside Complex'
@@ -56,9 +58,10 @@ export async function seedDemoData(supabase: SupabaseClient): Promise<SeedResult
     .maybeSingle()
 
   if (existing) {
+    counts.hazard_zones = await seedDemoHazardZones(supabase, existing.id)
     return {
-      seeded: false,
-      reason: `"${DEMO_PROJECT_NAME}" already exists, so nothing was written. Remove that project first if you want a fresh seed.`,
+      seeded: true,
+      reason: `"${DEMO_PROJECT_NAME}" already exists, so only its demo hazard map layers were refreshed. Remove that project first if you want a fresh seed.`,
       counts,
     }
   }
@@ -620,6 +623,8 @@ export async function seedDemoData(supabase: SupabaseClient): Promise<SeedResult
     assessed_date: isoDaysAgo(120),
   })
   if (!environmentalError) counts.environmental = 1
+
+  counts.hazard_zones = await seedDemoHazardZones(supabase, project.id)
 
   return { seeded: true, counts }
 }
