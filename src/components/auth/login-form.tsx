@@ -16,6 +16,13 @@ export function LoginForm() {
     queryClient.clear()
   }, [queryClient])
 
+  useEffect(() => {
+    if (state?.error) {
+      setPassword('')
+      setShowPassword(false)
+    }
+  }, [state])
+
   const hasError = !!state?.error
 
   return (

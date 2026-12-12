@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import type { AIModel, AIDamageDetection, BoundingBox } from '@/app/types'
 import { calculateDefectSeverity } from './severity-scoring'
 import { isTrainedCrackDetector } from './registry'
@@ -72,7 +73,8 @@ async function loadRuntime(): Promise<typeof import('onnxruntime-web')> {
     runtimePromise = (async () => {
       const ort = await import('onnxruntime-web')
       ort.env.wasm.numThreads = 1
-      ort.env.wasm.wasmPaths = `${path.join(process.cwd(), 'node_modules', 'onnxruntime-web', 'dist')}${path.sep}`
+      const wasmDir = path.join(process.cwd(), 'node_modules', 'onnxruntime-web', 'dist')
+      ort.env.wasm.wasmPaths = `${pathToFileURL(wasmDir).href}/`
       return ort
     })()
     runtimePromise.catch(() => { runtimePromise = null })

@@ -262,6 +262,7 @@ export interface AIDamageDetection {
   is_rejected?: boolean
   id: string
   image_id: string
+  project_id?: string
   model_id: string | null
   damage_type: DamageType
   severity: SeverityLevel
@@ -358,6 +359,7 @@ export interface ARAnchor {
   id: string
   session_id: string
   inspection_id: string
+  project_id?: string
   detection_id: string | null
   label: string
   damage_type: DamageType | null

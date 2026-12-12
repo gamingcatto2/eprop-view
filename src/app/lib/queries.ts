@@ -1,5 +1,6 @@
 'use client'
 
+import { createContext, useContext } from 'react'
 import { getSettlementOverview } from '@/app/actions/structural'
 import { useQuery } from '@tanstack/react-query'
 import { createClient } from './supabase/client'
@@ -193,9 +194,10 @@ export function useEnvironmentalRisk(projectId: string) {
   })
 }
 
-export function useRiskHotspots(projectId?: string) {
+export function useRiskHotspots(projectId?: string, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ['risk-hotspots', projectId],
+    enabled: options?.enabled ?? true,
     queryFn: async (): Promise<RiskHotspot[]> => {
 
       let query = getClient().from('risk_hotspots').select('*').order('severity', { ascending: false })
@@ -274,7 +276,12 @@ export function useGeospatialZones(projectId?: string) {
     queryKey: ['geospatial-zones', projectId],
     queryFn: async (): Promise<GeospatialZone[]> => {
       let query = getClient().from('geospatial_zones').select('*').order('name', { ascending: true })
-      if (projectId) query = query.eq('project_id', projectId)
+      if (projectId) {
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(projectId)) {
+          throw new Error('Invalid project id')
+        }
+        query = query.or(`project_id.eq.${projectId},project_id.is.null`)
+      }
       const { data, error } = await query
       if (error) throw error
       return (data || []).map((z: any) => ({
@@ -450,9 +457,14 @@ export function useUnreadAssetNotifications() {
   })
 }
 
+const InitialProfileContext = createContext<Profile | null>(null)
+export const InitialProfileProvider = InitialProfileContext.Provider
+
 export function useProfile() {
+  const initialProfile = useContext(InitialProfileContext)
   return useQuery({
     queryKey: ['profile'],
+    initialData: initialProfile ?? undefined,
     queryFn: async (): Promise<Profile> => {
       const { data: authData, error: authError } = await getClient().auth.getUser()
       if (authError || !authData.user) {
@@ -482,9 +494,8 @@ export function useProfile() {
         is_active: data.is_active !== false,
       }
     },
-    staleTime: 0,
-    gcTime: 0,
-    refetchOnMount: 'always',
+    staleTime: 1000 * 60 * 5,
+    gcTime: 1000 * 60 * 10,
   })
 }
 
@@ -703,9 +714,9 @@ export function useReport(reportId?: string) {
 
 
 
-export function useSettlementOverview() {
+export function useSettlementOverview(projectId?: string) {
   return useQuery({
-    queryKey: ['settlement-overview'],
-    queryFn: async () => getSettlementOverview(),
+    queryKey: ['settlement-overview', projectId],
+    queryFn: async () => getSettlementOverview(projectId),
   })
 }

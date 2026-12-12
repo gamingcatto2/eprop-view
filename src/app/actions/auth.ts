@@ -30,8 +30,6 @@ const signupSchema = z.object({
 })
 
 export async function login(prevState: unknown, formData: FormData) {
-  const supabase = await createClient()
-
   const validated = loginSchema.safeParse({
     email: formData.get('email'),
     password: formData.get('password'),
@@ -43,7 +41,10 @@ export async function login(prevState: unknown, formData: FormData) {
     return { error: firstError ?? 'Invalid form data' }
   }
 
-  const budgetError = await checkAuthBudget('login', validated.data.email)
+  const [supabase, budgetError] = await Promise.all([
+    createClient(),
+    checkAuthBudget('login', validated.data.email),
+  ])
   if (budgetError) return { error: budgetError }
 
   const { data: authData, error } = await supabase.auth.signInWithPassword({
@@ -76,8 +77,6 @@ export async function login(prevState: unknown, formData: FormData) {
 }
 
 export async function signup(prevState: unknown, formData: FormData) {
-  const supabase = await createClient()
-
   const validated = signupSchema.safeParse({
     email: formData.get('email'),
     password: formData.get('password'),
@@ -89,7 +88,10 @@ export async function signup(prevState: unknown, formData: FormData) {
     return { error: firstError ?? 'Invalid form data' }
   }
 
-  const budgetError = await checkAuthBudget('signup', validated.data.email)
+  const [supabase, budgetError] = await Promise.all([
+    createClient(),
+    checkAuthBudget('signup', validated.data.email),
+  ])
   if (budgetError) return { error: budgetError }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'

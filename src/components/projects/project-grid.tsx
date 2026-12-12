@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
@@ -8,19 +8,47 @@ import {
   Archive,
   ArchiveRestore,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+  List,
   MapPin,
   Pencil,
   Plus,
+  Search,
   Trash2,
   X,
 } from 'lucide-react'
-import { useInspections, useProfile, useProjects, useReports } from '@/app/lib/queries'
+import { useInspections, useProfile, useProjects, useReports, useStaffProfiles } from '@/app/lib/queries'
 import { createProject, deleteProject, setProjectArchived, updateProject } from '@/app/actions/projects'
+import { paginateItems, resolveFocusedItemPage, resolveProjectPersonnel } from '@/app/lib/ui-helpers'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { ProjectLocationPicker } from '@/components/projects/project-location-picker'
 import type { Project } from '@/app/types'
 
-type FilterKey = 'all' | 'active' | 'completed' | 'on_hold' | 'archived'
+type FilterKey = 'all' | 'active' | 'completed' | 'on_hold' | 'cancelled' | 'archived'
+type ViewMode = 'cards' | 'table'
+
+const CARDS_PER_PAGE = 9
+const ROWS_PER_PAGE = 15
+
+function filterProjects(list: Project[], statusFilter: FilterKey, searchQuery: string): Project[] {
+  const byStatus =
+    statusFilter === 'archived'
+      ? list.filter((p) => Boolean(p.archived_at))
+      : statusFilter === 'all'
+        ? list.filter((p) => !p.archived_at)
+        : list.filter((p) => !p.archived_at && p.status === statusFilter)
+
+  const q = searchQuery.trim().toLowerCase()
+  if (!q) return byStatus
+  return byStatus.filter(
+    (p) =>
+      p.name.toLowerCase().includes(q) ||
+      (p.location ?? '').toLowerCase().includes(q) ||
+      (p.description ?? '').toLowerCase().includes(q)
+  )
+}
 
 export function ProjectGrid() {
   const searchParams = useSearchParams()
@@ -31,10 +59,15 @@ export function ProjectGrid() {
   const { data: allProjects, isLoading, isError } = useProjects({ includeArchived: true })
   const { data: inspections } = useInspections()
   const { data: reports } = useReports()
+  const { data: staffProfiles } = useStaffProfiles()
 
   const isAdmin = profile?.role === 'admin'
+  const focusedProjectId = searchParams.get('project') ?? ''
 
   const [statusFilter, setStatusFilter] = useState<FilterKey>('all')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [viewMode, setViewMode] = useState<ViewMode>('cards')
+  const [page, setPage] = useState(1)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Project | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Project | null>(null)
@@ -50,6 +83,10 @@ export function ProjectGrid() {
   const [formError, setFormError] = useState<string | null>(null)
   const [bannerMessage, setBannerMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
   const [actionId, setActionId] = useState<string | null>(null)
+
+  // Map deep-link focus runs once per ?project=<id>; these refs keep it from overriding later clicks
+  const focusHandledRef = useRef<string | null>(null)
+  const pendingScrollRef = useRef<string | null>(null)
 
   // Open create modal automatically when navigated via /projects?create=1
   useEffect(() => {
@@ -93,7 +130,7 @@ export function ProjectGrid() {
   const invalidateProjectCaches = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['projects'] }),
-      queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] }),
+      queryClient.invalidateQueries({ queryKey: ['stats'] }),
     ])
   }
 
@@ -196,17 +233,80 @@ export function ProjectGrid() {
       active: nonArchived.filter((p) => p.status === 'active').length,
       completed: nonArchived.filter((p) => p.status === 'completed').length,
       on_hold: nonArchived.filter((p) => p.status === 'on_hold').length,
+      cancelled: nonArchived.filter((p) => p.status === 'cancelled').length,
       archived: list.filter((p) => Boolean(p.archived_at)).length,
     }
   }, [allProjects])
 
-  const filteredProjects = useMemo(() => {
-    const list = allProjects ?? []
-    if (statusFilter === 'archived') return list.filter((p) => Boolean(p.archived_at))
-    const nonArchived = list.filter((p) => !p.archived_at)
-    if (statusFilter === 'all') return nonArchived
-    return nonArchived.filter((p) => p.status === statusFilter)
-  }, [allProjects, statusFilter])
+  const filteredProjects = useMemo(
+    () => filterProjects(allProjects ?? [], statusFilter, searchQuery),
+    [allProjects, statusFilter, searchQuery]
+  )
+
+  const pageSize = viewMode === 'cards' ? CARDS_PER_PAGE : ROWS_PER_PAGE
+
+  const pagination = useMemo(
+    () => paginateItems(filteredProjects, page, pageSize),
+    [filteredProjects, page, pageSize]
+  )
+
+  // A project deep-linked from the Dashboard map (?project=<id>) is brought into view once per id:
+  // pick a filter that shows it, jump to its page, then scroll to it. Later filter and pagination
+  // clicks are left alone; clearing the highlight resets the guard.
+  useEffect(() => {
+    if (!focusedProjectId) {
+      focusHandledRef.current = null
+      pendingScrollRef.current = null
+      return
+    }
+    if (focusHandledRef.current === focusedProjectId || !allProjects?.length) return
+    const target = allProjects.find((p) => p.id === focusedProjectId)
+    if (!target) return
+    focusHandledRef.current = focusedProjectId
+
+    let nextFilter: FilterKey = statusFilter
+    if (target.archived_at) {
+      nextFilter = 'archived'
+    } else if (statusFilter !== 'all' && statusFilter !== target.status) {
+      nextFilter = 'all'
+    }
+
+    let nextQuery = searchQuery
+    let visible = filterProjects(allProjects, nextFilter, nextQuery)
+    if (!visible.some((p) => p.id === target.id)) {
+      nextQuery = ''
+      visible = filterProjects(allProjects, nextFilter, nextQuery)
+    }
+
+    if (nextFilter !== statusFilter) setStatusFilter(nextFilter)
+    if (nextQuery !== searchQuery) setSearchQuery(nextQuery)
+    setPage(resolveFocusedItemPage(visible, target.id, pageSize) ?? 1)
+    pendingScrollRef.current = target.id
+  }, [focusedProjectId, allProjects, statusFilter, searchQuery, pageSize])
+
+  // Scroll the focused project into view once its card/row is rendered
+  useEffect(() => {
+    const targetId = pendingScrollRef.current
+    if (!targetId) return
+    const timer = setTimeout(() => {
+      const element = document.getElementById(`project-card-${targetId}`)
+      if (!element) return
+      pendingScrollRef.current = null
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 80)
+    return () => clearTimeout(timer)
+  }, [focusedProjectId, pagination.items, viewMode])
+
+  const personnelByProject = useMemo(() => {
+    const map = new Map<string, { engineers: string[]; inspectors: string[] }>()
+    for (const project of allProjects ?? []) {
+      map.set(
+        project.id,
+        resolveProjectPersonnel(project.id, inspections ?? [], reports ?? [], staffProfiles ?? [])
+      )
+    }
+    return map
+  }, [allProjects, inspections, reports, staffProfiles])
 
   const inspectionCounts = useMemo(() => {
     const map = new Map<string, number>()
@@ -250,6 +350,7 @@ export function ProjectGrid() {
     { key: 'active', label: 'Active' },
     { key: 'completed', label: 'Completed' },
     { key: 'on_hold', label: 'On hold' },
+    { key: 'cancelled', label: 'Cancelled' },
     { key: 'archived', label: 'Archived' },
   ]
 
@@ -294,23 +395,98 @@ export function ProjectGrid() {
         </div>
       )}
 
-      {/* Clean Status Filter Bar */}
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter projects by status">
-        {filterTabs.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setStatusFilter(tab.key)}
-            aria-pressed={statusFilter === tab.key}
-            className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold tabular-nums transition-colors ${
-              statusFilter === tab.key
-                ? 'bg-slate-900 text-white'
-                : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
-            }`}
+      {/* Clean Status Filter Bar + Instant Search + Cards/Table View Switcher */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter projects by status">
+          {filterTabs.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => {
+                setStatusFilter(tab.key)
+                setPage(1)
+              }}
+              aria-pressed={statusFilter === tab.key}
+              className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold tabular-nums transition-colors ${
+                statusFilter === tab.key
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {tab.label} ({counts[tab.key]})
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {focusedProjectId && (
+            <button
+              type="button"
+              onClick={() => {
+                focusHandledRef.current = null
+                pendingScrollRef.current = null
+                router.replace('/projects', { scroll: false })
+              }}
+              className="inline-flex items-center gap-1 rounded-lg bg-primary/10 border border-primary/20 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/15 min-h-[38px]"
+            >
+              <span>Highlighted from map</span>
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
+          <div className="relative flex-1 sm:w-64 sm:flex-initial">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value)
+                setPage(1)
+              }}
+              placeholder="Search project or location…"
+              aria-label="Search projects"
+              className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-1.5 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none min-h-[38px]"
+            />
+          </div>
+
+          <div
+            className="inline-flex items-center rounded-lg border border-slate-300 bg-white p-0.5"
+            role="group"
+            aria-label="Project layout view"
           >
-            {tab.label} ({counts[tab.key]})
-          </button>
-        ))}
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode('cards')
+                setPage(1)
+              }}
+              aria-pressed={viewMode === 'cards'}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors min-h-[32px] ${
+                viewMode === 'cards'
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Cards</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode('table')
+                setPage(1)
+              }}
+              aria-pressed={viewMode === 'table'}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors min-h-[32px] ${
+                viewMode === 'table'
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Table</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       {isLoading && (
@@ -350,20 +526,27 @@ export function ProjectGrid() {
         </div>
       )}
 
-      {!isLoading && !isError && filteredProjects.length > 0 && (
+      {!isLoading && !isError && filteredProjects.length > 0 && viewMode === 'cards' && (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {filteredProjects.map((project) => {
+          {pagination.items.map((project) => {
             const inspectionsCount = inspectionCounts.get(project.id) ?? 0
             const reportsCount = reportCounts.get(project.id) ?? 0
             const criticalCount = criticalReportCounts.get(project.id) ?? 0
             const lastInspection = latestInspectionDate.get(project.id)
             const hasPin = project.latitude != null && project.longitude != null
             const isBusy = actionId === project.id
+            const isFocused = focusedProjectId === project.id
+            const personnel = personnelByProject.get(project.id) ?? { engineers: [], inspectors: [] }
 
             return (
               <article
+                id={`project-card-${project.id}`}
                 key={project.id}
-                className="bg-white p-5 sm:p-6 rounded-lg border border-slate-200 flex flex-col justify-between gap-5 min-w-0 hover:border-slate-300 transition-colors"
+                className={`bg-white p-5 sm:p-6 rounded-lg border flex flex-col justify-between gap-5 min-w-0 transition-all ${
+                  isFocused
+                    ? 'border-primary ring-2 ring-primary/30 bg-primary/[0.01]'
+                    : 'border-slate-200 hover:border-slate-300'
+                }`}
               >
                 {/* Card Header */}
                 <div className="space-y-3">
@@ -437,6 +620,22 @@ export function ProjectGrid() {
                     </div>
                   </Link>
                 </div>
+
+                {/* Formal Role-Labeled Personnel Accountability (2.2.6) */}
+                <dl className="rounded-lg bg-slate-50/80 border border-slate-200/70 px-3.5 py-2.5 space-y-1.5 text-xs">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt className="font-semibold text-slate-500 shrink-0">Engineering</dt>
+                    <dd className="font-medium text-slate-800 text-right truncate">
+                      {personnel.engineers.length > 0 ? personnel.engineers.join(', ') : 'Unassigned'}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt className="font-semibold text-slate-500 shrink-0">Field inspection</dt>
+                    <dd className="font-medium text-slate-800 text-right truncate">
+                      {personnel.inspectors.length > 0 ? personnel.inspectors.join(', ') : 'Unassigned'}
+                    </dd>
+                  </div>
+                </dl>
 
                 {/* Metadata + Shortcuts + Admin Actions */}
                 <div className="space-y-3">
@@ -513,6 +712,190 @@ export function ProjectGrid() {
               </article>
             )
           })}
+        </div>
+      )}
+
+      {/* Compact Engineering Registry Table View for Multi-Project Scale (2.2.4) */}
+      {!isLoading && !isError && filteredProjects.length > 0 && viewMode === 'table' && (
+        <div className="bg-white rounded-lg border border-slate-200 overflow-x-auto">
+          <table className="w-full text-left text-xs sm:text-sm responsive-table">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
+                <th scope="col" className="px-4 py-3">Project &amp; location</th>
+                <th scope="col" className="px-3 py-3">Status</th>
+                <th scope="col" className="px-3 py-3 text-right">Inspections</th>
+                <th scope="col" className="px-3 py-3 text-right">Reports</th>
+                <th scope="col" className="px-3 py-3 text-right">Critical</th>
+                <th scope="col" className="px-4 py-3">Engineering / Inspection</th>
+                <th scope="col" className="px-3 py-3">Last inspection</th>
+                <th scope="col" className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {pagination.items.map((project) => {
+                const inspectionsCount = inspectionCounts.get(project.id) ?? 0
+                const reportsCount = reportCounts.get(project.id) ?? 0
+                const criticalCount = criticalReportCounts.get(project.id) ?? 0
+                const lastInspection = latestInspectionDate.get(project.id)
+                const isBusy = actionId === project.id
+                const isFocused = focusedProjectId === project.id
+                const personnel = personnelByProject.get(project.id) ?? { engineers: [], inspectors: [] }
+
+                return (
+                  <tr
+                    id={`project-card-${project.id}`}
+                    key={project.id}
+                    className={`transition-colors ${
+                      isFocused ? 'bg-primary/[0.05] ring-1 ring-inset ring-primary/40' : 'hover:bg-slate-50/70'
+                    }`}
+                  >
+                    <td className="px-4 py-3.5 max-w-[240px]">
+                      <div className="font-semibold text-slate-900 truncate">{project.name}</div>
+                      <div className="text-xs text-slate-500 truncate">
+                        {project.location || 'Location not specified'}
+                      </div>
+                    </td>
+                    <td className="px-3 py-3.5 whitespace-nowrap">
+                      {project.archived_at ? (
+                        <span className="rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                          Archived
+                        </span>
+                      ) : (
+                        <StatusBadge status={project.status} />
+                      )}
+                    </td>
+                    <td className="px-3 py-3.5 text-right tabular-nums">
+                      <Link
+                        href={`/document?project=${encodeURIComponent(project.id)}`}
+                        className="font-semibold text-slate-800 hover:text-primary hover:underline"
+                      >
+                        {inspectionsCount}
+                      </Link>
+                    </td>
+                    <td className="px-3 py-3.5 text-right tabular-nums">
+                      <Link
+                        href={`/reports?project=${encodeURIComponent(project.id)}`}
+                        className="font-semibold text-slate-800 hover:text-primary hover:underline"
+                      >
+                        {reportsCount}
+                      </Link>
+                    </td>
+                    <td className="px-3 py-3.5 text-right tabular-nums">
+                      <Link
+                        href={`/reports?project=${encodeURIComponent(project.id)}&status=critical`}
+                        className={`font-semibold hover:underline ${
+                          criticalCount > 0 ? 'text-red-600' : 'text-slate-500'
+                        }`}
+                      >
+                        {criticalCount}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3.5 text-xs max-w-[220px]">
+                      <div className="truncate text-slate-800">
+                        <span className="font-semibold text-slate-500">Eng:</span>{' '}
+                        {personnel.engineers.length > 0 ? personnel.engineers.join(', ') : 'Unassigned'}
+                      </div>
+                      <div className="truncate text-slate-600">
+                        <span className="font-semibold text-slate-500">Insp:</span>{' '}
+                        {personnel.inspectors.length > 0 ? personnel.inspectors.join(', ') : 'Unassigned'}
+                      </div>
+                    </td>
+                    <td className="px-3 py-3.5 text-xs text-slate-600 whitespace-nowrap tabular-nums">
+                      {lastInspection
+                        ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(lastInspection))
+                        : 'None yet'}
+                    </td>
+                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <Link
+                          href={`/environmental?project=${encodeURIComponent(project.id)}`}
+                          className="rounded-md bg-primary/10 px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/15"
+                        >
+                          Map
+                        </Link>
+                        {isAdmin && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(project)}
+                              disabled={isBusy}
+                              aria-label={`Edit ${project.name}`}
+                              title="Edit project"
+                              className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleArchiveToggle(project)}
+                              disabled={isBusy}
+                              aria-label={project.archived_at ? `Restore ${project.name}` : `Archive ${project.name}`}
+                              title={project.archived_at ? 'Restore project' : 'Archive project'}
+                              className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                            >
+                              {project.archived_at ? (
+                                <ArchiveRestore className="w-3.5 h-3.5" />
+                              ) : (
+                                <Archive className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(project)}
+                              disabled={isBusy}
+                              aria-label={`Delete ${project.name}`}
+                              title="Delete permanently"
+                              className="rounded-md p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Pagination Summary & Controls */}
+      {!isLoading && !isError && pagination.totalItems > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
+          <span className="tabular-nums">
+            Showing <strong className="font-semibold text-slate-900">{pagination.startIndex}</strong>–
+            <strong className="font-semibold text-slate-900">{pagination.endIndex}</strong> of{' '}
+            <strong className="font-semibold text-slate-900">{pagination.totalItems}</strong>{' '}
+            {pagination.totalItems === 1 ? 'project' : 'projects'}
+          </span>
+
+          {pagination.totalPages > 1 && (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={pagination.currentPage <= 1}
+                onClick={() => setPage(pagination.currentPage - 1)}
+                className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 min-h-[34px]"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                Previous
+              </button>
+              <span className="font-semibold text-slate-800 tabular-nums px-1">
+                Page {pagination.currentPage} of {pagination.totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={pagination.currentPage >= pagination.totalPages}
+                onClick={() => setPage(pagination.currentPage + 1)}
+                className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 min-h-[34px]"
+              >
+                Next
+                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
       )}
 

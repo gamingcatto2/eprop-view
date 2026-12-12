@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import Link from 'next/link'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   createShareToken,
@@ -34,7 +33,14 @@ const DEFAULT_EXCLUSIONS = [
  * destroys what the report said before. Completed reports stay locked until an
  * engineer reopens them.
  */
-export function ReportWorkbench({ report }: { report: Report }) {
+export function ReportWorkbench({
+  report,
+  section = 'edit',
+}: {
+  report: Report
+  /** `edit`: content + limitations. `history`: revision history + share links. */
+  section?: 'edit' | 'history'
+}) {
   const [title, setTitle] = useState(report.title)
   const [date, setDate] = useState(report.date)
   const [location, setLocation] = useState(report.location)
@@ -185,26 +191,15 @@ export function ReportWorkbench({ report }: { report: Report }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link href="/reports" className="text-[11px] font-bold text-primary hover:underline">
-            ← Back to reports
-          </Link>
-          <h2 className="text-2xl font-koulen text-primary tracking-wide uppercase mt-1">{report.report_id}</h2>
-          <p className="text-xs text-slate-500 font-medium">{report.project_name} · {report.lead_inspector_name || 'No lead inspector'}</p>
+      {report.last_edited_at && (
+        <div className="flex justify-end">
+          <span className="text-xs text-slate-500 font-medium">
+            Last edited {formatDate(report.last_edited_at)}
+          </span>
         </div>
-        <div className="flex items-center gap-2">
-          <Chip tone={report.status === 'completed' ? 'good' : report.status === 'critical' ? 'bad' : 'info'}>
-            {report.status.replace('_', ' ')}
-          </Chip>
-          {report.last_edited_at && (
-            <span className="text-[11px] text-slate-500 font-medium">
-              Last edited {formatDate(report.last_edited_at)}
-            </span>
-          )}
-        </div>
-      </div>
+      )}
 
+      {section === 'edit' && (<>
       <Panel
         title="Report Content"
         description="Every field is editable. Saving snapshots the current version into the revision history first."
@@ -342,7 +337,9 @@ export function ReportWorkbench({ report }: { report: Report }) {
           )}
         </form>
       </Panel>
+      </>)}
 
+      {section === 'history' && (<>
       <Panel title="Revision History" description="Each save stores the version it replaced.">
         {loading && <p className="text-xs text-slate-500 font-medium">Loading…</p>}
         {!loading && revisions.length === 0 && (
@@ -435,6 +432,7 @@ export function ReportWorkbench({ report }: { report: Report }) {
           </div>
         )}
       </Panel>
+      </>)}
     </div>
   )
 }

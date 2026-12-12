@@ -61,7 +61,7 @@ export function AccessDenied({
         <Lock className="h-7 w-7" aria-hidden="true" />
       </div>
       <div>
-        <h3 className="text-xl font-koulen text-primary tracking-wide uppercase">{title}</h3>
+        <h3 className="text-lg font-sans font-bold text-slate-900 tracking-tight">{title}</h3>
         <p className="text-xs sm:text-sm font-medium text-slate-600 mt-2 leading-relaxed">
           {message}
         </p>

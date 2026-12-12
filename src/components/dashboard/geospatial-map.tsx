@@ -61,17 +61,21 @@ function escapeHtml(value: string): string {
     })
 }
 
-export function GeospatialMap() {
+export interface GeospatialMapProps {
+    projectId?: string;
+}
+
+export function GeospatialMap({ projectId }: GeospatialMapProps = {}) {
     const mapContainer = useRef<HTMLDivElement>(null);
     const map = useRef<mapboxgl.Map | null>(null);
     const markersRef = useRef<mapboxgl.Marker[]>([]);
     const [isStyleLoaded, setIsStyleLoaded] = useState(false);
-    const hasFocusedRef = useRef(false);
+    const lastFocusedKeyRef = useRef<string | null>(null);
 
-    const { data: zones } = useGeospatialZones();
+    const { data: zones } = useGeospatialZones(projectId);
     const { data: projects } = useProjects();
-    const { data: hotspots } = useRiskHotspots();
-    const {data: movements}=useSettlementOverview();
+    const { data: hotspots } = useRiskHotspots(projectId);
+    const { data: movements } = useSettlementOverview(projectId);
     // Heatmap is on by default: the density of recorded problems is the first
     // thing the dashboard map should say. The toggle remains for a clean view.
     const [showHeatmap, setShowHeatmap] = useState(true);
@@ -148,6 +152,29 @@ export function GeospatialMap() {
                 beforeId,
             );
 
+            for (const zoneLayerId of ["risk-zones-fill", "risk-zones-line"]) {
+                m.on("click", zoneLayerId, (e) => {
+                    const props = e.features?.[0]?.properties;
+                    if (!props) return;
+                    new mapboxgl.Popup({ offset: 12 })
+                        .setLngLat(e.lngLat)
+                        .setHTML(`
+                            <div style="font-family:system-ui,sans-serif;padding:4px 2px;">
+                                <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;">${escapeHtml(String(props.zone_type ?? "Hazard zone"))}</div>
+                                <div style="font-size:13px;font-weight:700;color:#0f172a;margin-top:2px;">${escapeHtml(String(props.name ?? "Mapped hazard zone"))}</div>
+                                ${props.risk_level ? `<div style="font-size:11px;color:#475569;margin-top:2px;">Risk tier: ${escapeHtml(String(props.risk_level))}</div>` : ""}
+                            </div>
+                        `)
+                        .addTo(m);
+                });
+                m.on("mouseenter", zoneLayerId, () => {
+                    m.getCanvas().style.cursor = "pointer";
+                });
+                m.on("mouseleave", zoneLayerId, () => {
+                    m.getCanvas().style.cursor = "";
+                });
+            }
+
             // Risk density heatmap. Fed from hotspots only, so it measures where
             // problems have actually been recorded rather than where polygons exist.
             m.addSource("risk-heat", {
@@ -202,7 +229,11 @@ export function GeospatialMap() {
         markersRef.current.forEach((marker) => marker.remove());
         markersRef.current = [];
 
-        projects.forEach((p) => {
+        const visibleProjects = projectId
+            ? projects.filter((p) => p.id === projectId)
+            : projects;
+
+        visibleProjects.forEach((p) => {
             if (p.latitude && p.longitude) {
                 const statusLabel = escapeHtml((p.status ?? 'active').replace('_', ' '));
                 const locationLine = p.location
@@ -219,7 +250,7 @@ export function GeospatialMap() {
               <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0;">
                 <a href="/environmental?project=${encodeURIComponent(p.id)}" style="font-size:11px;font-weight:600;color:#ffffff;background:#346BDA;padding:4px 8px;border-radius:6px;text-decoration:none;">Hazard map</a>
                 <a href="/reports?project=${encodeURIComponent(p.id)}" style="font-size:11px;font-weight:600;color:#1e293b;background:#f1f5f9;padding:4px 8px;border-radius:6px;text-decoration:none;">Reports</a>
-                <a href="/projects" style="font-size:11px;font-weight:600;color:#346BDA;padding:4px 4px;text-decoration:none;">Details &rarr;</a>
+                <a href="/projects?project=${encodeURIComponent(p.id)}" style="font-size:11px;font-weight:600;color:#346BDA;padding:4px 4px;text-decoration:none;">Details &rarr;</a>
               </div>
             </div>
           `),
@@ -228,7 +259,7 @@ export function GeospatialMap() {
                 markersRef.current.push(marker);
             }
         });
-    }, [isStyleLoaded, projects]);
+    }, [isStyleLoaded, projects, projectId]);
 
     useEffect(()=>{
         if(!map.current||!isStyleLoaded)return;
@@ -259,16 +290,19 @@ export function GeospatialMap() {
                         z.geom.type === "MultiLineString"),
             )
             .map((z) => ({
-                type: "Feature",
-                geometry: z.geom,
+                type: "Feature" as const,
+                geometry: z.geom!,
                 properties: {
                     color: z.zone_type === 'fault_line' ? '#dc2626' : (riskColors[z.risk_level] || "#94a3b8"),
+                    name: z.name || z.zone_type.replaceAll('_', ' '),
+                    zone_type: z.zone_type.replaceAll('_', ' '),
+                    risk_level: (z.risk_level ?? '').replaceAll('_', ' '),
                 },
             }));
 
         source.setData({
             type: "FeatureCollection",
-            features: features as any,
+            features: features as never,
         });
     }, [isStyleLoaded, zones]);
 
@@ -313,30 +347,54 @@ export function GeospatialMap() {
         }
     }, [isStyleLoaded, showHeatmap]);
 
-    // 6. Camera Focus — custom frame animation for smooth zoom without flyTo
+    // 6. Camera Focus — smoothly pan/zoom when initial data loads or selected project changes
     useEffect(() => {
         const m = map.current;
         if (!m || !isStyleLoaded) return;
-        if (!projects || projects.length === 0 || hasFocusedRef.current) return;
+        if (!projects || projects.length === 0) return;
         if (zones === undefined) return;
 
-        const p = projects[0];
-        const lng = p.longitude;
-        const lat = p.latitude;
-        if (lng == null || lat == null) return;
+        const focusKey = projectId ?? "all";
+        if (lastFocusedKeyRef.current === focusKey) return;
 
-        hasFocusedRef.current = true;
+        const located = projects.filter(
+            (item) => typeof item.latitude === "number" && typeof item.longitude === "number",
+        );
+        const targets = projectId
+            ? located.filter((item) => item.id === projectId)
+            : located;
+        if (targets.length === 0) return;
+
+        let center: [number, number] = [targets[0].longitude as number, targets[0].latitude as number];
+        let targetZoom = projectId ? 14.2 : 13.6;
+
+        // "All projects" with several sites: frame every located project.
+        // cameraForBounds + animateJumpTo instead of fitBounds keeps the camera
+        // off Mapbox's animated-zoom path (see animateJumpTo).
+        if (!projectId && targets.length > 1) {
+            const bounds = new mapboxgl.LngLatBounds();
+            for (const item of targets) bounds.extend([item.longitude as number, item.latitude as number]);
+            const camera = m.cameraForBounds(bounds, { padding: 48, maxZoom: 14 });
+            if (camera?.center && camera.zoom != null) {
+                const c = mapboxgl.LngLat.convert(camera.center);
+                center = [c.lng, c.lat];
+                targetZoom = camera.zoom;
+            }
+        }
 
         const timer = setTimeout(() => {
-            animateJumpTo(m, [lng, lat], 13.6, 1000);
-        }, 400);
+            // Mark focused only once the move runs, so a cancelled timer
+            // (deps changed within 250 ms) retries on the next pass.
+            lastFocusedKeyRef.current = focusKey;
+            animateJumpTo(m, center, targetZoom, 800);
+        }, 250);
 
         return () => clearTimeout(timer);
-    }, [isStyleLoaded, projects, zones]);
+    }, [isStyleLoaded, projects, zones, projectId]);
 
     if (!process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN) {
         return (
-            <div className="flex h-full w-full items-center justify-center bg-slate-50 text-xs font-black text-slate-500 border border-dashed border-slate-200 rounded-lg">
+            <div className="flex h-full w-full items-center justify-center bg-slate-50 text-xs font-semibold text-slate-500 border border-dashed border-slate-200 rounded-lg">
                 Mapbox Access Token Required
             </div>
         );
@@ -383,8 +441,20 @@ export function GeospatialMap() {
                     Project site (click pin for shortcuts)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#b91c1c] inline-block" />
+                    Movement: action required
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#b45309] inline-block" />
+                    Movement: monitor
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                    <span className="w-4 h-[3px] rounded-full bg-[#dc2626] inline-block" />
+                    Fault line
+                </span>
+                <span className="inline-flex items-center gap-1.5">
                     <span className="w-3 h-2.5 rounded-sm bg-red-500/40 border border-red-600 inline-block" />
-                    High-risk / Fault zone
+                    High-risk zone
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                     <span className="w-3 h-2.5 rounded-sm bg-amber-400/40 border border-amber-500 inline-block" />
@@ -395,7 +465,7 @@ export function GeospatialMap() {
                     Low-risk zone
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                    <span className="w-10 h-2 rounded-full bg-gradient-to-r from-amber-300 via-orange-500 to-red-700 inline-block" />
+                    <span className="w-10 h-2 rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-red-700 inline-block" />
                     Heatmap density (Low &rarr; Critical)
                 </span>
             </div>

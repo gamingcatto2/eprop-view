@@ -3,9 +3,19 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ChevronDown, ChevronRight, ArrowUpRight, Plus, Check } from 'lucide-react'
-import { useRiskHotspots, useAllARAnchors, useAllAIDetections, useProjects, useProfile } from '@/app/lib/queries'
+import {
+  useRiskHotspots,
+  useAllARAnchors,
+  useAllAIDetections,
+  useMaintenancePriorities,
+  useProjects,
+  useProfile,
+} from '@/app/lib/queries'
 import { useCreateMaintenanceTask } from '@/app/lib/mutations'
-import { buildMaintenanceDraftFromHotspot } from '@/app/lib/ui-helpers'
+import {
+  buildMaintenanceDraftFromHotspot,
+  hasExistingMaintenanceTaskForHotspot,
+} from '@/app/lib/ui-helpers'
 
 type HotspotTab = 'all' | 'hotspots' | 'ar' | 'ai'
 
@@ -31,10 +41,11 @@ function normalizeSeverity(severity: string): string {
   return severity === 'medium' ? 'moderate' : severity
 }
 
-export function RiskHotspots() {
-  const { data: hotspots = [], isLoading, isError, refetch } = useRiskHotspots()
-  const { data: arAnchors = [] } = useAllARAnchors()
-  const { data: aiDetections = [] } = useAllAIDetections()
+export function RiskHotspots({ projectId }: { projectId?: string } = {}) {
+  const { data: hotspots = [], isLoading, isError, refetch } = useRiskHotspots(projectId)
+  const { data: arAnchors = [] } = useAllARAnchors(projectId)
+  const { data: aiDetections = [] } = useAllAIDetections(projectId)
+  const { data: maintenanceTasks = [] } = useMaintenancePriorities(projectId)
   const { data: projects = [] } = useProjects()
   const { data: profile } = useProfile()
   const createTask = useCreateMaintenanceTask()
@@ -46,7 +57,7 @@ export function RiskHotspots() {
   const [taskError, setTaskError] = useState<string | null>(null)
 
   const canManageMaintenance = profile?.role === 'admin' || profile?.role === 'engineer'
-  const fallbackProjectId = projects[0]?.id ?? ''
+  const fallbackProjectId = projectId || projects[0]?.id || ''
 
   const handleCreateTask = async (item: HotspotItem) => {
     const draft = buildMaintenanceDraftFromHotspot(item, fallbackProjectId)
@@ -70,12 +81,22 @@ export function RiskHotspots() {
     }
   }
 
+  const projectNameById = useMemo(
+    () => new Map(projects.map((project) => [project.id, project.name])),
+    [projects]
+  )
+
   const items = useMemo<HotspotItem[]>(() => {
+    const formatWithProject = (projectId: string | undefined, detail: string) => {
+      const projectName = projectId ? projectNameById.get(projectId) : undefined
+      return projectName ? `${projectName} · ${detail}` : detail
+    }
+
     const mappedHotspots: HotspotItem[] = hotspots.map((hotspot) => ({
       id: `hotspot-${hotspot.id}`,
       type: 'hotspot',
       title: hotspot.title,
-      subtitle: `Site hotspot · ${normalizeSeverity(hotspot.severity)}`,
+      subtitle: formatWithProject(hotspot.project_id, `Site hotspot · ${normalizeSeverity(hotspot.severity)}`),
       description: hotspot.description || 'No description recorded.',
       severity: normalizeSeverity(hotspot.severity),
       projectId: hotspot.project_id,
@@ -85,22 +106,32 @@ export function RiskHotspots() {
       id: `ar-${anchor.id || index}`,
       type: 'ar',
       title: anchor.label || 'Live scan marker',
-      subtitle: `${anchor.damage_type ?? 'Unclassified'} · ${anchor.severity ?? 'unrated'}`,
+      subtitle: formatWithProject(
+        anchor.project_id,
+        `Scan marker · ${!anchor.damage_type || anchor.damage_type === 'none' ? 'no damage type' : anchor.damage_type}`
+      ),
       description: anchor.notes || 'Captured during live field scan.',
-      severity: normalizeSeverity(anchor.severity ?? 'moderate'),
+      // An unrated marker must not be shown as "Moderate"; it renders with the
+      // neutral badge style until an engineer rates it.
+      severity: anchor.severity ? normalizeSeverity(anchor.severity) : 'unrated',
+      projectId: anchor.project_id,
     }))
 
     const mappedDetections: HotspotItem[] = aiDetections.map((detection, index) => ({
       id: `ai-${detection.id || index}`,
       type: 'ai',
       title: `${String(detection.damage_type)} detection`,
-      subtitle: `${normalizeSeverity(detection.severity)} · ${(detection.confidence * 100).toFixed(0)}% confidence`,
+      subtitle: formatWithProject(
+        detection.project_id,
+        `${normalizeSeverity(detection.severity)} · ${(detection.confidence * 100).toFixed(0)}% confidence`
+      ),
       description: `AI severity score ${detection.severity_score.toFixed(0)}/100. ${detection.notes ?? ''}`.trim(),
       severity: normalizeSeverity(detection.severity),
+      projectId: detection.project_id,
     }))
 
     return [...mappedHotspots, ...mappedAnchors, ...mappedDetections]
-  }, [hotspots, arAnchors, aiDetections])
+  }, [hotspots, arAnchors, aiDetections, projectNameById])
 
   const counts = useMemo(
     () => ({
@@ -220,10 +251,11 @@ export function RiskHotspots() {
                     <p className="text-xs text-slate-700 leading-relaxed">{item.description}</p>
                     <div className="flex flex-wrap items-center gap-3 pt-1">
                       {canManageMaintenance && (
-                        createdIds[item.id] ? (
+                        createdIds[item.id] ||
+                        hasExistingMaintenanceTaskForHotspot(item.title, item.projectId, maintenanceTasks) ? (
                           <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                             <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                            Added to Maintenance Priority
+                            In Maintenance Priority
                           </span>
                         ) : (
                           <button
@@ -248,7 +280,11 @@ export function RiskHotspots() {
                         View on hazard map <ArrowUpRight className="w-3.5 h-3.5" />
                       </Link>
                       <Link
-                        href="/document"
+                        href={
+                          item.projectId
+                            ? `/document?project=${encodeURIComponent(item.projectId)}`
+                            : '/document'
+                        }
                         className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:underline"
                       >
                         Open documents <ArrowUpRight className="w-3.5 h-3.5" />

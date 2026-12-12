@@ -16,7 +16,6 @@ import {
   Tag,
   UserCircle,
 } from 'lucide-react'
-import { logout } from '@/app/actions/auth'
 import { createClient } from '@/app/lib/supabase/client'
 import { useProfile, useUnreadAssetNotifications } from '@/app/lib/queries'
 import { useNav } from './nav-wrapper'
@@ -30,7 +29,6 @@ export function Sidebar() {
   const { data: unreadCount } = useUnreadAssetNotifications()
   const { isOpen, close } = useNav()
   const isDesktop = useMediaQuery('(min-width: 1024px)')
-  const isAdmin = profile?.role === 'admin'
 
   // Close drawer on Escape key when open on mobile
   useEffect(() => {
@@ -103,7 +101,7 @@ export function Sidebar() {
             priority
             className="w-32 lg:w-44 h-auto object-contain"
           />
-          <span className="text-black font-koulen text-xl tracking-wider leading-none">EPROP VIEW</span>
+          <span className="text-slate-900 font-sans font-bold text-lg tracking-tight leading-none">EPROP VIEW</span>
         </div>
         
         {/* Mobile Close Button - 44x44px accessible hit target */}
@@ -129,7 +127,7 @@ export function Sidebar() {
                 if (window.innerWidth < 1024) close()
               }}
               aria-current={isActive ? 'page' : undefined}
- className={`group flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold tracking-[0.08em] transition-colors duration-150 min-h-[44px] border-l-4 ${
+              className={`group flex items-center justify-between px-4 py-3 rounded-xl text-xs font-semibold transition-colors duration-150 min-h-[44px] border-l-4 ${
                 isActive
                   ? 'bg-primary/10 text-primary border-primary'
                   : 'text-slate-700 hover:bg-slate-100/80 hover:text-slate-900 border-transparent'
@@ -158,7 +156,7 @@ export function Sidebar() {
           type="button"
           disabled={isLoggingOut}
           onClick={handleLogout}
-          className="w-full min-h-[44px] py-3.5 bg-primary text-white font-bold text-xs tracking-[0.18em] rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-50"
+          className="w-full min-h-[44px] py-3 bg-primary text-white font-semibold text-xs rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-50"
         >
           {isLoggingOut ? 'Logging out...' : 'Logout'}
         </button>

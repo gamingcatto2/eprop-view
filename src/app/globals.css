@@ -9,7 +9,7 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-koulen: var(--font-koulen);
-  --font-heading: var(--font-koulen);
+  --font-heading: var(--font-geist-sans);
   --color-brand-blue: #346BDA;
   --color-brand-gray: #F6F6F6;
   --color-brand-purple: #8C7CDB;
@@ -280,6 +280,18 @@ html.ar-immersive #ar-viewport {
   .print-report .text-xs {
     font-size: 10pt !important;
     line-height: 1.45 !important;
+  }
+
+  /* Provenance notes and the footer used 11px (~8pt), too small on paper. */
+  .print-report .text-\[11px\] {
+    font-size: 9.5pt !important;
+    line-height: 1.45 !important;
+  }
+
+  .print-report,
+  .print-report .text-slate-600,
+  .print-report .text-slate-700 {
+    color: #111 !important;
   }
 
   /* Hide entire dashboard shell */

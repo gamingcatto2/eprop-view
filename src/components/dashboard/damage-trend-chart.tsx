@@ -29,6 +29,8 @@ ChartJS.register(
 interface DamageTrendChartProps {
   isFloating?: boolean
   className?: string
+  projectId?: string
+  projectName?: string
 }
 
 const SEVERITIES: { key: DamageTrend['severity']; label: string; color: string }[] = [
@@ -44,8 +46,13 @@ function monthLabel(isoDate: string): string {
   return new Intl.DateTimeFormat(undefined, { month: 'short', year: '2-digit' }).format(date)
 }
 
-export function DamageTrendChart({ isFloating = false, className = '' }: DamageTrendChartProps) {
-  const { data: trends, isLoading, isError, refetch } = useDamageTrends()
+export function DamageTrendChart({
+  isFloating = false,
+  className = '',
+  projectId,
+  projectName,
+}: DamageTrendChartProps) {
+  const { data: trends, isLoading, isError, refetch } = useDamageTrends(projectId)
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 
   const bgStyle = isFloating ? 'bg-white/95 backdrop-blur-md' : 'bg-white'
@@ -110,7 +117,12 @@ export function DamageTrendChart({ isFloating = false, className = '' }: DamageT
     maintainAspectRatio: false,
     animation: reduceMotion ? false : { duration: 350 },
     scales: {
-      y: { min: 0, max: 10, grid: { color: 'rgba(226, 232, 240, 0.6)' } },
+      y: {
+        min: 0,
+        max: 10,
+        grid: { color: 'rgba(226, 232, 240, 0.6)' },
+        title: { display: true, text: 'Severity (0–10)', font: { size: 11, weight: 600 }, color: '#64748b' },
+      },
       x: { grid: { display: false } },
     },
     plugins: {
@@ -137,7 +149,9 @@ export function DamageTrendChart({ isFloating = false, className = '' }: DamageT
       <div className="mb-2">
         <h3 className="text-sm font-semibold text-slate-900">Damage severity trend</h3>
         <p className="mt-0.5 text-xs text-slate-500">
-          Monthly average severity score (0–10) across all mapped project inspections ({rows.length} entr{rows.length === 1 ? 'y' : 'ies'}).
+          {projectName
+            ? `Monthly average severity score (0–10) for ${projectName} — synced with selected project above (${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}).`
+            : `Monthly average severity score (0–10) across all projects — select a project above to filter (${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}).`}
         </p>
       </div>
       <div className="relative min-h-0 flex-1">

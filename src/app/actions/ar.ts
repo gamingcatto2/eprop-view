@@ -442,6 +442,20 @@ export async function deleteARAnchor(anchorId: string): Promise<Pick<ARAnchor, '
 export async function getAllARAnchors(projectId?: string, filters?: import('@/app/lib/workspace-filters').WorkspaceFilters): Promise<ARAnchor[]> {
   await requireRole(['inspector', 'engineer', 'admin'])
   const supabase = await createClient()
+  const attachProjectId = (row: Record<string, unknown>, fallback?: string): ARAnchor => {
+    const joinedInspection = row.inspections as { project_id?: string } | null | undefined
+    const resolvedProjectId =
+      (typeof row.project_id === 'string' ? row.project_id : undefined) ??
+      joinedInspection?.project_id ??
+      fallback
+    const rest = { ...row }
+    delete rest.inspections
+    return {
+      ...(rest as unknown as ARAnchor),
+      ...(resolvedProjectId ? { project_id: resolvedProjectId } : {}),
+    }
+  }
+
   if(filters){
     const {getFilteredRecordIds}=await import('./filters')
     const ids=await getFilteredRecordIds('inspections',filters)
@@ -450,7 +464,7 @@ export async function getAllARAnchors(projectId?: string, filters?: import('@/ap
     if(projectId)query=query.eq('inspections.project_id',projectId)
     const {data,error}=await query.order('created_at',{ascending:false}).limit(500)
     if(error)throw error
-    return (data??[]) as ARAnchor[]
+    return (data??[]).map((row) => attachProjectId(row as Record<string, unknown>, projectId))
   }
 
 
@@ -470,15 +484,15 @@ export async function getAllARAnchors(projectId?: string, filters?: import('@/ap
       .order('created_at', { ascending: false })
 
     if (error) throw error
-    return (data || []) as ARAnchor[]
+    return (data || []).map((row) => attachProjectId(row as Record<string, unknown>, projectId))
   }
 
   const { data, error } = await supabase
     .from('ar_anchors')
-    .select('*')
+    .select('*, inspections(project_id)')
     .order('created_at', { ascending: false })
     .limit(100)
 
   if (error) throw error
-  return (data || []) as ARAnchor[]
+  return (data || []).map((row) => attachProjectId(row as Record<string, unknown>))
 }

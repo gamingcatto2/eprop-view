@@ -23,7 +23,7 @@ export default function GlobalError({
         </div>
 
         <div className="space-y-2">
-          <h1 className="text-2xl font-koulen tracking-wider text-black uppercase">Application Error</h1>
+          <h1 className="text-xl font-sans font-bold tracking-tight text-slate-900">Application error</h1>
           <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
             The requested view encountered a temporary runtime interruption.
           </p>

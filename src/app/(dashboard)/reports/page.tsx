@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect, useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Download, FileSpreadsheet, FileText, Plus, Database } from 'lucide-react'
 import { useProjects, useReports, useProfile } from '@/app/lib/queries'
@@ -13,9 +13,8 @@ import { BackupRestore } from '@/components/settings/backup-restore'
 import { ReportFilters, downloadCsv, filterReports, useReportFilters } from '@/components/shared/report-filters'
 import { exportDetectionsCsv, exportReportsCsv } from '@/app/actions/export'
 import { Button } from '@/components/ui/button'
+import { parseReportStatusFilter } from '@/app/lib/ui-helpers'
 import type { Report } from '@/app/types'
-
-type StatusFilter = 'all' | 'open' | 'in_review' | 'critical' | 'completed'
 
 function ReportsPageContent() {
   const searchParams = useSearchParams()
@@ -24,16 +23,16 @@ function ReportsPageContent() {
   const { data: profile, isLoading: profileLoading } = useProfile()
   const { data: projects, isLoading, isError } = useProjects()
 
-  const urlProjectId = searchParams.get('project') ?? 'all'
-  const urlStatus = (searchParams.get('status') ?? 'all') as StatusFilter
-
-  const [projectId, setProjectId] = useState<string>(urlProjectId || 'all')
-  const [statusQuickFilter, setStatusQuickFilter] = useState<StatusFilter>(
-    ['open', 'in_review', 'critical', 'completed'].includes(urlStatus) ? urlStatus : 'all'
-  )
+  // The URL is the single source of truth for the project scope. Mirroring it in
+  // state made the selector flick back for a render on every change.
+  const projectId = searchParams.get('project') || 'all'
   const [activeTab, setActiveTab] = useState<'reports' | 'backup'>('reports')
 
+  // The status tiles drive the shared workspace `status` filter, which already
+  // owns `?status=` in the URL and is applied server-side by the CSV export, so
+  // the tiles, the filter bar, the URL and the export can never disagree.
   const { filters, update, reset } = useReportFilters()
+  const statusQuickFilter = parseReportStatusFilter(filters.status)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [selectedReport, setSelectedReport] = useState<Report | null>(null)
   const [exportingType, setExportingType] = useState<'reports' | 'detections' | null>(null)
@@ -47,21 +46,8 @@ function ReportsPageContent() {
   const canExportReport = hasCapability(profile?.role, 'report:export')
   const isAdmin = profile?.role === 'admin'
 
-  // Sync URL query param changes
-  useEffect(() => {
-    const nextProject = searchParams.get('project') ?? 'all'
-    if (nextProject !== projectId) {
-      setProjectId(nextProject)
-    }
-    const nextStatus = (searchParams.get('status') ?? 'all') as StatusFilter
-    if (['all', 'open', 'in_review', 'critical', 'completed'].includes(nextStatus)) {
-      setStatusQuickFilter(nextStatus)
-    }
-  }, [searchParams, projectId])
-
   const handleProjectChange = (nextProjectId: string) => {
-    setProjectId(nextProjectId)
-    const params = new URLSearchParams(searchParams.toString())
+    const params = new URLSearchParams(window.location.search)
     if (nextProjectId === 'all') {
       params.delete('project')
     } else {
@@ -71,12 +57,14 @@ function ReportsPageContent() {
     router.replace(qs ? `/reports?${qs}` : '/reports', { scroll: false })
   }
 
-  const baseFilteredReports = useMemo(() => filterReports(reports, filters), [reports, filters])
+  // Tile counts ignore the status filter itself, so every tile keeps its number
+  // while one of them is selected.
+  const baseFilteredReports = useMemo(
+    () => filterReports(reports, { ...filters, status: 'all' }),
+    [reports, filters]
+  )
 
-  const visibleReports = useMemo(() => {
-    if (statusQuickFilter === 'all') return baseFilteredReports
-    return baseFilteredReports.filter((r) => r.status === statusQuickFilter)
-  }, [baseFilteredReports, statusQuickFilter])
+  const visibleReports = useMemo(() => filterReports(reports, filters), [reports, filters])
 
   const reportStats = useMemo(() => {
     const stats = { open: 0, in_review: 0, critical: 0, completed: 0 }
@@ -219,7 +207,7 @@ function ReportsPageContent() {
               }`}
             >
               <FileText className="w-4 h-4" />
-              <span>Inspection reports ({baseFilteredReports.length})</span>
+              <span>Inspection reports ({visibleReports.length})</span>
             </button>
             <button
               type="button"
@@ -249,10 +237,7 @@ function ReportsPageContent() {
             <ReportFilters
               filters={filters}
               onChange={update}
-              onReset={() => {
-                reset()
-                setStatusQuickFilter('all')
-              }}
+              onReset={reset}
               resultCount={visibleReports.length}
             />
 
@@ -269,7 +254,7 @@ function ReportsPageContent() {
                   <button
                     key={tile.key}
                     type="button"
-                    onClick={() => setStatusQuickFilter(isSelected ? 'all' : tile.key)}
+                    onClick={() => update({ status: isSelected ? 'all' : tile.key })}
                     aria-pressed={isSelected}
                     className={`text-left min-w-0 rounded-lg border px-4 py-3.5 transition-all hover:-translate-y-0.5 ${
                       isSelected

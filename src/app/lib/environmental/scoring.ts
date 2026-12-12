@@ -1,5 +1,81 @@
 import { z } from 'zod'
 import { createClient } from '@/app/lib/supabase/server'
+import { computeRiskScore, riskBand, type ErosionLevel, type FaultLevel, type LiquefactionLevel } from './score-formula'
+
+const HAZARD_NAMES: Record<string, string> = {
+  fault_line: 'faults',
+  liquefaction: 'liquefaction',
+  erosion: 'erosion',
+  flood: 'flooding',
+  landslide: 'landslides',
+  general: 'general hazards',
+}
+
+const FAULT_PLAIN: Record<FaultLevel, string> = {
+  very_high: 'very close',
+  high: 'close',
+  moderate: 'at a moderate distance',
+  low: 'fairly far away',
+  none: 'far away',
+}
+
+const LIQUEFACTION_PLAIN: Record<LiquefactionLevel, string> = {
+  zone_a: 'The site is in a high-risk liquefaction area, where the ground can turn soft during a strong earthquake.',
+  zone_b: 'The site is in a medium-risk liquefaction area, where the ground may turn soft during a strong earthquake.',
+  zone_c: 'The site is in a low-risk liquefaction area.',
+  none: 'The site is not inside a mapped liquefaction area.',
+}
+
+const EROSION_PLAIN: Record<ErosionLevel, string> = {
+  severe: 'Soil erosion is severe here.',
+  moderate: 'Soil erosion is moderate here.',
+  low: 'Soil erosion is low here.',
+  negligible: 'Little or no soil erosion is expected here.',
+}
+
+/** Short, plain sentences for non-engineers. Exported for reuse; pure. */
+export function buildPlainSummary(input: {
+  projectName: string
+  score: number
+  fault: FaultLevel
+  faultDistanceKm: number | null
+  liquefaction: LiquefactionLevel
+  erosion: ErosionLevel
+  observedErosion: string | null
+  flood: boolean | undefined
+  coverage: string[]
+}): string {
+  const sentences: string[] = [
+    `${input.projectName} scores ${input.score.toFixed(1)} out of 10 (${riskBand(input.score).toLowerCase()} risk).`,
+  ]
+  sentences.push(
+    input.faultDistanceKm == null
+      ? 'No fault line is mapped near this site.'
+      : `The nearest mapped fault is ${input.faultDistanceKm.toFixed(1)} km away, which is ${FAULT_PLAIN[input.fault]}.`
+  )
+  sentences.push(LIQUEFACTION_PLAIN[input.liquefaction])
+  sentences.push(EROSION_PLAIN[input.erosion])
+  if (input.observedErosion) sentences.push(`The latest field observation recorded ${input.observedErosion} erosion.`)
+  sentences.push(
+    input.flood === undefined
+      ? 'There is no flood map for this area.'
+      : input.flood
+        ? 'The site is inside a mapped flood zone.'
+        : 'The site is outside the mapped flood zones.'
+  )
+  if (input.coverage.length === 0) {
+    sentences.push('No hazard maps cover this area yet. That does not mean the site is safe. It means it has not been checked.')
+  } else {
+    const missing = Object.keys(HAZARD_NAMES).filter((type) => type !== 'general' && !input.coverage.includes(type))
+    if (missing.length > 0) {
+      sentences.push(
+        `We have no maps for ${missing.map((type) => HAZARD_NAMES[type]).join(', ')}. A hazard with no map has not been checked, so it may still be present.`
+      )
+    }
+  }
+  sentences.push('This is a quick screening, not a full engineering assessment.')
+  return sentences.join(' ')
+}
 
 const zoneSchema = z.object({
   id: z.string(),
@@ -70,14 +146,20 @@ export async function computeProjectEnvironmentalRisk(projectId: string): Promis
   }
   const observedErosion = context.observed_erosion === 'severe' ? 'severe' : context.observed_erosion === 'moderate' ? 'moderate' : context.observed_erosion === 'minor' ? 'low' : 'negligible'
   if (erosionRanks.indexOf(observedErosion) > erosionRanks.indexOf(erosion)) erosion = observedErosion
-  const score = ({ none: 1, low: 2.5, moderate: 5, high: 7.5, very_high: 9.5 }[fault] * 0.4)
-    + ({ none: 1, zone_c: 3.5, zone_b: 6, zone_a: 9 }[liquefaction] * 0.3)
-    + ({ negligible: 1, low: 3, moderate: 6, severe: 9 }[erosion] * 0.15)
-    + ((memberships.flood ? 8.5 : 1.5) * 0.15)
-  const coverageNotice = coverage.length === 0 ? ' No active mapped hazard layers cover this assessment area; this is missing coverage, not proof of safety.' : ` Active dataset types: ${coverage.join(', ')}. Unmapped hazard types remain unverified.`
-  const summary = `Project-defined GIS screening for ${context.project_name}: ${overlappingZones.length} site intersections. Fault proximity ${fault}${faultDistance == null ? ' (no active fault trace available)' : ` (${faultDistance.toFixed(2)} km from the complete trace)`}. Liquefaction ${liquefaction}; erosion ${erosion}.${context.observed_erosion ? ` Latest field observation: ${context.observed_erosion} erosion.` : ''}${coverageNotice}`
+  const score = computeRiskScore({ fault, liquefaction, erosion, flood: Boolean(memberships.flood) })
+  const summary = buildPlainSummary({
+    projectName: context.project_name,
+    score,
+    fault,
+    faultDistanceKm: faultDistance,
+    liquefaction,
+    erosion,
+    observedErosion: context.observed_erosion,
+    flood: memberships.flood,
+    coverage,
+  })
   return {
-    overall_risk_score: Number(Math.min(10, Math.max(0, score)).toFixed(1)),
+    overall_risk_score: score,
     fault_line_proximity: fault,
     soil_liquefaction_risk: liquefaction,
     erosion_potential: erosion,

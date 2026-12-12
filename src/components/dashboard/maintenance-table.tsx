@@ -1,13 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useMaintenancePriorities, useStaffProfiles, useProjects, useProfile } from '@/app/lib/queries'
 import { useCreateMaintenanceTask, useUpdateMaintenanceTask } from '@/app/lib/mutations'
 import type { MaintenancePriority, MaintenanceStatus } from '@/app/types'
 import { Button } from '@/components/ui/button'
 
-export function MaintenanceTable() {
-  const { data: items, isLoading, isError } = useMaintenancePriorities()
+export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
+  const { data: items, isLoading, isError } = useMaintenancePriorities(projectId)
   const { data: staff } = useStaffProfiles()
   const { data: projects } = useProjects()
   const { data: currentProfile } = useProfile()
@@ -16,6 +16,12 @@ export function MaintenanceTable() {
 
   const [selectedTask, setSelectedTask] = useState<MaintenancePriority | null>(null)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  const projectNameById = useMemo(
+    () => new Map((projects ?? []).map((p) => [p.id, p.name])),
+    [projects]
+  )
 
   // Edit Task State
   const [editStatus, setEditStatus] = useState<MaintenanceStatus>('pending')
@@ -28,7 +34,7 @@ export function MaintenanceTable() {
   const [newTitle, setNewTitle] = useState('')
   const [newLocation, setNewLocation] = useState('')
   const [newScore, setNewScore] = useState('7.5')
-  const [newStatus, setNewStatus] = useState<MaintenanceStatus>('pending')
+  const [newStatus] = useState<MaintenanceStatus>('pending')
   const [newAssignee, setNewAssignee] = useState('')
   const [newDueDate, setNewDueDate] = useState('')
   const [newNotes, setNewNotes] = useState('')
@@ -45,35 +51,45 @@ export function MaintenanceTable() {
 
   const handleSaveEdit = async () => {
     if (!selectedTask) return
-    await updateTask.mutateAsync({
-      id: selectedTask.id,
-      updates: {
-        status: editStatus,
-        assigned_to: editAssignee || null,
-        due_date: editDueDate || null,
-        notes: editNotes,
-      },
-    })
-    setSelectedTask(null)
+    setActionError(null)
+    try {
+      await updateTask.mutateAsync({
+        id: selectedTask.id,
+        updates: {
+          status: editStatus,
+          assigned_to: editAssignee || null,
+          due_date: editDueDate || null,
+          notes: editNotes,
+        },
+      })
+      setSelectedTask(null)
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to update maintenance task.')
+    }
   }
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!newProjectId || !newTitle) return
-    await createTask.mutateAsync({
-      project_id: newProjectId,
-      title: newTitle,
-      location: newLocation || 'Structural Site',
-      risk_score: parseFloat(newScore) || 5.0,
-      status: newStatus,
-      assigned_to: newAssignee || null,
-      due_date: newDueDate || null,
-      notes: newNotes,
-    })
-    setIsCreateOpen(false)
-    setNewTitle('')
-    setNewLocation('')
-    setNewNotes('')
+    setActionError(null)
+    try {
+      await createTask.mutateAsync({
+        project_id: newProjectId,
+        title: newTitle,
+        location: newLocation || 'Structural Site',
+        risk_score: parseFloat(newScore) || 5.0,
+        status: newStatus,
+        assigned_to: newAssignee || null,
+        due_date: newDueDate || null,
+        notes: newNotes,
+      })
+      setIsCreateOpen(false)
+      setNewTitle('')
+      setNewLocation('')
+      setNewNotes('')
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to create maintenance task.')
+    }
   }
 
   if (isLoading) {
@@ -82,8 +98,8 @@ export function MaintenanceTable() {
 
   if (isError) {
     return (
-      <div className="bg-white p-8 rounded-lg border border-red-100 text-red-600 font-bold text-center">
-        Maintenance Log Link Offline
+      <div className="bg-white p-8 rounded-lg border border-red-100 text-red-600 font-semibold text-xs text-center">
+        Unable to load maintenance tasks.
       </div>
     )
   }
@@ -92,8 +108,8 @@ export function MaintenanceTable() {
     <div className="flex flex-col h-full space-y-4">
       <div className="flex items-center justify-between px-1">
         <div>
-          <h3 className="text-xs font-bold text-slate-700">
-            Maintenance Prioritization
+          <h3 className="text-sm font-semibold text-slate-900">
+            Maintenance priorities
           </h3>
           <p className="text-xs text-slate-500 font-medium mt-0.5">
             Prioritized repairs & task assignments
@@ -103,7 +119,12 @@ export function MaintenanceTable() {
           {canManage && (
             <button
               onClick={() => {
-                if (projects && projects.length > 0) setNewProjectId(projects[0].id)
+                setActionError(null)
+                if (projectId) {
+                  setNewProjectId(projectId)
+                } else if (projects && projects.length > 0) {
+                  setNewProjectId(projects[0].id)
+                }
                 setIsCreateOpen(true)
               }}
               className="text-xs font-bold text-primary bg-primary/10 hover:bg-primary/20 px-3 py-1.5 rounded-lg transition-colors min-h-[36px]"
@@ -112,10 +133,16 @@ export function MaintenanceTable() {
             </button>
           )}
           <div className="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200/60 tabular-nums">
-            {items?.length || 0} Units
+            {items?.length || 0} {(items?.length || 0) === 1 ? 'task' : 'tasks'}
           </div>
         </div>
       </div>
+
+      {actionError && (
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+          {actionError}
+        </p>
+      )}
 
       <div className="flex-1 overflow-y-auto min-h-0 pr-1 space-y-3 scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent max-h-[380px]">
         {items?.map((item) => (
@@ -155,8 +182,12 @@ export function MaintenanceTable() {
               </span>
             </div>
 
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 mt-2">
-              <div className="truncate max-w-[180px]">{item.location}</div>
+            <div className="flex items-center justify-between text-xs font-medium text-slate-500 mt-2 gap-2">
+              <div className="truncate max-w-[210px]">
+                {!projectId && projectNameById.get(item.project_id)
+                  ? `${projectNameById.get(item.project_id)} · ${item.location}`
+                  : item.location}
+              </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 <span className="text-xs font-medium text-slate-500">Score</span>
                 <span className="text-xs font-bold text-slate-900 tabular-nums">{item.risk_score}</span>
@@ -212,10 +243,10 @@ export function MaintenanceTable() {
                   onChange={(e) => setEditStatus(e.target.value as MaintenanceStatus)}
                   className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="pending">PENDING (QUEUED)</option>
-                  <option value="in_progress">IN PROGRESS (ACTIVE)</option>
-                  <option value="completed">COMPLETED (RESOLVED)</option>
-                  <option value="deferred">DEFERRED (ON HOLD)</option>
+                  <option value="pending">Pending (queued)</option>
+                  <option value="in_progress">In progress (active)</option>
+                  <option value="completed">Completed (resolved)</option>
+                  <option value="deferred">Deferred (on hold)</option>
                 </select>
               </div>
 
@@ -228,10 +259,10 @@ export function MaintenanceTable() {
                   onChange={(e) => setEditAssignee(e.target.value)}
                   className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="">UNASSIGNED</option>
+                  <option value="">Unassigned</option>
                   {staff?.map((person) => (
                     <option key={person.id} value={person.id}>
-                      {person.full_name} ({person.role.toUpperCase()})
+                      {person.full_name} ({person.role})
                     </option>
                   ))}
                 </select>
@@ -383,7 +414,7 @@ export function MaintenanceTable() {
                     onChange={(e) => setNewAssignee(e.target.value)}
                     className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary"
                   >
-                    <option value="">UNASSIGNED</option>
+                    <option value="">Unassigned</option>
                     {staff?.map((person) => (
                       <option key={person.id} value={person.id}>
                         {person.full_name}

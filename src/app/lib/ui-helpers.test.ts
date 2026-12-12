@@ -3,8 +3,14 @@ import assert from 'node:assert/strict'
 import {
   buildDashboardKpiLinks,
   buildMaintenanceDraftFromHotspot,
+  hasExistingMaintenanceTaskForHotspot,
+  paginateItems,
+  parseReportReviewTab,
+  parseReportStatusFilter,
   resolveDocumentImageScope,
+  resolveFocusedItemPage,
   resolveHeaderTitle,
+  resolveProjectPersonnel,
   summarizeReportReview,
 } from './ui-helpers'
 
@@ -15,6 +21,14 @@ describe('Dashboard KPI shortcut links', () => {
     assert.equal(links.criticalRisk, '/reports?status=critical')
     assert.equal(links.inReview, '/reports?status=in_review')
     assert.equal(links.completed, '/reports?status=completed')
+  })
+
+  test('appends project scope parameter to all KPI shortcuts when a project is selected', () => {
+    const links = buildDashboardKpiLinks('proj-99')
+    assert.equal(links.activeProjects, '/projects?project=proj-99')
+    assert.equal(links.criticalRisk, '/reports?project=proj-99&status=critical')
+    assert.equal(links.inReview, '/reports?project=proj-99&status=in_review')
+    assert.equal(links.completed, '/reports?project=proj-99&status=completed')
   })
 })
 
@@ -136,5 +150,101 @@ describe('Top header title resolution', () => {
     assert.equal(resolveHeaderTitle('/annotate/img-123'), 'Annotate')
     assert.equal(resolveHeaderTitle('/reports/rpt-456'), 'Report Review')
     assert.equal(resolveHeaderTitle('/profile/'), 'My Profile')
+  })
+})
+
+describe('Duplicate hotspot maintenance task guard', () => {
+  test('detects existing Inspect & repair task for matching project case-insensitively', () => {
+    const tasks = [
+      { title: 'Inspect & repair: Column C1 footing movement', project_id: 'proj-1' },
+    ]
+    assert.equal(
+      hasExistingMaintenanceTaskForHotspot('column c1 footing movement', 'proj-1', tasks),
+      true
+    )
+    assert.equal(
+      hasExistingMaintenanceTaskForHotspot('column c1 footing movement', 'proj-2', tasks),
+      false
+    )
+  })
+})
+
+describe('Formal project personnel roster derivation', () => {
+  test('separates reviewing/authoring engineers from field inspectors without duplicates', () => {
+    const roster = resolveProjectPersonnel(
+      'proj-1',
+      [
+        { project_id: 'proj-1', lead_inspector_id: 'user-insp' },
+        { project_id: 'proj-2', lead_inspector_id: 'user-other' },
+      ],
+      [
+        {
+          project_id: 'proj-1',
+          created_by: 'user-eng',
+          reviewed_by: 'user-rev',
+          lead_inspector_id: 'user-insp',
+        },
+      ],
+      [
+        { id: 'user-eng', full_name: 'Engr. Sarah Jenkins, PE', role: 'engineer' },
+        { id: 'user-rev', full_name: 'Engr. David Chen, SE', role: 'engineer' },
+        { id: 'user-insp', full_name: 'Alex Rivera', role: 'inspector' },
+        { id: 'user-other', full_name: 'Other Site Inspector', role: 'inspector' },
+      ]
+    )
+
+    assert.deepEqual(roster.engineers, ['Engr. David Chen, SE', 'Engr. Sarah Jenkins, PE'])
+    assert.deepEqual(roster.inspectors, ['Alex Rivera'])
+  })
+})
+
+describe('Report review ?tab= query parser', () => {
+  test('accepts valid review tabs and falls back to overview on invalid or missing input', () => {
+    assert.equal(parseReportReviewTab('recommendations'), 'recommendations')
+    assert.equal(parseReportReviewTab('COSTS'), 'costs')
+    assert.equal(parseReportReviewTab('edit'), 'edit')
+    assert.equal(parseReportReviewTab('detections'), 'detections')
+    assert.equal(parseReportReviewTab('history'), 'history')
+    assert.equal(parseReportReviewTab('unknown-tab'), 'overview')
+    assert.equal(parseReportReviewTab(null), 'overview')
+  })
+})
+
+describe('Reports ?status= quick filter parser', () => {
+  test('accepts known report statuses and falls back to all', () => {
+    assert.equal(parseReportStatusFilter('critical'), 'critical')
+    assert.equal(parseReportStatusFilter('IN_REVIEW'), 'in_review')
+    assert.equal(parseReportStatusFilter('archived'), 'all')
+    assert.equal(parseReportStatusFilter(null), 'all')
+  })
+})
+
+describe('Multi-project pagination and deep-focus page lookup', () => {
+  const sample = Array.from({ length: 23 }, (_, i) => ({ id: `p-${i + 1}` }))
+
+  test('slices requested page and clamps out-of-range page numbers safely', () => {
+    const p1 = paginateItems(sample, 1, 9)
+    assert.equal(p1.items.length, 9)
+    assert.equal(p1.currentPage, 1)
+    assert.equal(p1.totalPages, 3)
+    assert.equal(p1.startIndex, 1)
+    assert.equal(p1.endIndex, 9)
+
+    const pLast = paginateItems(sample, 99, 9)
+    assert.equal(pLast.currentPage, 3)
+    assert.equal(pLast.items.length, 5)
+    assert.equal(pLast.startIndex, 19)
+    assert.equal(pLast.endIndex, 23)
+
+    const empty = paginateItems([], 2, 9)
+    assert.equal(empty.totalItems, 0)
+    assert.equal(empty.currentPage, 1)
+  })
+
+  test('resolves 1-based page number containing a focused project id', () => {
+    assert.equal(resolveFocusedItemPage(sample, 'p-1', 9), 1)
+    assert.equal(resolveFocusedItemPage(sample, 'p-10', 9), 2)
+    assert.equal(resolveFocusedItemPage(sample, 'p-23', 9), 3)
+    assert.equal(resolveFocusedItemPage(sample, 'missing', 9), null)
   })
 })

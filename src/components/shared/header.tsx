@@ -53,11 +53,11 @@ export function Header() {
         </span>
 
         <div className="hidden sm:block text-right">
-          <div className="text-xs font-black text-slate-900 leading-tight">{profile?.full_name || 'Authorized User'}</div>
+          <div className="text-xs font-semibold text-slate-900 leading-tight">{profile?.full_name || 'User'}</div>
           <div className="text-xs text-slate-500 font-medium truncate max-w-[180px]">{email}</div>
         </div>
         <div 
-          className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-primary flex items-center justify-center text-white font-black text-xs lg:text-sm"
+          className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold text-xs lg:text-sm"
           aria-hidden="true"
         >
           {initial}

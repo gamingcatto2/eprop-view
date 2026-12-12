@@ -123,7 +123,7 @@ export function PrintReport({ reports, projectName, generatedBy, stats, selected
   return (
     <div ref={container} className="print-report font-sans text-black bg-white" data-print-ready={ready ? 'true' : 'false'}>
       <header className="border-b-4 border-black pb-6 mb-8">
-        <h1 className="text-4xl font-koulen">EPROP VIEW</h1>
+        <h1 className="text-3xl font-sans font-bold tracking-tight">EPROP VIEW</h1>
         <h2 className="text-xl font-bold mt-3">{selectedReport ? 'Inspection report' : 'Inspection report registry'}</h2>
         <p className="text-xs mt-2">Project: {projectName} · Prepared by: {generatedBy} · Generated: {new Date().toLocaleString()}</p>
         {!selectedReport && <p className="text-xs mt-2">Open: {stats.open} · In review: {stats.in_review} · Critical: {stats.critical} · Completed: {stats.completed}</p>}

@@ -418,6 +418,20 @@ export async function getDetectionsForInspection(inspectionId: string): Promise<
  */
 export async function getAllAIDetections(projectId?: string, filters?: import('@/app/lib/workspace-filters').WorkspaceFilters): Promise<AIDamageDetection[]> {
   const supabase = await createClient()
+  const attachProjectId = (row: Record<string, unknown>, fallback?: string): AIDamageDetection => {
+    const joinedImage = row.inspection_images as { inspections?: { project_id?: string } | null } | null | undefined
+    const resolvedProjectId =
+      (typeof row.project_id === 'string' ? row.project_id : undefined) ??
+      joinedImage?.inspections?.project_id ??
+      fallback
+    const rest = { ...row }
+    delete rest.inspection_images
+    return {
+      ...(rest as unknown as AIDamageDetection),
+      ...(resolvedProjectId ? { project_id: resolvedProjectId } : {}),
+    }
+  }
+
   if(filters){
     const {getFilteredRecordIds}=await import('./filters')
     const ids=await getFilteredRecordIds('inspections',filters)
@@ -427,7 +441,7 @@ export async function getAllAIDetections(projectId?: string, filters?: import('@
     if(projectId)query=query.eq('inspection_images.inspections.project_id',projectId)
     const {data,error}=await query.order('created_at',{ascending:false}).limit(500)
     if(error)throw error
-    return (data??[]) as AIDamageDetection[]
+    return (data??[]).map((row) => attachProjectId(row as Record<string, unknown>, projectId))
   }
 
 
@@ -457,17 +471,17 @@ export async function getAllAIDetections(projectId?: string, filters?: import('@
       .order('created_at', { ascending: false })
 
     if (error) throw error
-    return (data || []) as AIDamageDetection[]
+    return (data || []).map((row) => attachProjectId(row as Record<string, unknown>, projectId))
   }
 
   const { data, error } = await supabase
     .from('ai_damage_detections')
-    .select('*')
+    .select('*, inspection_images(inspection_id, inspections(project_id))')
     .order('created_at', { ascending: false })
     .eq('is_rejected', false)
     .not('provenance', 'in', '(synthetic,legacy_synthetic)')
     .limit(100)
 
   if (error) throw error
-  return (data || []) as AIDamageDetection[]
+  return (data || []).map((row) => attachProjectId(row as Record<string, unknown>))
 }

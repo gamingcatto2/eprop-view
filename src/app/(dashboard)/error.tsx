@@ -27,7 +27,7 @@ export default function DashboardErrorBoundary({
         </div>
 
         <div className="space-y-2">
-          <h2 className="text-xl font-koulen tracking-wider text-slate-900 uppercase">Dashboard Telemetry Interrupted</h2>
+          <h2 className="text-xl font-sans font-bold tracking-tight text-slate-900">Dashboard error</h2>
           <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
             An unexpected error occurred while synchronizing real-time dashboard data.
           </p>
