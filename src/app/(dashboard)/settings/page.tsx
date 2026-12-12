@@ -39,7 +39,6 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Settings"
         description={
           isAdmin
             ? 'Manage your account, team directory, building hierarchy, geohazard layers, and system governance. Project management, storage lifecycle, and report exports live in their own pages.'

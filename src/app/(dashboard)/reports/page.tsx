@@ -147,16 +147,11 @@ function ReportsPageContent() {
   return (
     <>
       <div className="space-y-6 pb-8">
-        {/* Header + Project Switcher + Direct CSV Downloads */}
-        <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 2xl:flex-row 2xl:items-end 2xl:justify-between">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-              Inspection Reports
-            </h1>
-            <p className="mt-1 max-w-prose text-sm text-slate-600">
-              Viewing: <strong className="font-semibold text-slate-800">{selectedProjectName}</strong> — review findings, filter by status, or download CSV records.
-            </p>
-          </div>
+        {/* Context + Project Switcher + Direct CSV Downloads */}
+        <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
+          <p className="max-w-prose text-sm text-slate-600">
+            Viewing: <strong className="font-semibold text-slate-800">{selectedProjectName}</strong> — review findings, filter by status, or download CSV records.
+          </p>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <label htmlFor="report-project" className="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg px-3 py-1">

@@ -85,17 +85,12 @@ function DocumentPageContent() {
     <div className="space-y-6">
       <WorkspaceFilterBar fields={INSPECTION_FILTER_FIELDS} />
 
-      <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-            Documents & Photo Vault
-          </h1>
-          <p className="mt-1 max-w-prose text-sm text-slate-600">
-            {selectedInspectionLabel
-              ? `Viewing: ${selectedInspectionLabel}`
-              : 'Review site photography, structural records, and storage retention.'}
-          </p>
-        </div>
+      <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 md:flex-row md:items-center md:justify-between">
+        <p className="max-w-prose text-sm text-slate-600">
+          {selectedInspectionLabel
+            ? `Viewing: ${selectedInspectionLabel}`
+            : 'Review site photography, structural records, and storage retention.'}
+        </p>
 
         <div className="flex flex-wrap items-center gap-3">
           {projectParam && (

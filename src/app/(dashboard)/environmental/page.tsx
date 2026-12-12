@@ -114,16 +114,11 @@ function EnvironmentalPageContent() {
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Header + Prominent Project Switcher */}
-      <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-            Environmental View
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Inspect mapped geohazards, fault proximity, and site suitability scores for the selected project.
-          </p>
-        </div>
+      {/* Context & Prominent Project Switcher */}
+      <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <p className="text-sm text-slate-600">
+          Inspect mapped geohazards, fault proximity, and site suitability scores for the selected project.
+        </p>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <label className="flex items-center gap-2 bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-700">

@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 
 /**
- * Page header.
+ * Page sub-header.
  *
- * One title scale, one description width, one rule between the header and the
- * work. Previously each surface invented its own spacing, weight and rule.
+ * The top application bar renders the route's primary title, so `title` here is
+ * optional and reserved for detail routes (such as an individual image or report).
  */
 export function PageHeader({
   title,
@@ -12,7 +12,7 @@ export function PageHeader({
   actions,
   meta,
 }: {
-  title: string
+  title?: string
   description?: string
   actions?: ReactNode
   meta?: ReactNode
@@ -20,11 +20,15 @@ export function PageHeader({
   return (
     <header className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h2 className="font-koulen text-xl uppercase tracking-wide text-primary sm:text-2xl">
-          {title}
-        </h2>
+        {title && (
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+            {title}
+          </h2>
+        )}
         {description && (
-          <p className="mt-1 max-w-prose text-sm text-slate-600">{description}</p>
+          <p className={`${title ? 'mt-1' : ''} max-w-prose text-sm text-slate-600`}>
+            {description}
+          </p>
         )}
         {meta && <div className="mt-2 flex flex-wrap items-center gap-2">{meta}</div>}
       </div>

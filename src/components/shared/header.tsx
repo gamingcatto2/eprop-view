@@ -1,6 +1,7 @@
 'use client'
 
 import { useProfile } from '@/app/lib/queries'
+import { resolveHeaderTitle } from '@/app/lib/ui-helpers'
 import { useNav } from './nav-wrapper'
 import { usePathname } from 'next/navigation'
 
@@ -12,17 +13,7 @@ export function Header() {
   const email = profile?.email ?? ''
   const initial = profile?.full_name?.[0]?.toUpperCase() ?? email[0]?.toUpperCase() ?? 'U'
 
-  // Map pathname to readable title
-  const pageTitles: Record<string, string> = {
-    '/dashboard': 'Dashboard',
-    '/projects': 'Projects',
-    '/environmental': 'Environmental View',
-    '/reports': 'Reports',
-    '/document': 'Documents',
-    '/settings': 'Settings',
-    '/ar': 'Live Image Scanning',
-  }
-  const currentPage = pageTitles[pathname] ?? 'Dashboard'
+  const currentPage = resolveHeaderTitle(pathname)
 
   const role = profile?.role ?? 'viewer'
   const roleBadgeStyles: Record<string, string> = {
@@ -48,7 +39,7 @@ export function Header() {
           </svg>
         </button>
 
-        <h1 className="font-koulen text-primary text-lg sm:text-xl lg:text-2xl tracking-wide uppercase leading-none pt-1 truncate min-w-0">
+        <h1 className="font-sans font-bold text-slate-900 text-lg sm:text-xl tracking-tight leading-none truncate min-w-0">
           {currentPage}
         </h1>
       </div>

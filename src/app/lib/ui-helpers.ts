@@ -140,3 +140,31 @@ export function summarizeReportReview(input: ReportReviewSummaryInput): ReportRe
     totalConfirmedPhp,
   }
 }
+
+const EXACT_HEADER_TITLES: Record<string, string> = {
+  '/dashboard': 'Dashboard',
+  '/projects': 'Projects',
+  '/environmental': 'Environmental View',
+  '/reports': 'Reports',
+  '/document': 'Documents',
+  '/ar': 'Live Image Scanning',
+  '/annotate': 'Annotate',
+  '/profile': 'My Profile',
+  '/settings': 'Settings',
+}
+
+export function resolveHeaderTitle(pathname: string): string {
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  if (EXACT_HEADER_TITLES[normalized]) {
+    return EXACT_HEADER_TITLES[normalized]
+  }
+  if (normalized.startsWith('/reports/')) return 'Report Review'
+  if (normalized.startsWith('/annotate/')) return 'Annotate'
+  if (normalized.startsWith('/projects/')) return 'Projects'
+  if (normalized.startsWith('/document/')) return 'Documents'
+  if (normalized.startsWith('/environmental/')) return 'Environmental View'
+  if (normalized.startsWith('/settings/')) return 'Settings'
+  if (normalized.startsWith('/profile/')) return 'My Profile'
+  if (normalized.startsWith('/ar/')) return 'Live Image Scanning'
+  return 'Dashboard'
+}

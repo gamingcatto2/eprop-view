@@ -16,7 +16,6 @@ export default async function AnnotatePage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Annotate"
         description="Label inspection evidence for model training. Inspectors label their own captures; engineers approve before anything enters a dataset."
       />
       <AnnotationQueue items={items} />

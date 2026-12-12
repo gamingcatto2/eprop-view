@@ -255,14 +255,11 @@ export function ProjectGrid() {
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Page Header */}
-      <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Projects</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Create, edit, archive, and monitor project sites. Click any metric to jump directly to its records.
-          </p>
-        </div>
+      {/* Context & Primary Action */}
+      <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-slate-600">
+          Create, edit, archive, and monitor project sites. Click any metric to jump directly to its records.
+        </p>
 
         {isAdmin && (
           <button

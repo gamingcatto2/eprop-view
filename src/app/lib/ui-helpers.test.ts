@@ -4,6 +4,7 @@ import {
   buildDashboardKpiLinks,
   buildMaintenanceDraftFromHotspot,
   resolveDocumentImageScope,
+  resolveHeaderTitle,
   summarizeReportReview,
 } from './ui-helpers'
 
@@ -115,5 +116,25 @@ describe('Live report review summary for preview pane', () => {
     assert.equal(summary.confirmedCosts, 0)
     assert.equal(summary.unconfirmedCosts, 0)
     assert.equal(summary.totalConfirmedPhp, 0)
+  })
+})
+
+describe('Top header title resolution', () => {
+  test('maps every main route including Annotate and My Profile without falling back to Dashboard', () => {
+    assert.equal(resolveHeaderTitle('/dashboard'), 'Dashboard')
+    assert.equal(resolveHeaderTitle('/projects'), 'Projects')
+    assert.equal(resolveHeaderTitle('/environmental'), 'Environmental View')
+    assert.equal(resolveHeaderTitle('/reports'), 'Reports')
+    assert.equal(resolveHeaderTitle('/document'), 'Documents')
+    assert.equal(resolveHeaderTitle('/ar'), 'Live Image Scanning')
+    assert.equal(resolveHeaderTitle('/annotate'), 'Annotate')
+    assert.equal(resolveHeaderTitle('/profile'), 'My Profile')
+    assert.equal(resolveHeaderTitle('/settings'), 'Settings')
+  })
+
+  test('maps nested dynamic routes and trailing slashes accurately', () => {
+    assert.equal(resolveHeaderTitle('/annotate/img-123'), 'Annotate')
+    assert.equal(resolveHeaderTitle('/reports/rpt-456'), 'Report Review')
+    assert.equal(resolveHeaderTitle('/profile/'), 'My Profile')
   })
 })

@@ -50,12 +50,9 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <div>
-        <h2 className="text-2xl font-koulen text-primary tracking-wide uppercase">My Profile</h2>
-        <p className="text-xs text-slate-500 font-medium mt-0.5">
-          Your contact details as they appear on inspections and reports.
-        </p>
-      </div>
+      <p className="text-sm text-slate-600">
+        Your contact details as they appear on inspections and reports.
+      </p>
 
       <Panel title="Account Details" description={`Signed in as ${profile?.email ?? 'unknown'}. Role: ${profile?.role ?? 'unknown'}.`}>
         <form onSubmit={handleSubmit} className="space-y-4">

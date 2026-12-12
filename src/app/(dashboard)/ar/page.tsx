@@ -266,10 +266,7 @@ function ARPageContent() {
       <div className="bg-white p-4 sm:p-6 rounded-lg sm:rounded-lg border border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="space-y-1.5 flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-xl sm:text-2xl font-koulen text-primary tracking-wide uppercase">
-              Live Image Scanning
-            </h2>
-            <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
               Printed reference scanning
             </span>
           </div>
