@@ -89,7 +89,7 @@ export function ReviewReadiness({
     </>
   )
   const cellClass =
-    'block text-left rounded-md border border-slate-200 bg-white px-3 py-2.5 hover:border-primary/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+    'block text-left rounded-md border border-slate-200 bg-white px-3 py-2.5 hover:border-primary/40 transition-colors'
 
   return (
     <section aria-label="Review and export readiness" className="rounded-lg border border-slate-200 bg-slate-50/80 p-4 space-y-3">

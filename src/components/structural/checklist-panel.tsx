@@ -164,8 +164,8 @@ export function ChecklistPanel({ inspection }: { inspection: Inspection }) {
           <section key={template.id} className="rounded-lg border border-slate-200 p-4 space-y-3">
             <header className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 className="text-sm font-bold text-slate-900">{template.title}</h4>
-                <p className="text-[11px] text-slate-500 font-medium">
+                <h4 className="text-sm font-semibold text-slate-900">{template.title}</h4>
+                <p className="text-xs text-slate-500 font-medium">
                   Version {template.version} · {answered}/{items.length} answered
                 </p>
               </div>
@@ -186,7 +186,7 @@ export function ChecklistPanel({ inspection }: { inspection: Inspection }) {
                         return (
                           <label
                             key={answer}
- className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-[11px] font-bold transition-all min-h-[40px] focus-within:ring-2 focus-within:ring-primary ${
+ className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors min-h-[40px] focus-within:ring-2 focus-within:ring-primary ${
                               selected
                                 ? 'bg-primary text-white border-primary'
                                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
@@ -199,7 +199,7 @@ export function ChecklistPanel({ inspection }: { inspection: Inspection }) {
                       })}
                     </div>
                     {draft?.prefilled && draft.note && (
-                      <p className="text-[11px] text-amber-800 font-medium">{draft.note}</p>
+                      <p className="text-xs text-amber-800 font-medium">{draft.note}</p>
                     )}
                   </li>
                 )
@@ -210,7 +210,7 @@ export function ChecklistPanel({ inspection }: { inspection: Inspection }) {
               type="button"
               onClick={() => handleSave(template)}
               disabled={savingCode === template.code}
-              className="inline-flex items-center justify-center bg-primary text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50 min-h-[44px]"
+              className="inline-flex items-center justify-center bg-primary text-white text-xs font-semibold px-5 py-2.5 rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50 min-h-[44px]"
             >
               {savingCode === template.code ? 'Saving…' : 'Save checklist'}
             </button>

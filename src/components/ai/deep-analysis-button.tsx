@@ -82,7 +82,7 @@ export function DeepAnalysisButton({
         type="button"
         disabled={pending || (!imageId && !anchorId)}
         onClick={analyze}
-        className="min-h-11 rounded-xl border border-primary px-4 py-2 text-xs font-bold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+        className="min-h-11 rounded-md border border-primary px-4 py-2 text-xs font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
       >
         {pending ? "Analyzing saved photo…" : "Deep AI analysis"}
       </button>

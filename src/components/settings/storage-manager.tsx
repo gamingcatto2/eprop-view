@@ -111,7 +111,7 @@ export function StorageManager() {
     <div className="bg-white p-5 sm:p-6 lg:p-8 rounded-lg sm:rounded-lg border border-slate-200 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <h3 className="text-xs font-bold text-slate-600 mb-1">
+          <h3 className="text-xs font-semibold text-slate-600 mb-1">
             Evidence Storage & Archive
           </h3>
           <p className="text-xs text-slate-500 font-medium">
@@ -124,7 +124,7 @@ export function StorageManager() {
             onClick={handleLifecycle}
             disabled={isApplyingLifecycle}
             variant="outline"
-            className="text-xs font-bold px-3.5 py-2 min-h-[38px]"
+            className="text-xs font-semibold px-3.5 py-2 min-h-[38px]"
           >
             {isApplyingLifecycle ? 'Archiving…' : 'Archive files older than 1 year'}
           </Button>
@@ -132,7 +132,7 @@ export function StorageManager() {
           <Button
             onClick={handleSync}
             disabled={isSyncing}
-            className="text-xs font-bold px-4 py-2 min-h-[38px]"
+            className="text-xs font-semibold px-4 py-2 min-h-[38px]"
           >
             {isSyncing ? 'Indexing…' : 'Sync storage audit'}
           </Button>
@@ -140,7 +140,7 @@ export function StorageManager() {
       </div>
 
       {feedback && (
-        <div role="status" className="p-3 bg-blue-50 text-blue-800 text-xs font-bold rounded-xl border border-blue-200">
+        <div role="status" className="p-3 bg-primary/10 text-primary-strong text-xs font-semibold rounded-md border border-primary/30">
           ℹ {feedback}
         </div>
       )}
@@ -148,19 +148,19 @@ export function StorageManager() {
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <div className="p-4 sm:p-5 rounded-lg bg-slate-50 border border-slate-200">
-          <div className="text-xs font-bold text-slate-600 mb-1">Total Volume</div>
+          <div className="text-xs font-semibold text-slate-600 mb-1">Total Volume</div>
           <div className="text-lg sm:text-xl font-bold text-slate-900 tabular-nums">{formatBytes(summary?.totalBytes || 0)}</div>
           <div className="text-xs text-slate-500 font-medium mt-1 tabular-nums">{summary?.totalObjects || 0} Registered Objects</div>
         </div>
 
         <div className="p-4 sm:p-5 rounded-lg bg-slate-50 border border-slate-200">
-          <div className="text-xs font-bold text-slate-600 mb-1">Standard Storage</div>
+          <div className="text-xs font-semibold text-slate-600 mb-1">Standard Storage</div>
           <div className="text-lg sm:text-xl font-bold text-slate-900 tabular-nums">{formatBytes(summary?.classStats.standard.sizeBytes || 0)}</div>
           <div className="text-xs text-slate-500 font-medium mt-1 tabular-nums">{summary?.classStats.standard.objectCount || 0} Active Files</div>
         </div>
 
         <div className="p-4 sm:p-5 rounded-lg bg-slate-50 border border-slate-200">
-          <div className="text-xs font-bold text-slate-600 mb-1">Archived copies</div>
+          <div className="text-xs font-semibold text-slate-600 mb-1">Archived copies</div>
           <div className="text-lg sm:text-xl font-bold text-emerald-600 tabular-nums">
             {formatBytes((summary?.classStats.cold.sizeBytes || 0) + (summary?.classStats.archive.sizeBytes || 0))}
           </div>
@@ -168,7 +168,7 @@ export function StorageManager() {
         </div>
 
         <div className="p-4 sm:p-5 rounded-lg bg-slate-50 border border-slate-200">
-          <div className="text-xs font-bold text-slate-600 mb-1">Orphaned Files</div>
+          <div className="text-xs font-semibold text-slate-600 mb-1">Orphaned Files</div>
           <div className="text-lg sm:text-xl font-bold text-amber-600 tabular-nums">{summary?.orphanedCount || 0}</div>
           <div className="text-xs text-slate-500 font-medium mt-1">No DB Association</div>
         </div>
@@ -177,11 +177,11 @@ export function StorageManager() {
       {/* Filter Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <div className="flex items-center gap-2">
-          <label className="text-xs font-bold text-slate-600">Bucket:</label>
+          <label className="text-xs font-semibold text-slate-600">Bucket:</label>
           <select
             value={selectedBucket}
             onChange={(e) => setSelectedBucket(e.target.value)}
-            className="text-base sm:text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[38px] outline-none"
+            className="text-base sm:text-xs font-semibold bg-slate-50 border border-slate-200 rounded-md px-3 py-2 min-h-[38px]"
           >
             <option value="all">All Buckets</option>
             <option value="inspection-images">inspection-images</option>
@@ -191,11 +191,11 @@ export function StorageManager() {
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="text-xs font-bold text-slate-600">Class:</label>
+          <label className="text-xs font-semibold text-slate-600">Class:</label>
           <select
             value={selectedClass}
             onChange={(e) => setSelectedClass(e.target.value)}
-            className="text-base sm:text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 min-h-[38px] outline-none"
+            className="text-base sm:text-xs font-semibold bg-slate-50 border border-slate-200 rounded-md px-3 py-2 min-h-[38px]"
           >
             <option value="all">All Storage Classes</option>
             <option value="standard">Standard (Hot)</option>
@@ -210,7 +210,7 @@ export function StorageManager() {
         <div className="h-40 bg-slate-50 animate-pulse rounded-lg" />
       ) : objects.length === 0 ? (
         <div className="text-center py-10 border border-dashed border-slate-200 rounded-lg">
-          <p className="text-xs font-bold text-slate-500">
+          <p className="text-xs font-semibold text-slate-500">
             No storage audit records found matching filters.
           </p>
           <p className="text-xs text-slate-500 mt-1">
@@ -222,35 +222,35 @@ export function StorageManager() {
           <table className="responsive-table w-full text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-left">
-                <th className="py-3 font-bold text-xs text-slate-600 pl-2">Object Path</th>
-                <th className="py-3 font-bold text-xs text-slate-600">Bucket</th>
-                <th className="py-3 font-bold text-xs text-slate-600">Size</th>
-                <th className="py-3 font-bold text-xs text-slate-600">Storage Class</th>
-                <th className="py-3 font-bold text-xs text-slate-600 text-right pr-2">Actions</th>
+                <th className="py-3 font-semibold text-xs text-slate-600 pl-2">Object Path</th>
+                <th className="py-3 font-semibold text-xs text-slate-600">Bucket</th>
+                <th className="py-3 font-semibold text-xs text-slate-600">Size</th>
+                <th className="py-3 font-semibold text-xs text-slate-600">Storage Class</th>
+                <th className="py-3 font-semibold text-xs text-slate-600 text-right pr-2">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {objects.map((obj) => (
-                <tr key={obj.id} className="hover:bg-slate-50/70 transition-all">
+                <tr key={obj.id} className="hover:bg-slate-50/70 transition-colors">
                   <td className="py-3 pl-2">
                     <div className="font-mono text-xs text-slate-800 truncate max-w-sm">{obj.object_path}</div>
                     {obj.is_orphan && (
-                      <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 mt-1 inline-block">
+                      <span className="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 mt-1 inline-block">
                         Orphaned
                       </span>
                     )}
                   </td>
                   <td className="py-3 text-xs text-slate-600">{obj.bucket_id}</td>
-                  <td className="py-3 text-xs font-mono font-bold text-slate-800 tabular-nums">{formatBytes(obj.size_bytes || 0)}</td>
+                  <td className="py-3 text-xs font-mono font-semibold text-slate-800 tabular-nums">{formatBytes(obj.size_bytes || 0)}</td>
                   <td className="py-3">
                     <select
                       value={obj.storage_class}
                       onChange={(e) => handleChangeClass(obj.id, e.target.value as StorageClass)}
- className={`text-xs font-bold rounded-xl px-2.5 py-1.5 border min-h-[32px] ${
+ className={`text-xs font-semibold rounded-md px-2.5 py-1.5 border min-h-[32px] ${
                         obj.storage_class === 'archive'
-                          ? 'bg-purple-50 text-purple-700 border-purple-200'
+                          ? 'bg-slate-100 text-slate-800 border-slate-300'
                           : obj.storage_class === 'cold'
-                          ? 'bg-blue-50 text-blue-700 border-blue-200'
+                          ? 'bg-primary/10 text-primary-strong border-primary/30'
                           : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                       }`}
                     >
@@ -263,7 +263,7 @@ export function StorageManager() {
                   <td className="py-3 text-right pr-2 whitespace-nowrap">
                     <button
                       onClick={() => handleDelete(obj.bucket_id, obj.object_path, obj.id)}
-                      className="text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 min-h-[32px] rounded-lg transition-colors"
+                      className="text-xs font-semibold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 min-h-[32px] rounded-lg transition-colors"
                     >
                       Delete
                     </button>

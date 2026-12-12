@@ -19,7 +19,7 @@ const SEVERITIES: { id: SeverityLevel; label: string }[] = [
 ]
 
 const inputClass =
-  'w-full rounded-lg border border-[#EAEAEA] bg-white px-3 py-2 text-sm font-medium text-[#111] outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]'
+  'w-full rounded-lg border border-[#EAEAEA] bg-white px-3 py-2 text-sm font-medium text-[#111] min-h-[44px]'
 
 export function AnnotationSidebar({
   annotations,
@@ -49,13 +49,13 @@ export function AnnotationSidebar({
   return (
     <aside className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500">
+        <h2 className="text-xs font-semibold text-slate-500">
           Findings ({annotations.length})
         </h2>
         <button
           type="button"
           onClick={onNoFindings}
-          className="rounded-lg border border-[#EAEAEA] px-3 py-2 text-[11px] font-bold text-slate-600 hover:bg-slate-50 min-h-[44px]"
+          className="rounded-lg border border-[#EAEAEA] px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 min-h-[44px]"
         >
           No findings
         </button>
@@ -69,7 +69,7 @@ export function AnnotationSidebar({
               onClick={() => onSelect(annotation.id)}
               className={`w-full rounded-lg border px-3 py-2 text-left text-xs font-semibold ${
                 selected?.id === annotation.id
-                  ? 'border-primary/40 bg-primary/5 text-primary'
+                  ? 'border-primary/40 bg-primary/5 text-primary-strong'
                   : 'border-[#EAEAEA] bg-white text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -77,7 +77,7 @@ export function AnnotationSidebar({
               {annotation.damage_type === 'none' ? 'No damage' : annotation.damage_type}
               {annotation.severity ? ` · ${annotation.severity}` : ''}
               {annotation.status !== 'draft' && (
-                <span className="ml-1 text-[10px] uppercase text-slate-400">{annotation.status}</span>
+                <span className="ml-1 text-xs text-slate-600 capitalize">{annotation.status}</span>
               )}
             </button>
           </li>
@@ -92,12 +92,12 @@ export function AnnotationSidebar({
       {selected && selected.geometry_kind !== 'none' && (
         <section className="space-y-3 rounded-lg border border-[#EAEAEA] p-3">
           {!canEditAnnotation(selected.status) && (
-            <p className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] font-semibold text-slate-600">
+            <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">
               This finding has been reviewed and is frozen. Approve or reject decisions cannot be undone.
             </p>
           )}
           <div>
-            <label className="mb-1 block text-[11px] font-bold text-slate-500" htmlFor="annotation-damage">
+            <label className="mb-1 block text-xs font-semibold text-slate-500" htmlFor="annotation-damage">
               Defect
             </label>
             <select
@@ -114,7 +114,7 @@ export function AnnotationSidebar({
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] font-bold text-slate-500" htmlFor="annotation-severity">
+            <label className="mb-1 block text-xs font-semibold text-slate-500" htmlFor="annotation-severity">
               Severity
             </label>
             <select
@@ -131,7 +131,7 @@ export function AnnotationSidebar({
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] font-bold text-slate-500" htmlFor="annotation-width">
+            <label className="mb-1 block text-xs font-semibold text-slate-500" htmlFor="annotation-width">
               Crack width (mm)
             </label>
             <input
@@ -153,7 +153,7 @@ export function AnnotationSidebar({
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] font-bold text-slate-500" htmlFor="annotation-notes">
+            <label className="mb-1 block text-xs font-semibold text-slate-500" htmlFor="annotation-notes">
               Notes
             </label>
             <textarea
@@ -172,14 +172,14 @@ export function AnnotationSidebar({
                 <button
                   type="button"
                   onClick={() => onApprove(selected.id)}
-                  className="min-h-[44px] rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white"
+                  className="min-h-[44px] rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white"
                 >
                   Approve
                 </button>
                 <button
                   type="button"
                   onClick={() => onReject(selected.id)}
-                  className="min-h-[44px] rounded-lg border border-[#EAEAEA] px-3 text-xs font-bold text-slate-700"
+                  className="min-h-[44px] rounded-lg border border-[#EAEAEA] px-3 text-xs font-semibold text-slate-700"
                 >
                   Reject
                 </button>
@@ -189,7 +189,7 @@ export function AnnotationSidebar({
               <button
                 type="button"
                 onClick={() => onDelete(selected.id)}
-                className="min-h-[44px] rounded-lg border border-red-200 px-3 text-xs font-bold text-red-600"
+                className="min-h-[44px] rounded-lg border border-red-200 px-3 text-xs font-semibold text-red-600"
               >
                 Delete
               </button>
@@ -197,7 +197,7 @@ export function AnnotationSidebar({
           </div>
 
           {!scaleKnown && (
-            <p className="text-[11px] font-medium text-amber-700">
+            <p className="text-xs font-medium text-amber-700">
               This image has no known scale (gsd). Widths stay in pixels and cannot export in millimetres
               {gsdMmPerPx !== null ? ` (${gsdMmPerPx} mm/px)` : ''}.
             </p>

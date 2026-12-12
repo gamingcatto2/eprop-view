@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint . && node src/scripts/check-lint-coverage.mjs",
+    "lint": "eslint . && node src/scripts/check-lint-coverage.mjs && node src/scripts/check-design-rules.mjs",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test src/app/lib/*.test.ts",
     "db:migrate": "tsx src/scripts/verify-preview.ts --migrate",

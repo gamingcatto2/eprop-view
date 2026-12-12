@@ -105,7 +105,7 @@ export function ReportsTable({
       >
         <div className="flex items-center justify-between mb-4 px-1">
           <h3 className="text-sm font-semibold text-slate-900">Inspection reports</h3>
-          <span className="px-3 py-1 bg-slate-100 border border-slate-200/60 rounded-full text-xs font-semibold text-slate-600 tabular-nums">
+          <span className="text-sm text-slate-600 tabular-nums">
             {reports.length} {reports.length === 1 ? 'report' : 'reports'}
           </span>
         </div>
@@ -123,27 +123,25 @@ export function ReportsTable({
               {reports.map((report) => {
                 const isSelected = selectedReport?.id === report.id
                 return (
-                  <tr key={report.id} className={isSelected ? 'bg-primary/[0.04]' : 'hover:bg-slate-50/70'}>
+                  <tr key={report.id} aria-selected={isSelected} className={isSelected ? 'bg-slate-100' : 'hover:bg-slate-50'}>
                     <td className="py-3.5 pl-2">
                       <button
                         type="button"
                         onClick={() => handleSelectReport(report)}
                         aria-current={isSelected ? 'true' : undefined}
-                        className={`flex w-full items-start gap-3 text-left pl-3 border-l-4 ${
-                          isSelected ? 'border-primary' : 'border-transparent'
-                        } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm`}
+                        className="flex w-full items-start gap-3 text-left pl-1 rounded-sm"
                       >
                         <div className="flex-1 min-w-0">
-                          <div className={`font-semibold leading-tight text-sm truncate ${isSelected ? 'text-primary' : 'text-slate-900'}`}>
+                          <div className={`leading-tight text-sm truncate text-slate-900 ${isSelected ? 'font-semibold' : 'font-medium'}`}>
                             {report.title}
                           </div>
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
                             <StatusBadge status={report.status} />
-                            <span className="text-xs text-slate-500">{report.report_id}</span>
-                            <span className="text-xs text-slate-500 truncate">
+                            <span className="text-xs text-slate-600">{report.report_id}</span>
+                            <span className="text-xs text-slate-600 truncate">
                               · {report.project_name || 'Unassigned project'}
                             </span>
-                            <span className="text-xs text-slate-500 sm:hidden tabular-nums">· {formatDay(report.date)}</span>
+                            <span className="text-xs text-slate-600 sm:hidden tabular-nums">· {formatDay(report.date)}</span>
                           </div>
                         </div>
                       </button>
@@ -175,7 +173,7 @@ export function ReportsTable({
                 <button
                   type="button"
                   onClick={() => setMobileView('list')}
-                  className="lg:hidden min-w-11 min-h-11 flex items-center justify-center -ml-2 text-primary hover:bg-slate-100 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="lg:hidden min-w-11 min-h-11 flex items-center justify-center -ml-2 text-primary hover:bg-slate-100 rounded-lg"
                   aria-label="Back to report list"
                 >
                   <svg className="w-5 h-5 rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
@@ -194,7 +192,7 @@ export function ReportsTable({
 
             <Link
               href={`/reports/${selectedReport.id}`}
-              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-4 min-h-[44px] text-sm font-semibold text-white hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-4 min-h-[44px] text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
             >
               Open full review
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />

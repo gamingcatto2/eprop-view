@@ -155,17 +155,17 @@ export function ReboundPanel({ inspection }: { inspection: Inspection }) {
         </Field>
 
         {preview && !invalid && (
-          <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
+          <div className="sm:col-span-2 rounded-md border border-slate-200 bg-slate-50 p-3.5 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-bold text-slate-500">Preview</span>
+              <span className="text-xs font-semibold text-slate-500">Preview</span>
               <Chip tone="info">{preview.readingsCount} readings</Chip>
               {preview.outlierCount > 0 && <Chip tone="warn">{preview.outlierCount} rejected</Chip>}
               <Chip tone="neutral">Mean R {preview.meanRebound}</Chip>
               <Chip tone="neutral">≈ {preview.estimatedStrengthMpa} MPa</Chip>
             </div>
-            <p className="text-[11px] text-slate-600 font-medium leading-relaxed">{REBOUND_CORRELATION_REFERENCE}</p>
+            <p className="text-xs text-slate-600 font-medium leading-relaxed">{REBOUND_CORRELATION_REFERENCE}</p>
             {preview.outlierValues.length > 0 && (
-              <p className="text-[11px] text-amber-800 font-medium">
+              <p className="text-xs text-amber-800 font-medium">
                 Rejected as outliers: {preview.outlierValues.join(', ')}
               </p>
             )}
@@ -179,7 +179,7 @@ export function ReboundPanel({ inspection }: { inspection: Inspection }) {
           <button
             type="submit"
             disabled={pending || parsed.length === 0 || invalid}
-            className="inline-flex items-center justify-center bg-primary text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50 min-h-[44px]"
+            className="inline-flex items-center justify-center bg-primary text-white text-xs font-semibold px-5 py-2.5 rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50 min-h-[44px]"
           >
             {pending ? 'Saving…' : 'Record test'}
           </button>
@@ -187,7 +187,7 @@ export function ReboundPanel({ inspection }: { inspection: Inspection }) {
       </form>
 
       <div className="border-t border-slate-200 pt-4">
-        <h4 className="text-[11px] font-bold text-slate-500 mb-2">Recorded tests</h4>
+        <h4 className="text-xs font-semibold text-slate-500 mb-2">Recorded tests</h4>
         {loading && <p className="text-xs text-slate-500 font-medium">Loading…</p>}
         {!loading && tests.length === 0 && (
           <EmptyState
@@ -204,11 +204,11 @@ export function ReboundPanel({ inspection }: { inspection: Inspection }) {
                   <Chip tone="neutral">Mean R {test.mean_rebound ?? '—'}</Chip>
                   <Chip tone="info">≈ {test.estimated_strength_mpa ?? '—'} MPa</Chip>
                   {test.outlier_count > 0 && <Chip tone="warn">{test.outlier_count} rejected</Chip>}
-                  <span className="text-[11px] text-slate-500 font-medium">
+                  <span className="text-xs text-slate-500 font-medium">
                     {test.impact_direction}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 font-medium">{test.correlation_reference}</p>
+                <p className="text-xs text-slate-500 font-medium">{test.correlation_reference}</p>
               </li>
             ))}
           </ul>

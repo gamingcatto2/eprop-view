@@ -110,7 +110,7 @@ export function SettingsCards() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Link
           href="/projects"
-          className="group bg-white p-5 rounded-lg border border-slate-200 hover:border-primary/50 hover:-translate-y-0.5 transition-all flex flex-col justify-between"
+          className="group bg-white p-5 rounded-lg border border-slate-200 hover:border-primary/50 transition-colors flex flex-col justify-between"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-600">Projects active</span>
@@ -129,7 +129,7 @@ export function SettingsCards() {
 
         <Link
           href="/document"
-          className="group bg-white p-5 rounded-lg border border-slate-200 hover:border-primary/50 hover:-translate-y-0.5 transition-all flex flex-col justify-between"
+          className="group bg-white p-5 rounded-lg border border-slate-200 hover:border-primary/50 transition-colors flex flex-col justify-between"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-600">Pictures taken</span>
@@ -148,7 +148,7 @@ export function SettingsCards() {
 
         <Link
           href="/reports"
-          className="group bg-white p-5 rounded-lg border border-slate-200 hover:border-primary/50 hover:-translate-y-0.5 transition-all flex flex-col justify-between"
+          className="group bg-white p-5 rounded-lg border border-slate-200 hover:border-primary/50 transition-colors flex flex-col justify-between"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-600">Inspection reports</span>
@@ -167,7 +167,7 @@ export function SettingsCards() {
 
         <Link
           href="/environmental"
-          className="group bg-white p-5 rounded-lg border border-slate-200 hover:border-primary/50 hover:-translate-y-0.5 transition-all flex flex-col justify-between"
+          className="group bg-white p-5 rounded-lg border border-slate-200 hover:border-primary/50 transition-colors flex flex-col justify-between"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-600">Geohazard layers</span>
@@ -204,7 +204,7 @@ export function SettingsCards() {
             <input id="settings-full-name"
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+              className="w-full rounded-lg border border-input px-3.5 py-2.5 text-sm font-medium transition-colors"
             />
           </div>
           <div>
@@ -212,7 +212,7 @@ export function SettingsCards() {
             <input id="settings-email"
               value={profile?.email || ''}
               disabled
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-500 cursor-not-allowed"
+              className="w-full rounded-lg border border-input bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-500 cursor-not-allowed"
             />
           </div>
           <div>
@@ -220,7 +220,7 @@ export function SettingsCards() {
             <input id="settings-phone"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+              className="w-full rounded-lg border border-input px-3.5 py-2.5 text-sm font-medium transition-colors"
             />
           </div>
           <div>
@@ -228,7 +228,7 @@ export function SettingsCards() {
             <input id="settings-department"
               value={department}
               onChange={(event) => setDepartment(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+              className="w-full rounded-lg border border-input px-3.5 py-2.5 text-sm font-medium transition-colors"
             />
           </div>
         </div>
@@ -252,7 +252,7 @@ export function SettingsCards() {
         <div className="bg-white p-5 sm:p-6 lg:p-8 rounded-lg sm:rounded-lg border border-slate-200 space-y-6 lg:col-span-2 xl:col-span-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
             <div>
-              <h3 className="text-xs font-bold text-slate-600 mb-1">
+              <h3 className="text-xs font-semibold text-slate-600 mb-1">
                 Analysis Method Registry
               </h3>
               <p className="text-xs text-slate-500 font-medium">
@@ -261,7 +261,7 @@ export function SettingsCards() {
             </div>
             <button
               onClick={() => setIsRegisterModelOpen(true)}
-              className="text-xs font-bold bg-primary text-white px-4 py-2.5 min-h-[40px] rounded-xl hover:bg-primary/90 transition-all self-start sm:self-auto"
+              className="text-xs font-semibold bg-primary text-white px-4 py-2.5 min-h-[40px] rounded-md hover:bg-primary/90 transition-colors self-start sm:self-auto"
             >
               + Register Analysis Method
             </button>
@@ -271,23 +271,23 @@ export function SettingsCards() {
             <table className="responsive-table w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-200">
-                  <th className="text-left py-3 font-bold text-xs text-slate-600 pl-2">Model Name & Task</th>
-                  <th className="text-left py-3 font-bold text-xs text-slate-600">Version</th>
-                  <th className="text-left py-3 font-bold text-xs text-slate-600">Format</th>
-                  <th className="text-left py-3 font-bold text-xs text-slate-600">Target Labels</th>
-                  <th className="text-right py-3 font-bold text-xs text-slate-600 pr-2">Registry Status</th>
+                  <th className="text-left py-3 font-semibold text-xs text-slate-600 pl-2">Model Name & Task</th>
+                  <th className="text-left py-3 font-semibold text-xs text-slate-600">Version</th>
+                  <th className="text-left py-3 font-semibold text-xs text-slate-600">Format</th>
+                  <th className="text-left py-3 font-semibold text-xs text-slate-600">Target Labels</th>
+                  <th className="text-right py-3 font-semibold text-xs text-slate-600 pr-2">Registry Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {aiModels?.map((model) => (
-                  <tr key={model.id} className="hover:bg-slate-50/70 transition-all">
+                  <tr key={model.id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-4 pl-2">
-                      <div className="font-bold text-slate-900">{model.name}</div>
+                      <div className="font-semibold text-slate-900">{model.name}</div>
                       <div className="text-xs text-slate-500 font-semibold">{model.task}</div>
                     </td>
                     <td className="py-4 text-xs font-semibold text-slate-700 tabular-nums">v{model.version}</td>
                     <td className="py-4">
-                      <span className="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">
+                      <span className="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">
                         {model.format}
                       </span>
                     </td>
@@ -298,7 +298,7 @@ export function SettingsCards() {
                       <button
                         disabled={!model.is_active && !supportsLocalInference(model)}
                         onClick={() => handleToggleModel(model.id, model.is_active)}
- className={`text-xs font-bold px-3.5 py-2 min-h-[36px] rounded-xl transition-all border ${
+ className={`text-xs font-semibold px-3.5 py-2 min-h-[36px] rounded-md transition-colors border ${
                           model.is_active
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
                             : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
@@ -319,7 +319,7 @@ export function SettingsCards() {
       <div className="bg-white p-5 sm:p-6 lg:p-8 rounded-lg border border-slate-200/70 space-y-6 lg:col-span-2 xl:col-span-3">
         <div className="flex items-center justify-between border-b border-slate-200 pb-5">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Storage and layers</h3>
+            <h3 className="text-sm font-semibold text-slate-900">Storage and layers</h3>
             <p className="text-xs text-slate-500 font-medium">
               Geohazard layers currently loaded. Storage objects are managed below.
             </p>
@@ -329,7 +329,7 @@ export function SettingsCards() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
           <div className="p-5 rounded-lg bg-slate-50 border border-slate-200">
             <div className="text-xs font-semibold text-slate-600 mb-2">Geohazard layers</div>
-            <div className="text-sm font-bold text-slate-900">
+            <div className="text-sm font-semibold text-slate-900">
               <span className="tabular-nums">{zones?.length || 0}</span> layers
             </div>
             <div className="text-xs text-slate-500 mt-1 font-medium">Faults, liquefaction and flood zones</div>
@@ -337,7 +337,7 @@ export function SettingsCards() {
 
           <div className="p-5 rounded-lg bg-slate-50 border border-slate-200">
             <div className="text-xs font-semibold text-slate-600 mb-2">Inspection bucket</div>
-            <div className="text-sm font-bold text-slate-900">inspection-images</div>
+            <div className="text-sm font-semibold text-slate-900">inspection-images</div>
             <div className="text-xs text-slate-500 mt-1 font-medium">Private, signed URLs, 10 MB cap</div>
           </div>
         </div>
@@ -345,14 +345,14 @@ export function SettingsCards() {
 
       {/* Modal for Registering New AI Model */}
       {isRegisterModelOpen && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 sm:p-6 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 sm:p-6">
           <form
             onSubmit={handleRegisterModel}
             className="w-full max-w-lg rounded-lg sm:rounded-lg bg-white p-5 sm:p-8 space-y-5 max-h-[90dvh] overflow-y-auto overscroll-contain"
           >
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <div>
-                <h3 className="text-base font-bold text-slate-800">
+                <h3 className="text-base font-semibold text-slate-800">
                   Register Analysis Method
                 </h3>
                 <p className="text-xs text-slate-500 font-medium">
@@ -363,7 +363,7 @@ export function SettingsCards() {
                 type="button"
                 onClick={() => setIsRegisterModelOpen(false)}
                 aria-label="Close modal"
-                className="w-11 h-11 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 font-bold transition-colors"
+                className="w-11 h-11 flex items-center justify-center rounded-md text-slate-500 hover:text-slate-700 hover:bg-slate-100 font-semibold transition-colors"
               >
                 ×
               </button>
@@ -371,7 +371,7 @@ export function SettingsCards() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Model Identifier / Name
                 </label>
                 <input
@@ -379,14 +379,14 @@ export function SettingsCards() {
                   value={modelName}
                   onChange={(e) => setModelName(e.target.value)}
                   placeholder="e.g. Edge-Gradient Heuristic"
-                  className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-md px-4 py-2.5"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Version
                   </label>
                   <input
@@ -394,19 +394,19 @@ export function SettingsCards() {
                     value={modelVersion}
                     onChange={(e) => setModelVersion(e.target.value)}
                     placeholder="1.0.0"
-                    className="w-full text-base sm:text-sm font-medium tabular-nums bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full text-base sm:text-sm font-medium tabular-nums bg-slate-50 border border-slate-200 rounded-md px-4 py-2.5"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Task
                   </label>
                   <select
                     value={modelTask}
                     onChange={(e) => setModelTask(e.target.value as AIModelTask)}
-                    className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-md px-4 py-2.5"
                   >
                     <option value="detection">Detection</option>
                     <option value="classification">Classification</option>
@@ -415,13 +415,13 @@ export function SettingsCards() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Format
                   </label>
                   <select
                     value={modelFormat}
                     onChange={(e) => setModelFormat(e.target.value as AIModelFormat)}
-                    className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-md px-4 py-2.5"
                   >
                     <option value="onnx">ONNX</option>
                     <option value="tfjs">TFJS</option>
@@ -431,14 +431,14 @@ export function SettingsCards() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Target Defect Labels (Comma separated)
                 </label>
                 <input
                   type="text"
                   value={modelLabels}
                   onChange={(e) => setModelLabels(e.target.value)}
-                  className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-md px-4 py-2.5"
                   required
                 />
               </div>
@@ -449,14 +449,14 @@ export function SettingsCards() {
                 type="button"
                 variant="outline"
                 onClick={() => setIsRegisterModelOpen(false)}
-                className="text-xs font-bold min-h-[44px]"
+                className="text-xs font-semibold min-h-[44px]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={registerAIModel.isPending}
-                className="text-xs font-bold bg-primary text-white min-h-[44px]"
+                className="text-xs font-semibold bg-primary text-white min-h-[44px]"
               >
                 {registerAIModel.isPending ? 'Saving…' : 'Register method'}
               </Button>

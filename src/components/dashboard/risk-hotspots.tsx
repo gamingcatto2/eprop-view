@@ -154,7 +154,7 @@ export function RiskHotspots({ projectId }: { projectId?: string } = {}) {
   if (isError) {
     return (
       <div className="bg-white p-5 rounded-lg border border-slate-200" role="alert">
-        <h3 className="text-sm font-semibold text-slate-900">Sector hotspots</h3>
+        <h2 className="text-sm font-semibold text-slate-900">Hotspots and detections</h2>
         <p className="mt-1 text-xs text-red-700">Unable to load hotspot data.</p>
         <button
           type="button"
@@ -178,9 +178,9 @@ export function RiskHotspots({ projectId }: { projectId?: string } = {}) {
     <div className="bg-white rounded-lg border border-slate-200 p-5 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900">Sector hotspots & detections</h3>
+          <h2 className="text-sm font-semibold text-slate-900">Hotspots and detections <span className="font-normal text-slate-600 tabular-nums">({counts.all})</span></h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Click any item to inspect details or jump to its hazard view.
+            Recorded hotspots, live-scan markers and AI detections. Open one to turn it into a maintenance task.
           </p>
         </div>
       </div>
@@ -214,7 +214,7 @@ export function RiskHotspots({ projectId }: { projectId?: string } = {}) {
           No records in this filter.
         </p>
       ) : (
-        <ul className="divide-y divide-slate-100 max-h-[340px] overflow-y-auto scrollbar-thin pr-1">
+        <ul className="divide-y divide-slate-100 max-h-[380px] overflow-y-auto scrollbar-thin pr-1">
           {visibleItems.map((item) => {
             const isExpanded = item.id === expandedId
             const style = severityStyles[item.severity] ?? {
@@ -236,13 +236,13 @@ export function RiskHotspots({ projectId }: { projectId?: string } = {}) {
                     </span>
                     <span className="block truncate text-xs text-slate-500">{item.subtitle}</span>
                   </span>
-                  <span className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-semibold capitalize ${style.badge}`}>
+                  <span className={`shrink-0 rounded-md border px-2 py-0.5 text-xs font-semibold capitalize ${style.badge}`}>
                     {item.severity}
                   </span>
                   {isExpanded ? (
-                    <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                    <ChevronDown className="w-4 h-4 text-slate-600 shrink-0" aria-hidden="true" />
                   ) : (
-                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-slate-600 shrink-0" aria-hidden="true" />
                   )}
                 </button>
 

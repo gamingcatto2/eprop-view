@@ -71,13 +71,13 @@ export function AIAnalysisPanel({ imageId }: AIAnalysisPanelProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <h3 className="text-xs font-bold text-slate-700">Visual Damage Review</h3>
+            <h3 className="text-xs font-semibold text-slate-700">Visual Damage Review</h3>
             {trainedActive ? (
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 border border-violet-200">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 border border-slate-300">
                 Trained detector (ONNX)
               </span>
             ) : activeModel ? (
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-primary/10 text-primary-strong border border-primary/30">
                 {activeModel.format === 'heuristic' || activeModel.format === 'mock'
                   ? 'Heuristic (non-ML)'
                   : activeModel.format}
@@ -97,9 +97,9 @@ export function AIAnalysisPanel({ imageId }: AIAnalysisPanelProps) {
           </p>
         </div>
         {isRunning ? (
-          <div className="flex items-center gap-2 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-200">
+          <div className="flex items-center gap-2 bg-primary/10 px-3 py-1.5 rounded-full border border-primary/30">
             <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />
-            <span className="text-xs font-bold text-blue-700">Inference Active</span>
+            <span className="text-xs font-semibold text-primary-strong">Inference Active</span>
           </div>
         ) : latestJob?.status === 'completed' && latestJob.completed_at ? (
           <div className="text-right">
@@ -128,11 +128,11 @@ export function AIAnalysisPanel({ imageId }: AIAnalysisPanelProps) {
           <>
             {models && models.length > 1 && !trainedActive && (
               <div className="flex items-center gap-2">
-                <label className="text-xs font-bold text-slate-700">Model</label>
+                <label className="text-xs font-semibold text-slate-700">Model</label>
                 <select
                   value={activeModel?.id ?? ''}
                   onChange={(e) => setSelectedModelId(e.target.value)}
-                  className="text-base sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-primary/20"
+                  className="text-base sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-md px-3 py-2"
                 >
                   {models.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -147,16 +147,16 @@ export function AIAnalysisPanel({ imageId }: AIAnalysisPanelProps) {
               <Button
                 onClick={handleRun}
                 disabled={!activeModel?.is_active || isRunning}
-                className="text-xs font-bold px-5 py-2.5 min-h-[44px]"
+                className="text-xs font-semibold px-5 py-2.5 min-h-[44px]"
               >
                 {isRunning ? 'Analyzing Image…' : detections && detections.length > 0 ? 'Re-Run Analysis' : 'Run AI Analysis'}
               </Button>
             </div>
           </>
         ) : (
-          <div className="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200">
+          <div className="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-md border border-slate-200">
             <ClipboardCheck className="h-4 w-4 text-slate-600" aria-hidden="true" />
-            <span className="text-xs font-bold text-slate-700">
+            <span className="text-xs font-semibold text-slate-700">
               Review & Validation Mode
             </span>
           </div>
@@ -164,9 +164,9 @@ export function AIAnalysisPanel({ imageId }: AIAnalysisPanelProps) {
 
         {damageScore !== null && (
           <div className="flex flex-col gap-1">
-            <div className="bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold text-slate-500">Impact Score:</span>
-              <span className="text-sm font-bold text-slate-900 tabular-nums">{damageScore.toFixed(1)}/10</span>
+            <div className="bg-slate-50 px-3.5 py-2 rounded-md border border-slate-200 flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-semibold text-slate-500">Impact Score:</span>
+              <span className="text-sm font-semibold text-slate-900 tabular-nums">{damageScore.toFixed(1)}/10</span>
               {riskLevel && (
  <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${
                   riskLevel === 'critical' ? 'bg-severity-critical-soft text-severity-critical' :
@@ -200,20 +200,20 @@ export function AIAnalysisPanel({ imageId }: AIAnalysisPanelProps) {
         </p>
       )}
       {latestJob?.status === 'completed' && latestJob.method_detail?.fallback_reason && (
-        <p className="text-xs font-bold text-amber-700 bg-amber-50 p-3 rounded-xl border border-amber-100">
+        <p className="text-xs font-semibold text-amber-700 bg-amber-50 p-3 rounded-md border border-amber-100">
           Trained detector not used — {latestJob.method_detail.primary === 'heuristic' ? 'the full heuristic ran instead. ' : ''}
           {latestJob.method_detail.fallback_reason}
         </p>
       )}
 
       {latestJob?.status === 'failed' && (
-        <p className="text-xs font-bold text-red-600 bg-red-50 p-3 rounded-xl border border-red-100">
+        <p className="text-xs font-semibold text-red-600 bg-red-50 p-3 rounded-md border border-red-100">
           {latestJob.error_message || 'AI analysis inference failed'}
         </p>
       )}
 
       {runAnalysis.isError && (
-        <p className="text-xs font-bold text-red-600 bg-red-50 p-3 rounded-xl border border-red-100">
+        <p className="text-xs font-semibold text-red-600 bg-red-50 p-3 rounded-md border border-red-100">
           {runAnalysis.error instanceof Error ? runAnalysis.error.message : 'Analysis request failed'}
         </p>
       )}
@@ -221,7 +221,7 @@ export function AIAnalysisPanel({ imageId }: AIAnalysisPanelProps) {
       {detections && detections.length > 0 ? (
         <div className="space-y-4 pt-2">
           <div className="flex items-center justify-between border-t border-slate-200 pt-4">
-            <span className="text-xs font-bold text-slate-700">
+            <span className="text-xs font-semibold text-slate-700">
               Findings for review ({detections.length})
             </span>
             <div className="flex items-center gap-1.5 flex-wrap">

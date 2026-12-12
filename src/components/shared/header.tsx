@@ -17,8 +17,8 @@ export function Header() {
 
   const role = profile?.role ?? 'viewer'
   const roleBadgeStyles: Record<string, string> = {
-    admin: 'bg-primary/10 text-primary border-primary/20',
-    engineer: 'bg-blue-50 text-blue-800 border-blue-200',
+    admin: 'bg-primary/10 text-primary-strong border-primary/30',
+    engineer: 'bg-slate-100 text-slate-800 border-slate-300',
     inspector: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     viewer: 'bg-slate-100 text-slate-700 border-slate-200',
   }
@@ -31,7 +31,7 @@ export function Header() {
         {/* Mobile Menu Button - 44x44px touch target */}
         <button
           onClick={toggle}
-          className="lg:hidden shrink-0 min-w-11 min-h-11 flex items-center justify-center p-2.5 -ml-2 text-primary hover:bg-slate-100 rounded-xl transition-colors"
+          className="lg:hidden shrink-0 min-w-11 min-h-11 flex items-center justify-center p-2.5 -ml-2 text-primary hover:bg-slate-100 rounded-md transition-colors"
           aria-label="Open navigation menu"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -39,7 +39,7 @@ export function Header() {
           </svg>
         </button>
 
-        <h1 className="font-sans font-bold text-slate-900 text-lg sm:text-xl tracking-tight leading-none truncate min-w-0">
+        <h1 className="font-sans font-semibold text-slate-900 text-lg sm:text-xl tracking-tight leading-none truncate min-w-0">
           {currentPage}
         </h1>
       </div>
@@ -47,17 +47,17 @@ export function Header() {
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {/* Role badge is redundant on the narrowest screens; the avatar remains. */}
         <span
- className={`hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${roleBadgeClass}`}
+ className={`hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${roleBadgeClass}`}
         >
           {roleLabel}
         </span>
 
         <div className="hidden sm:block text-right">
           <div className="text-xs font-semibold text-slate-900 leading-tight">{profile?.full_name || 'User'}</div>
-          <div className="text-xs text-slate-500 font-medium truncate max-w-[180px]">{email}</div>
+          <div className="text-xs text-slate-600 truncate max-w-[180px]">{email}</div>
         </div>
         <div 
-          className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold text-xs lg:text-sm"
+          className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-primary flex items-center justify-center text-white font-semibold text-xs lg:text-sm"
           aria-hidden="true"
         >
           {initial}

@@ -50,9 +50,9 @@ const ELEMENT = [
 ] as const
 
 const selectClass =
-  'w-full rounded-lg border border-[#EAEAEA] bg-white px-3 py-2 text-sm font-medium text-[#111] outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 min-h-[44px]'
+  'w-full rounded-lg border border-[#EAEAEA] bg-white px-3 py-2 text-sm font-medium text-[#111] focus:border-primary/40 min-h-[44px]'
 
-const labelClass = 'block text-[11px] font-bold text-slate-500 mb-1.5'
+const labelClass = 'block text-xs font-semibold text-slate-500 mb-1.5'
 
 export function CaptureFields({
   value,
@@ -100,9 +100,9 @@ export function CaptureFields({
 
   return (
     <fieldset className="space-y-3">
-      <legend className="text-[11px] font-bold text-slate-500">
+      <legend className="text-xs font-semibold text-slate-500">
         Capture conditions
-        <span className="ml-1 font-medium text-slate-400">(used for training data)</span>
+        <span className="ml-1 font-medium text-slate-500">(used for training data)</span>
       </legend>
 
       <div className="grid grid-cols-2 gap-3">
@@ -167,7 +167,7 @@ export function CaptureFields({
         </div>
       </div>
 
-      <p className="text-[11px] font-medium text-slate-500 leading-relaxed">
+      <p className="text-xs font-medium text-slate-500 leading-relaxed">
         Without a printed reference or a known scale, crack widths stay in pixels and the image
         cannot export millimetre measurements.
       </p>

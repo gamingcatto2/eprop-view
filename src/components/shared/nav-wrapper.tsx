@@ -28,16 +28,16 @@ export function NavWrapper({ children }: { children: ReactNode }) {
       <div id="app-shell" className="flex h-dvh min-h-dvh overflow-hidden print:h-auto print:overflow-visible bg-slate-50 overscroll-contain">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:border focus:border-primary focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-strong"
         >
-          Skip to content
+          Skip to main content
         </a>
         <Sidebar />
 
         {/* Mobile Overlay */}
         {isOpen && (
           <div
-            className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm lg:hidden transition-opacity no-print"
+            className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden transition-opacity no-print"
             onClick={close}
             aria-hidden="true"
           />

@@ -168,7 +168,7 @@ export function SystemHealth() {
           is not successful setup.
         </p>
       )}
-      <section className="rounded-xl border border-slate-200 p-3 space-y-2">
+      <section className="rounded-md border border-slate-200 p-3 space-y-2">
         <h3 className="text-sm font-semibold">Gemini integration check</h3>
         <p className="text-xs text-slate-600">
           Runs four schema/transport probes using synthetic imagery and supplied
@@ -230,9 +230,9 @@ export function SystemHealth() {
           {rows.map((row) => (
             <div
               key={row.key}
-              className="rounded-xl border border-slate-200 bg-slate-50 p-3"
+              className="rounded-md border border-slate-200 bg-slate-50 p-3"
             >
-              <p className="text-[10px] font-bold text-slate-500">
+              <p className="text-xs font-semibold text-slate-500">
                 {row.label}
               </p>
               <p className="text-2xl font-bold text-slate-900 tabular-nums mt-1">

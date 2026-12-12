@@ -5,6 +5,7 @@ import { useMaintenancePriorities, useStaffProfiles, useProjects, useProfile } f
 import { useCreateMaintenanceTask, useUpdateMaintenanceTask } from '@/app/lib/mutations'
 import type { MaintenancePriority, MaintenanceStatus } from '@/app/types'
 import { Button } from '@/components/ui/button'
+import { StatusBadge } from '@/components/shared/status-badge'
 
 export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
   const { data: items, isLoading, isError } = useMaintenancePriorities(projectId)
@@ -108,11 +109,12 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
     <div className="flex flex-col h-full space-y-4">
       <div className="flex items-center justify-between px-1">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900">
-            Maintenance priorities
-          </h3>
-          <p className="text-xs text-slate-500 font-medium mt-0.5">
-            Prioritized repairs & task assignments
+          <h2 className="text-sm font-semibold text-slate-900">
+            Maintenance priorities{' '}
+            <span className="font-normal text-slate-600 tabular-nums">({items?.length || 0})</span>
+          </h2>
+          <p className="text-xs text-slate-600 mt-0.5">
+            Repairs ranked by risk score. Select a task to assign or update it.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -127,14 +129,11 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
                 }
                 setIsCreateOpen(true)
               }}
-              className="text-xs font-bold text-primary bg-primary/10 hover:bg-primary/20 px-3 py-1.5 rounded-lg transition-colors min-h-[36px]"
+              className="text-sm font-semibold text-white bg-primary hover:bg-primary/90 px-3 rounded-md transition-colors min-h-10"
             >
-              + Assign Task
+              New task
             </button>
           )}
-          <div className="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200/60 tabular-nums">
-            {items?.length || 0} {(items?.length || 0) === 1 ? 'task' : 'tasks'}
-          </div>
         </div>
       </div>
 
@@ -144,7 +143,12 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
         </p>
       )}
 
-      <div className="flex-1 overflow-y-auto min-h-0 pr-1 space-y-3 scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent max-h-[380px]">
+      <div className="flex-1 overflow-y-auto min-h-0 pr-1 space-y-2 scrollbar-thin max-h-[380px]">
+        {items?.length === 0 && (
+          <p className="rounded-md border border-dashed border-slate-300 p-4 text-center text-sm text-slate-600">
+            No maintenance tasks in this scope.
+          </p>
+        )}
         {items?.map((item) => (
           <div
             key={item.id}
@@ -159,27 +163,15 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
                 openEditModal(item)
               }
             }}
- className={`p-4 rounded-lg bg-white border border-slate-200 transition-colors group ${
- canManage ? 'cursor-pointer hover:border-primary/30' : ''
+ className={`p-3.5 rounded-md bg-white border border-slate-200 transition-colors ${
+ canManage ? 'cursor-pointer hover:border-slate-400 hover:bg-slate-50' : ''
             }`}
           >
             <div className="flex justify-between items-start gap-2 mb-2">
-              <div className="font-bold text-slate-900 text-xs leading-snug group-hover:text-primary transition-colors">
+              <div className="font-medium text-slate-900 text-sm leading-snug">
                 {item.title}
               </div>
-              <span
- className={`shrink-0 px-2 py-0.5 rounded-md text-xs font-semibold border ${
-                  item.status === 'completed'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : item.status === 'in_progress'
-                    ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                    : item.status === 'deferred'
-                    ? 'bg-amber-50 text-amber-700 border-amber-200'
-                    : 'bg-rose-50 text-red-700 border-rose-200'
-                }`}
-              >
-                {item.status.replace('_', ' ')}
-              </span>
+              <StatusBadge status={item.status} className="shrink-0" />
             </div>
 
             <div className="flex items-center justify-between text-xs font-medium text-slate-500 mt-2 gap-2">
@@ -190,7 +182,7 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 <span className="text-xs font-medium text-slate-500">Score</span>
-                <span className="text-xs font-bold text-slate-900 tabular-nums">{item.risk_score}</span>
+                <span className="text-xs font-semibold text-slate-900 tabular-nums">{item.risk_score}</span>
               </div>
             </div>
 
@@ -213,11 +205,11 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
 
       {/* Edit / Assign Modal */}
       {selectedTask && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 sm:p-6 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 sm:p-6">
           <div className="w-full max-w-md rounded-lg sm:rounded-lg bg-white p-5 sm:p-8 space-y-5 max-h-[90dvh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-semibold text-slate-900">
                   Manage Maintenance Task
                 </h3>
                 <p className="text-xs text-slate-500 font-medium">
@@ -235,13 +227,13 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Task Status
                 </label>
                 <select
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value as MaintenanceStatus)}
-                  className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-input rounded-md px-3.5 py-2.5"
                 >
                   <option value="pending">Pending (queued)</option>
                   <option value="in_progress">In progress (active)</option>
@@ -251,13 +243,13 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Assign Maintenance Personnel
                 </label>
                 <select
                   value={editAssignee}
                   onChange={(e) => setEditAssignee(e.target.value)}
-                  className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-input rounded-md px-3.5 py-2.5"
                 >
                   <option value="">Unassigned</option>
                   {staff?.map((person) => (
@@ -269,26 +261,26 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Target Completion Due Date
                 </label>
                 <input
                   type="date"
                   value={editDueDate}
                   onChange={(e) => setEditDueDate(e.target.value)}
-                  className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-input rounded-md px-3.5 py-2.5"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Engineering Notes & Instructions
                 </label>
                 <textarea
                   value={editNotes}
                   onChange={(e) => setEditNotes(e.target.value)}
                   placeholder="Enter repair directives, contractor specs, or status update..."
-                  className="w-full text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary min-h-[80px]"
+                  className="w-full text-base sm:text-sm bg-slate-50 border border-input rounded-md px-3.5 py-2.5 min-h-[80px]"
                 />
               </div>
             </div>
@@ -298,7 +290,7 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
                 variant="outline"
                 size="sm"
                 onClick={() => setSelectedTask(null)}
-                className="text-xs font-bold min-h-[40px] px-4"
+                className="text-xs font-semibold min-h-[40px] px-4"
               >
                 Cancel
               </Button>
@@ -306,7 +298,7 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
                 size="sm"
                 disabled={updateTask.isPending}
                 onClick={handleSaveEdit}
-                className="text-xs font-bold bg-primary text-white min-h-[40px] px-4"
+                className="text-xs font-semibold bg-primary text-white min-h-[40px] px-4"
               >
                 {updateTask.isPending ? 'Saving...' : 'Update Task'}
               </Button>
@@ -317,14 +309,14 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
 
       {/* Create Task Modal */}
       {isCreateOpen && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 sm:p-6 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 sm:p-6">
           <form
             onSubmit={handleCreate}
             className="w-full max-w-md rounded-lg sm:rounded-lg bg-white p-5 sm:p-8 space-y-5 max-h-[90dvh] overflow-y-auto overscroll-contain"
           >
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-semibold text-slate-900">
                   Assign Maintenance Task
                 </h3>
                 <p className="text-xs text-slate-500 font-medium">
@@ -343,13 +335,13 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Target Building / Project
                 </label>
                 <select
                   value={newProjectId}
                   onChange={(e) => setNewProjectId(e.target.value)}
-                  className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-input rounded-md px-3.5 py-2.5"
                   required
                 >
                   {projects?.map((p) => (
@@ -359,7 +351,7 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Task Title
                 </label>
                 <input
@@ -367,14 +359,14 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g. Repair Column 4B Cracking & Spall"
-                  className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-input rounded-md px-3.5 py-2.5"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Location
                   </label>
                   <input
@@ -382,13 +374,13 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
                     value={newLocation}
                     onChange={(e) => setNewLocation(e.target.value)}
                     placeholder="Floor 2, Grid D3"
-                    className="w-full text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full text-base sm:text-sm bg-slate-50 border border-input rounded-md px-3.5 py-2.5"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Risk Score (1-10)
                   </label>
                   <input
@@ -398,7 +390,7 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
                     step="0.1"
                     value={newScore}
                     onChange={(e) => setNewScore(e.target.value)}
-                    className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary tabular-nums"
+                    className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-input rounded-md px-3.5 py-2.5 tabular-nums"
                     required
                   />
                 </div>
@@ -406,13 +398,13 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Assignee
                   </label>
                   <select
                     value={newAssignee}
                     onChange={(e) => setNewAssignee(e.target.value)}
-                    className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-input rounded-md px-3.5 py-2.5"
                   >
                     <option value="">Unassigned</option>
                     {staff?.map((person) => (
@@ -424,27 +416,27 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Due Date
                   </label>
                   <input
                     type="date"
                     value={newDueDate}
                     onChange={(e) => setNewDueDate(e.target.value)}
-                    className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary tabular-nums"
+                    className="w-full text-base sm:text-sm font-medium bg-slate-50 border border-input rounded-md px-3.5 py-2.5 tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Directives & Notes
                 </label>
                 <textarea
                   value={newNotes}
                   onChange={(e) => setNewNotes(e.target.value)}
                   placeholder="Task instructions..."
-                  className="w-full text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary min-h-[60px]"
+                  className="w-full text-base sm:text-sm bg-slate-50 border border-input rounded-md px-3.5 py-2.5 min-h-[60px]"
                 />
               </div>
             </div>
@@ -455,7 +447,7 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
                 variant="outline"
                 size="sm"
                 onClick={() => setIsCreateOpen(false)}
-                className="text-xs font-bold min-h-[40px] px-4"
+                className="text-xs font-semibold min-h-[40px] px-4"
               >
                 Cancel
               </Button>
@@ -463,7 +455,7 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
                 type="submit"
                 size="sm"
                 disabled={createTask.isPending}
-                className="text-xs font-bold bg-primary text-white min-h-[40px] px-4"
+                className="text-xs font-semibold bg-primary text-white min-h-[40px] px-4"
               >
                 {createTask.isPending ? 'Assigning...' : 'Confirm Assignment'}
               </Button>

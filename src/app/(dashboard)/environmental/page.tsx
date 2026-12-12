@@ -12,6 +12,7 @@ import { EnvMap } from '@/components/environmental/env-map-lazy'
 import { AnalysisPanel } from '@/components/environmental/analysis-panel'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
+import { toolbarSelectClass } from '@/components/ui/field'
 import type { RiskHotspot } from '@/app/types'
 
 // ── Last viewed project, remembered in localStorage ─────────────────────────
@@ -223,12 +224,12 @@ function EnvironmentalPageContent() {
         </p>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <label className="flex items-center gap-2 bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-700">
+          <label className="flex items-center gap-2 bg-white border border-input rounded-md pl-3 min-h-10 text-sm font-medium text-slate-700">
             <span>Project</span>
             <select
               value={effectiveProjectId}
               onChange={(event) => handleProjectChange(event.target.value)}
-              className="bg-transparent text-sm font-semibold text-slate-900 pr-7 py-1 outline-none max-w-[220px]"
+              className={toolbarSelectClass}
             >
               {projects.map((project) => (
                 <option key={project.id} value={project.id}>
@@ -267,12 +268,12 @@ function EnvironmentalPageContent() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">
-              Sector Risk Hotspots ({hotspotGroups.length}
+              Risk hotspots ({hotspotGroups.length}
               {totalRecords !== hotspotGroups.length ? ` · ${totalRecords} records` : ''})
             </h2>
             <p className="text-xs text-slate-500">
-              Click any hotspot card to expand full notes and focus it on the hazard map above. Records with the same
-              title and notes are grouped.
+              Open a hotspot to read its full notes and show it on the map above. Records with the same title and
+              notes are grouped into one card.
             </p>
           </div>
         </div>
@@ -291,10 +292,10 @@ function EnvironmentalPageContent() {
                     if (hasCoords) setFocusedHotspot(hotspot)
                   }}
                   aria-expanded={isExpanded}
-                  className={`text-left flex flex-col gap-2.5 rounded-lg border p-4 transition-all hover:-translate-y-0.5 ${
+                  className={`text-left flex flex-col gap-2.5 rounded-lg border p-4 transition-colors ${
                     isExpanded
-                      ? 'bg-primary/5 border-primary/40'
-                      : 'bg-slate-50/70 border-slate-200 hover:bg-white hover:border-slate-300'
+                      ? 'bg-slate-100 border-slate-900'
+                      : 'bg-white border-slate-200 hover:border-slate-400'
                   }`}
                 >
                   <div className="flex justify-between items-start gap-2 w-full">
@@ -302,7 +303,7 @@ function EnvironmentalPageContent() {
                     <span className="flex shrink-0 items-center gap-1.5">
                       {count > 1 && (
                         <span
-                          className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-700 tabular-nums"
+                          className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700 tabular-nums"
                           title={`${count} records share this title and notes`}
                         >
                           ×{count} records
@@ -314,12 +315,12 @@ function EnvironmentalPageContent() {
                   <p className={`text-xs text-slate-600 leading-relaxed ${isExpanded ? '' : 'line-clamp-2'}`}>
                     {hotspot.description || 'No detailed notes recorded for this sector.'}
                   </p>
-                  <div className="mt-auto pt-1 flex items-center justify-between text-[11px] font-semibold text-primary">
+                  <div className="mt-auto pt-1 flex items-center justify-between text-xs font-medium text-slate-700">
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="w-3 h-3" aria-hidden="true" />
-                      {hasCoords ? 'Click to focus on map' : 'No map coordinates'}
+                      {hasCoords ? 'Shows on the map when opened' : 'No map coordinates'}
                     </span>
-                    <span className="text-slate-500">{isExpanded ? 'Hide' : 'Details'}</span>
+                    <span className="font-semibold text-primary-strong">{isExpanded ? 'Show less' : 'Show more'}</span>
                   </div>
                 </button>
               )

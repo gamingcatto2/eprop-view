@@ -29,7 +29,7 @@ function ReviewContent({ content }: { content: Publication }) {
             {content.recommendations.map((recommendation) => (
               <li key={recommendation.id} className="text-xs whitespace-pre-line leading-relaxed">
                 {recommendation.final_text}
-                <p className="text-[11px] text-slate-600 mt-1">Draft source: {recommendation.provenance}. Signed by {recommendation.signed_by} on {new Date(recommendation.signed_at!).toLocaleString()}.</p>
+                <p className="text-xs text-slate-600 mt-1">Draft source: {recommendation.provenance}. Signed by {recommendation.signed_by} on {new Date(recommendation.signed_at!).toLocaleString()}.</p>
               </li>
             ))}
           </ul>
@@ -61,7 +61,7 @@ function ReviewContent({ content }: { content: Publication }) {
       </section>
       {content.detections.length > 0 && <section>
         <h4 className="text-sm font-bold">Image findings and method</h4>
-        <p className="text-[11px] mt-1">Automated suggestions require engineering review. Heuristic scores are not calibrated diagnostic accuracy.</p>
+        <p className="text-xs mt-1">Automated suggestions require engineering review. Heuristic scores are not calibrated diagnostic accuracy.</p>
         <ul className="space-y-2 mt-2 text-xs">
           {content.detections.map((detection) => <li key={detection.id} className="rounded-lg border border-slate-200 p-3">
             <strong>{detection.damage_type} · {detection.severity}</strong> · score {Number(detection.severity_score).toFixed(1)}/100 · method {detection.provenance ?? 'unknown'} · {detection.verified_by ? 'Engineer verified' : 'Unverified suggestion'}
@@ -134,11 +134,11 @@ export function PrintReport({ reports, projectName, generatedBy, stats, selected
           <h3 className="text-xl font-bold">{report.report_id} · {report.title}</h3>
           <p className="text-xs mt-2">Date: {new Date(report.date).toLocaleDateString()} · Location: {report.location} · Risk: {report.risk_score}/10 · Status: {report.status.replace('_', ' ')}</p>
           <p className="text-xs mt-1">{report.status === 'completed' && report.reviewed_by && report.reviewed_at ? `Reviewed by ${report.reviewed_by_name ?? report.reviewed_by} on ${new Date(report.reviewed_at).toLocaleString()}.` : 'DRAFT / review incomplete. No final engineering certification is implied.'}</p>
-          <section className="my-5"><h4 className="text-sm font-bold">Technical findings</h4><p className="text-xs leading-relaxed whitespace-pre-line mt-2">{report.key_findings || 'No findings recorded.'}</p><p className="text-[11px] mt-1">Narrative source: {(report as Report & { findings_provenance?: string }).findings_provenance ?? 'engineer'}.</p></section>
+          <section className="my-5"><h4 className="text-sm font-bold">Technical findings</h4><p className="text-xs leading-relaxed whitespace-pre-line mt-2">{report.key_findings || 'No findings recorded.'}</p><p className="text-xs mt-1">Narrative source: {(report as Report & { findings_provenance?: string }).findings_provenance ?? 'engineer'}.</p></section>
           {results[index].data && <ReviewContent content={results[index].data} />}
         </article>)}
       </div>
-      <footer className="mt-8 text-[11px] text-slate-700">Decision-support capstone record. Findings describe the recorded inspection conditions and limitations. AI and heuristic suggestions do not certify structural safety; the identified reviewer remains responsible for the signed recommendation.</footer>
+      <footer className="mt-8 text-xs text-slate-700">Decision-support capstone record. Findings describe the recorded inspection conditions and limitations. AI and heuristic suggestions do not certify structural safety; the identified reviewer remains responsible for the signed recommendation.</footer>
     </div>
   )
 }

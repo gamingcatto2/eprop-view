@@ -84,7 +84,7 @@ export function AuditLog() {
                   <th
                     key={heading}
                     scope="col"
-                    className="text-[10px] font-bold text-slate-500 pb-2 pr-3 border-b border-slate-200"
+                    className="text-xs font-semibold text-slate-500 pb-2 pr-3 border-b border-slate-200"
                   >
                     {heading}
                   </th>

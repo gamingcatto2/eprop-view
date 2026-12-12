@@ -32,7 +32,7 @@ export default function GlobalError({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full pt-2">
           <Button
             onClick={() => reset()}
-            className="w-full text-xs font-bold min-h-[44px]"
+            className="w-full text-xs font-semibold min-h-[44px]"
           >
             Retry Connection
           </Button>
@@ -41,7 +41,7 @@ export default function GlobalError({
             onClick={() => {
               window.location.replace('/')
             }}
-            className="w-full text-xs font-bold min-h-[44px]"
+            className="w-full text-xs font-semibold min-h-[44px]"
           >
             Return to Login
           </Button>

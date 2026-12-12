@@ -49,6 +49,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -71,10 +72,13 @@
   --popover-foreground: #000000;
   --primary: #346BDA;
   --primary-foreground: #FFFFFF;
+  /* Primary for text on tinted (primary/10) surfaces: 6.4:1 on white. */
+  --primary-strong: #2555B8;
   --secondary: #FFFFFF;
   --secondary-foreground: #346BDA;
   --muted: #F6F6F6;
-  --muted-foreground: #787774;
+  /* #787774 measured 4.48:1 on white (fails 1.4.3). */
+  --muted-foreground: #5F5E5A;
   --accent: #1E40AF;
   --accent-foreground: #FFFFFF;
   --destructive: oklch(0.577 0.245 27.325);
@@ -98,7 +102,8 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  /* Controls use rounded-md (6px), cards and panels rounded-lg (8px). */
+  --radius: 0.5rem;
   --sidebar: #346BDA;
   --sidebar-foreground: #FFFFFF;
   --sidebar-primary: #FFFFFF;
@@ -118,6 +123,7 @@
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.72 0.13 260);
   --primary-foreground: oklch(0.145 0 0);
+  --primary-strong: oklch(0.8 0.1 260);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -282,11 +288,6 @@ html.ar-immersive #ar-viewport {
     line-height: 1.45 !important;
   }
 
-  /* Provenance notes and the footer used 11px (~8pt), too small on paper. */
-  .print-report .text-\[11px\] {
-    font-size: 9.5pt !important;
-    line-height: 1.45 !important;
-  }
 
   .print-report,
   .print-report .text-slate-600,
@@ -343,5 +344,5 @@ html.ar-immersive #ar-viewport {
 .surface {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 0.625rem;
+  border-radius: var(--radius);
 }

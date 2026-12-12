@@ -154,7 +154,7 @@ export function ProjectLocationPicker({
       if (p.id === editingProjectId || p.archived_at) return
       if (p.latitude == null || p.longitude == null) return
       const el = document.createElement('div')
-      el.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 border-2 border-white shadow-sm'
+      el.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 border-2 border-white'
       el.title = p.name
       const refMarker = new mapboxgl.Marker({ element: el })
         .setLngLat([p.longitude, p.latitude])
@@ -165,7 +165,7 @@ export function ProjectLocationPicker({
 
   if (!token) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
+      <div className="rounded-md border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
         Interactive map preview requires <code className="font-mono">NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN</code>. Enter latitude and longitude manually above.
       </div>
     )
@@ -192,10 +192,10 @@ export function ProjectLocationPicker({
 
       <div
         ref={containerRef}
-        className="w-full h-[240px] rounded-xl overflow-hidden border border-slate-200 bg-slate-100"
+        className="w-full h-[240px] rounded-md overflow-hidden border border-slate-200 bg-slate-100"
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
         <span className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" />

@@ -95,12 +95,12 @@ export function DetectionList({ detections }: DetectionListProps) {
               className="border border-primary/30 rounded-lg p-4 sm:p-5 bg-primary/5 space-y-4 animate-in fade-in"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-primary">
+                <span className="text-xs font-semibold text-primary">
                   Validate & Adjust Detection
                 </span>
                 <button
                   onClick={cancelEdit}
-                  className="min-w-9 min-h-9 flex items-center justify-center text-xs font-bold text-slate-500 hover:text-slate-700 rounded-lg hover:bg-white"
+                  className="min-w-9 min-h-9 flex items-center justify-center text-xs font-semibold text-slate-500 hover:text-slate-700 rounded-lg hover:bg-white"
                   aria-label="Cancel editing"
                 >
                   ×
@@ -109,13 +109,13 @@ export function DetectionList({ detections }: DetectionListProps) {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Damage Type
                   </label>
                   <select
                     value={editDamageType}
                     onChange={(e) => setEditDamageType(e.target.value as DamageType)}
-                    className="w-full text-base sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full text-base sm:text-sm font-semibold bg-white border border-input rounded-md px-3 py-2"
                   >
                     {damageTypeOptions.map((t) => (
                       <option key={t} value={t}>{t.toUpperCase()}</option>
@@ -124,7 +124,7 @@ export function DetectionList({ detections }: DetectionListProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Severity
                   </label>
                   <select
@@ -137,7 +137,7 @@ export function DetectionList({ detections }: DetectionListProps) {
                       else if (sev === 'medium') setEditScore(50)
                       else setEditScore(25)
                     }}
-                    className="w-full text-base sm:text-sm font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full text-base sm:text-sm font-semibold bg-white border border-input rounded-md px-3 py-2"
                   >
                     {severityOptions.map((s) => (
                       <option key={s} value={s}>{s.toUpperCase()}</option>
@@ -146,7 +146,7 @@ export function DetectionList({ detections }: DetectionListProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Score (0-100)
                   </label>
                   <input
@@ -155,13 +155,13 @@ export function DetectionList({ detections }: DetectionListProps) {
                     max="100"
                     value={editScore}
                     onChange={(e) => setEditScore(Number(e.target.value))}
-                    className="w-full text-base sm:text-sm font-bold bg-white border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-primary/20 tabular-nums"
+                    className="w-full text-base sm:text-sm font-semibold bg-white border border-input rounded-md px-3 py-2 tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Validator / Engineering Notes
                 </label>
                 <input
@@ -169,7 +169,7 @@ export function DetectionList({ detections }: DetectionListProps) {
                   value={editNotes}
                   onChange={(e) => setEditNotes(e.target.value)}
                   placeholder="e.g. Adjusted crack width and severity rating per on-site verification."
-                  className="w-full text-base sm:text-sm bg-white border border-slate-200 rounded-xl px-3.5 py-2 outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full text-base sm:text-sm bg-white border border-input rounded-md px-3.5 py-2"
                 />
               </div>
 
@@ -178,7 +178,7 @@ export function DetectionList({ detections }: DetectionListProps) {
                   variant="outline"
                   size="sm"
                   onClick={cancelEdit}
-                  className="text-xs font-bold py-2 px-4 min-h-[38px]"
+                  className="text-xs font-semibold py-2 px-4 min-h-[38px]"
                 >
                   Cancel
                 </Button>
@@ -186,7 +186,7 @@ export function DetectionList({ detections }: DetectionListProps) {
                   size="sm"
                   disabled={updateDetection.isPending}
                   onClick={() => saveEdit(detection.id)}
-                  className="text-xs font-bold py-2 px-4 bg-primary text-white min-h-[38px]"
+                  className="text-xs font-semibold py-2 px-4 bg-primary text-white min-h-[38px]"
                 >
                   {updateDetection.isPending ? 'Saving...' : 'Apply Adjustments'}
                 </Button>
@@ -208,17 +208,17 @@ export function DetectionList({ detections }: DetectionListProps) {
           >
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-bold text-slate-900">
+                <span className="text-xs font-semibold text-slate-900">
                   {detection.damage_type}
                 </span>
                 <SeverityBadge severity={detection.severity} />
                 {isVerified && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200">
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold border border-emerald-200">
                     Verified
                   </span>
                 )}
                 {isRejected && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300">
+                  <span className="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300">
                     False positive
                   </span>
                 )}
@@ -250,7 +250,7 @@ export function DetectionList({ detections }: DetectionListProps) {
                   variant="outline"
                   size="sm"
                   onClick={() => startEdit(detection)}
-                  className="text-xs font-bold min-h-[36px] py-1.5 px-3 bg-white hover:bg-slate-100 text-slate-700 transition-colors"
+                  className="text-xs font-semibold min-h-[36px] py-1.5 px-3 bg-white hover:bg-slate-100 text-slate-700 transition-colors"
                 >
                   Adjust
                 </Button>
@@ -266,7 +266,7 @@ export function DetectionList({ detections }: DetectionListProps) {
                         approved: true,
                       })
                     }
-                    className="text-xs font-bold min-h-[36px] py-1.5 px-3 bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 transition-colors"
+                    className="text-xs font-semibold min-h-[36px] py-1.5 px-3 bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 transition-colors"
                   >
                     {isRejected ? 'Re-Verify' : 'Verify'}
                   </Button>
@@ -283,7 +283,7 @@ export function DetectionList({ detections }: DetectionListProps) {
                         approved: false,
                       })
                     }
-                    className="text-xs font-bold min-h-[36px] py-1.5 px-3 bg-white hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors"
+                    className="text-xs font-semibold min-h-[36px] py-1.5 px-3 bg-white hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors"
                   >
                     Reject
                   </Button>
@@ -300,7 +300,7 @@ export function DetectionList({ detections }: DetectionListProps) {
                         approved: false,
                       })
                     }
-                    className="text-xs font-bold min-h-[36px] py-1.5 px-3 bg-white hover:bg-slate-200 text-slate-600 transition-colors"
+                    className="text-xs font-semibold min-h-[36px] py-1.5 px-3 bg-white hover:bg-slate-200 text-slate-600 transition-colors"
                   >
                     Reject
                   </Button>

@@ -146,7 +146,7 @@ export function ARAnchorForm({ sessionId, inspectionId, hitPose, captureEvidence
       <div className="flex flex-col items-start border-b border-slate-200 pb-3 gap-3">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-          <h4 className="text-xs sm:text-xs font-black text-slate-800 tracking-[0.2em]">
+          <h4 className="text-xs sm:text-xs font-semibold text-slate-800 tracking-[0.2em]">
             Inspection marker details
           </h4>
         </div>
@@ -154,27 +154,27 @@ export function ARAnchorForm({ sessionId, inspectionId, hitPose, captureEvidence
           type="button"
           onClick={handleAICameraScan}
               disabled={isScanningAI || evidenceUnavailable || createAnchor.isPending || !hitPose?.reference}
-          className="w-full text-xs font-black text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-2 rounded-xl transition-colors min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full text-xs font-semibold text-blue-600 hover:text-primary-strong bg-primary/10 hover:bg-primary/15 px-3 py-2 rounded-md transition-colors min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isScanningAI ? 'Analyzing…' : 'Analyze Frame (heuristic)'}
         </button>
       </div>
 
       {scanError && (
-        <p role="alert" className="text-xs font-semibold text-red-600 bg-red-50 p-3 rounded-xl border border-red-100">
+        <p role="alert" className="text-xs font-semibold text-red-600 bg-red-50 p-3 rounded-md border border-red-100">
           {scanError}
         </p>
       )}
 
       {/* Surface Coordinate Telemetry */}
-      <div className="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs">
-        <div className="flex justify-between text-slate-500 font-bold mb-1">
+      <div className="bg-slate-50 rounded-md p-3 border border-slate-200 text-xs">
+        <div className="flex justify-between text-slate-500 font-semibold mb-1">
           <span>Printed reference</span>
-          <span className={hitPose ? 'text-emerald-600 font-black' : 'text-amber-600 font-black'}>
+          <span className={hitPose ? 'text-emerald-600 font-semibold' : 'text-amber-600 font-semibold'}>
             {hitPose ? 'Tracked' : 'Find target'}
           </span>
         </div>
-        <div className="font-mono text-slate-700 font-bold tabular-nums">
+        <div className="font-mono text-slate-700 font-semibold tabular-nums">
           {activePose?.reference?.target.label || 'Scan a reference target to place a marker.'}
           {snapshot && <p className="mt-1 text-xs font-normal text-slate-600">Photo and marked point are locked together. Retake the frame to change the point.</p>}
         </div>
@@ -184,7 +184,7 @@ export function ARAnchorForm({ sessionId, inspectionId, hitPose, captureEvidence
         <div>
           <label
             htmlFor="ar-anchor-label"
-            className="block text-xs font-black text-primary mb-1 ml-1"
+            className="block text-xs font-semibold text-primary mb-1 ml-1"
           >
             Marker label
           </label>
@@ -192,7 +192,7 @@ export function ARAnchorForm({ sessionId, inspectionId, hitPose, captureEvidence
             id="ar-anchor-label"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-base sm:text-sm font-bold bg-slate-50 outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+            className="w-full rounded-md border border-input px-3 py-2.5 text-base sm:text-sm font-semibold bg-slate-50 outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
             required
           />
         </div>
@@ -201,7 +201,7 @@ export function ARAnchorForm({ sessionId, inspectionId, hitPose, captureEvidence
           <div>
             <label
               htmlFor="ar-anchor-damage-type"
-              className="block text-xs font-black text-primary mb-1 ml-1"
+              className="block text-xs font-semibold text-primary mb-1 ml-1"
             >
               Damage Type
             </label>
@@ -209,7 +209,7 @@ export function ARAnchorForm({ sessionId, inspectionId, hitPose, captureEvidence
               id="ar-anchor-damage-type"
               value={damageType}
               onChange={(e) => setDamageType(e.target.value as DamageType)}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-base sm:text-sm font-bold bg-slate-50 outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+              className="w-full rounded-md border border-input px-3 py-2.5 text-base sm:text-sm font-semibold bg-slate-50 outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
             >
               {damageTypes.map((t) => (
                 <option key={t} value={t}>
@@ -222,7 +222,7 @@ export function ARAnchorForm({ sessionId, inspectionId, hitPose, captureEvidence
           <div>
             <label
               htmlFor="ar-anchor-severity"
-              className="block text-xs font-black text-primary mb-1 ml-1"
+              className="block text-xs font-semibold text-primary mb-1 ml-1"
             >
               Severity
             </label>
@@ -230,7 +230,7 @@ export function ARAnchorForm({ sessionId, inspectionId, hitPose, captureEvidence
               id="ar-anchor-severity"
               value={severity}
               onChange={(e) => setSeverity(e.target.value as SeverityLevel)}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-base sm:text-sm font-bold bg-slate-50 outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+              className="w-full rounded-md border border-input px-3 py-2.5 text-base sm:text-sm font-semibold bg-slate-50 outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
             >
               {severities.map((s) => (
                 <option key={s} value={s}>
@@ -244,7 +244,7 @@ export function ARAnchorForm({ sessionId, inspectionId, hitPose, captureEvidence
         <div>
           <label
             htmlFor="ar-anchor-notes"
-            className="block text-xs font-black text-primary mb-1 ml-1"
+            className="block text-xs font-semibold text-primary mb-1 ml-1"
           >
             Field Notes / Context
           </label>
@@ -253,21 +253,21 @@ export function ARAnchorForm({ sessionId, inspectionId, hitPose, captureEvidence
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="e.g., Near column C3 joint intersection..."
-            className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-base sm:text-sm font-bold bg-slate-50 outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+            className="w-full rounded-md border border-input px-3 py-2.5 text-base sm:text-sm font-semibold bg-slate-50 outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
           />
         </div>
 
         {/* Camera Snapshot Attachment Section */}
-        <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2">
+        <div className="bg-slate-50 p-3 rounded-md border border-slate-200/80 space-y-2">
           <div className="flex flex-col items-start gap-3">
-            <span className="text-xs font-black text-slate-600">
+            <span className="text-xs font-semibold text-slate-600">
               {snapshot ? 'Camera snapshot attached' : 'Visual frame evidence'}
             </span>
             <button
               type="button"
               onClick={handleCaptureSnapshot}
               disabled={evidenceUnavailable}
-              className="w-full text-xs font-black text-emerald-700 bg-emerald-100/80 hover:bg-emerald-200 px-3 py-2 rounded-lg transition-colors min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full text-xs font-semibold text-emerald-700 bg-emerald-100/80 hover:bg-emerald-200 px-3 py-2 rounded-lg transition-colors min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {snapshot ? 'Retake frame' : 'Capture frame'}
             </button>
@@ -286,10 +286,10 @@ export function ARAnchorForm({ sessionId, inspectionId, hitPose, captureEvidence
               <img
                 src={snapshot}
                 alt="Captured visual evidence"
-                className="w-16 h-16 rounded-xl object-cover border-2 border-emerald-500 shrink-0"
+                className="w-16 h-16 rounded-md object-cover border-2 border-emerald-500 shrink-0"
               />
               <div className="text-xs text-slate-500 leading-tight">
-                <span className="font-bold text-emerald-600">Frame staged.</span> It will be re-encoded
+                <span className="font-semibold text-emerald-600">Frame staged.</span> It will be re-encoded
                 and stored privately, then linked to this anchor.
               </div>
             </div>
@@ -305,7 +305,7 @@ export function ARAnchorForm({ sessionId, inspectionId, hitPose, captureEvidence
       <Button
         type="submit"
         disabled={createAnchor.isPending || !hitPose?.reference || isScanningAI}
-        className="w-full text-xs font-black tracking-[0.15em] py-3.5 h-auto min-h-[44px] rounded-xl"
+        className="w-full text-xs font-semibold tracking-[0.15em] py-3.5 h-auto min-h-[44px] rounded-md"
       >
         {createAnchor.isPending ? 'Saving marker…' : 'Save marker + evidence'}
       </Button>

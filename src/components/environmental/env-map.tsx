@@ -7,6 +7,7 @@ import { LocateFixed } from 'lucide-react'
 import { useGeospatialZones, useRiskHotspots } from '@/app/lib/queries'
 import { geometryCoversPoint } from '@/app/lib/geo/point-in-geometry'
 import type { GeospatialZone, RiskHotspot, ZoneRiskLevel } from '@/app/types'
+import { MAP_COLORS } from '@/app/lib/map-colors'
 
 export type EnvMapProps = {
   projectId: string
@@ -45,16 +46,16 @@ const AREA_HAZARDS: { key: AreaHazard; label: string }[] = [
 const HAZARD_LABEL = Object.fromEntries(AREA_HAZARDS.map((h) => [h.key, h.label])) as Record<AreaHazard, string>
 
 const LEVELS: { tier: ZoneRiskLevel; label: string; color: string; chip: string }[] = [
-  { tier: 'zone_c', label: 'Low', color: '#facc15', chip: 'bg-yellow-50 text-yellow-800 border-yellow-300' },
-  { tier: 'zone_b', label: 'Medium', color: '#f97316', chip: 'bg-orange-50 text-orange-800 border-orange-300' },
-  { tier: 'zone_a', label: 'High', color: '#dc2626', chip: 'bg-red-50 text-red-700 border-red-300' },
+  { tier: 'zone_c', label: 'Low', color: MAP_COLORS.zoneLow, chip: 'bg-yellow-50 text-yellow-800 border-yellow-300' },
+  { tier: 'zone_b', label: 'Medium', color: MAP_COLORS.zoneModerate, chip: 'bg-orange-50 text-orange-800 border-orange-300' },
+  { tier: 'zone_a', label: 'High', color: MAP_COLORS.zoneHigh, chip: 'bg-red-50 text-red-700 border-red-300' },
 ]
 const LEVEL = Object.fromEntries(LEVELS.map((l, rank) => [l.tier, { ...l, rank: rank + 1 }])) as Record<
   ZoneRiskLevel,
   (typeof LEVELS)[number] & { rank: number }
 >
 
-const FAULT_COLOR = '#7f1d1d'
+const FAULT_COLOR = MAP_COLORS.faultLine
 const FILL_OPACITY = 0.6
 
 const SOURCE_ID = 'env-zones'
@@ -121,9 +122,9 @@ function formatKm(km: number): string {
 }
 
 function hotspotColor(severity: RiskHotspot['severity']) {
-  if (severity === 'critical') return '#dc2626'
-  if (severity === 'moderate') return '#f59e0b'
-  return '#22c55e'
+  if (severity === 'critical') return MAP_COLORS.hotspotCritical
+  if (severity === 'moderate') return MAP_COLORS.hotspotModerate
+  return MAP_COLORS.hotspotLow
 }
 
 export function EnvMap({ projectId, center, focusedHotspot }: EnvMapProps) {
@@ -439,7 +440,7 @@ export function EnvMap({ projectId, center, focusedHotspot }: EnvMapProps) {
           <div style="font-size:11px;color:#475569;">Selected project center coordinates</div>
         </div>
       `
-      const siteMarker = new mapboxgl.Marker({ color: '#2563eb' })
+      const siteMarker = new mapboxgl.Marker({ color: MAP_COLORS.projectPin })
         .setLngLat([centerLng, centerLat])
         .setPopup(new mapboxgl.Popup({ offset: 24 }).setHTML(sitePopup))
         .addTo(m)
@@ -478,6 +479,9 @@ export function EnvMap({ projectId, center, focusedHotspot }: EnvMapProps) {
   }
 
   const hasSite = centerLng != null && centerLat != null
+  // Faults mapped as polygons draw as a dashed outline; the legend must name it.
+  const hasFaultZone = drawableZones.some((zone) => zone.zone_type === 'fault_line' && isArea(zone))
+  const hasFaultTrace = drawableZones.some((zone) => zone.zone_type === 'fault_line' && !isArea(zone))
   const activeLabel = HAZARD_LABEL[activeHazard]
   const siteTier = siteLevels[activeHazard]
   const faultSummary = !hasSite
@@ -523,7 +527,7 @@ export function EnvMap({ projectId, center, focusedHotspot }: EnvMapProps) {
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div
-            className="inline-flex flex-wrap rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+            className="inline-flex flex-wrap rounded-md border border-slate-300 bg-white p-0.5"
             role="radiogroup"
             aria-label="Hazard shown on the map"
           >
@@ -537,12 +541,12 @@ export function EnvMap({ projectId, center, focusedHotspot }: EnvMapProps) {
                   role="radio"
                   aria-checked={active}
                   onClick={() => setPicked({ projectId, hazard: hazard.key })}
-                  className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors min-h-[32px] ${
-                    active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                  className={`inline-flex items-center gap-1 rounded-sm px-3 text-sm transition-colors min-h-9 ${
+                    active ? 'bg-slate-900 text-white font-semibold' : 'text-slate-700 font-medium hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
                   {hazard.label}
-                  {count === 0 && <span className="text-[10px] font-medium text-slate-400">(none)</span>}
+                  {count === 0 && <span className={`text-xs ${active ? 'text-slate-200' : 'text-slate-600'}`}>(none)</span>}
                 </button>
               )
             })}
@@ -556,27 +560,27 @@ export function EnvMap({ projectId, center, focusedHotspot }: EnvMapProps) {
               className="h-4 w-4 rounded border-slate-300 accent-red-900"
             />
             Fault lines
-            <span className="font-medium text-slate-400">({faultCount})</span>
+            <span className="font-normal text-slate-600">({faultCount})</span>
           </label>
         </div>
       </div>
 
       <div className="relative flex-1 min-h-[320px] w-full">
         {/* mapbox-gl.css sets position:relative on the map element, so it fills an absolute wrapper. */}
-        <div className="absolute inset-0">
+        <div className="absolute inset-0" role="region" aria-label="Geohazard map for the selected project. The legend and the hotspot list below describe what it shows.">
           <div ref={mapContainer} className="h-full w-full" />
         </div>
 
         {zones !== undefined && hazardCounts[activeHazard] === 0 && (
           <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center px-3">
-            <p className="rounded-md bg-white/95 px-3 py-1.5 text-xs font-medium text-slate-600 shadow">
+            <p className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">
               No {activeLabel.toLowerCase()} hazard layer for this project. Import one in Settings → Geohazard layers.
             </p>
           </div>
         )}
 
-        <div className="pointer-events-none absolute bottom-8 right-2.5 w-44 rounded-md bg-white/95 p-2.5 text-[11px] text-slate-700 shadow-md">
-          <p className="font-bold text-slate-900">{activeLabel} hazard level</p>
+        <div className="pointer-events-none absolute bottom-8 right-2.5 w-48 rounded-md border border-slate-300 bg-white p-2.5 text-xs text-slate-800">
+          <p className="font-semibold text-slate-900">{activeLabel} hazard level</p>
           <ul className="mt-1.5 space-y-1">
             {[...LEVELS].reverse().map((level) => (
               <li key={level.tier} className="flex items-center gap-2">
@@ -590,20 +594,26 @@ export function EnvMap({ projectId, center, focusedHotspot }: EnvMapProps) {
             ))}
           </ul>
           <ul className="mt-2 space-y-1 border-t border-slate-200 pt-2">
-            {showFaults && faultCount > 0 && (
+            {showFaults && hasFaultTrace && (
               <li className="flex items-center gap-2">
                 <span className="h-[3px] w-5 rounded-full" style={{ backgroundColor: FAULT_COLOR }} aria-hidden="true" />
                 Fault line
               </li>
             )}
+            {showFaults && hasFaultZone && (
+              <li className="flex items-center gap-2">
+                <span className="h-3 w-5 border border-dashed" style={{ borderColor: FAULT_COLOR }} aria-hidden="true" />
+                Fault zone (mapped area)
+              </li>
+            )}
             <li className="flex items-center gap-2">
-              <span className="mx-1 h-2.5 w-2.5 rounded-full bg-blue-600" aria-hidden="true" />
+              <span className="mx-1 h-2.5 w-2.5 rounded-full" style={{ backgroundColor: MAP_COLORS.projectPin }} aria-hidden="true" />
               Project site
             </li>
             {(hotspots?.length ?? 0) > 0 && (
               <li className="flex items-center gap-2">
-                <span className="mx-1 h-2.5 w-2.5 rounded-full bg-amber-500" aria-hidden="true" />
-                Risk hotspot
+                <span className="mx-1 h-2.5 w-2.5 rounded-full" style={{ backgroundColor: MAP_COLORS.hotspotModerate }} aria-hidden="true" />
+                Risk hotspot (colour = severity)
               </li>
             )}
           </ul>

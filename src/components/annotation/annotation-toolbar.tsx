@@ -1,6 +1,6 @@
 'use client'
 
-import { Square, Hexagon, Ruler, MousePointer2, Undo2, Redo2, Trash2, Sparkles } from 'lucide-react'
+import { Square, Hexagon, Ruler, MousePointer2, Undo2, Redo2, Trash2, ScanSearch } from 'lucide-react'
 import type { AnnotationTool } from './annotation-canvas'
 
 const TOOLS: { id: AnnotationTool; label: string; icon: typeof Square; key: string }[] = [
@@ -36,9 +36,9 @@ export function AnnotationToolbar({
   suggesting: boolean
 }) {
   const buttonClass = (active: boolean) =>
-    `inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition-colors ${
+    `inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
       active
-        ? 'border-primary/40 bg-primary/10 text-primary'
+        ? 'border-primary/40 bg-primary/10 text-primary-strong'
         : 'border-[#EAEAEA] bg-white text-slate-600 hover:bg-slate-50'
     }`
 
@@ -76,7 +76,7 @@ export function AnnotationToolbar({
       </button>
 
       <button type="button" className={buttonClass(false)} onClick={onSuggest} disabled={suggesting || !canSuggest}>
-        <Sparkles className="h-4 w-4" aria-hidden="true" />
+        <ScanSearch className="h-4 w-4" aria-hidden="true" />
         <span className="hidden sm:inline">{suggesting ? 'Suggesting…' : 'Suggest'}</span>
       </button>
     </div>

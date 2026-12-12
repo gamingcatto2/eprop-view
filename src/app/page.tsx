@@ -4,7 +4,7 @@ import Image from 'next/image'
 export default function LoginPage() {
   return (
     <div className="min-h-dvh flex items-center justify-center bg-brand-gray p-4 sm:p-6 lg:p-8">
-      <div className="w-full max-w-md p-6 sm:p-8 md:p-10 bg-white rounded-xl border border-slate-200">
+      <div className="w-full max-w-md p-6 sm:p-8 md:p-10 bg-white rounded-lg border border-slate-200">
         <div className="flex flex-col items-center text-center mb-8">
           <Image
             src="/logo-blue.png"

@@ -72,7 +72,7 @@ export function StructuralTabs({ inspection }: { inspection: Inspection | null }
             }}
             aria-selected={active === tab.key}
             onClick={() => setActive(tab.key)}
- className={`text-xs font-bold px-4 py-2.5 min-h-[44px] rounded-xl whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+ className={`text-xs font-semibold px-4 py-2.5 min-h-[44px] rounded-md whitespace-nowrap transition-colors ${
               active === tab.key
  ? 'bg-primary text-white '
                 : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'
@@ -85,7 +85,7 @@ export function StructuralTabs({ inspection }: { inspection: Inspection | null }
 
       {/* Panels are unmounted rather than hidden so each one refetches for the
           currently selected inspection when the tab is opened. */}
-      <div id={`${prefix}-panel`} role="tabpanel" aria-labelledby={`${prefix}-${active}`} tabIndex={0} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl">
+      <div id={`${prefix}-panel`} role="tabpanel" aria-labelledby={`${prefix}-${active}`} tabIndex={0} className="rounded-md">
       {active === 'details' && <InspectionEditPanel key={inspection.id} inspection={inspection} />}
       {active === 'settlement' && <SettlementPanel inspection={inspection} />}
       {active === 'rebound' && <ReboundPanel inspection={inspection} />}

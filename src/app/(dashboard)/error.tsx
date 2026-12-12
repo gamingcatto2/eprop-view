@@ -32,7 +32,7 @@ export default function DashboardErrorBoundary({
             An unexpected error occurred while synchronizing real-time dashboard data.
           </p>
           {error.message && (
-            <p className="text-xs font-mono text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 break-words">
+            <p className="text-xs font-mono text-slate-600 bg-slate-50 p-3 rounded-md border border-slate-200 break-words">
               {error.message}
             </p>
           )}
@@ -41,14 +41,14 @@ export default function DashboardErrorBoundary({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full pt-2">
           <Button
             onClick={() => reset()}
-            className="w-full text-xs font-bold min-h-[44px]"
+            className="w-full text-xs font-semibold min-h-[44px]"
           >
             Reload Component
           </Button>
           <Button
             variant="outline"
             onClick={handleReturnToLogin}
-            className="w-full text-xs font-bold min-h-[44px]"
+            className="w-full text-xs font-semibold min-h-[44px]"
           >
             Re-Authenticate
           </Button>

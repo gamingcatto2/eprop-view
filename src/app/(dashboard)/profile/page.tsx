@@ -95,7 +95,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={updateProfile.isPending}
-            className="inline-flex items-center justify-center bg-primary text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50 min-h-[44px]"
+            className="inline-flex items-center justify-center bg-primary text-white text-xs font-semibold px-5 py-2.5 rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50 min-h-[44px]"
           >
             {updateProfile.isPending ? 'Saving…' : 'Save changes'}
           </button>
@@ -109,7 +109,7 @@ export default function ProfilePage() {
           <li><strong className="text-slate-900">Admin</strong> — manage users, buildings, geohazard layers, storage and the audit trail.</li>
           <li><strong className="text-slate-900">Viewer</strong> — read published reports only.</li>
         </ul>
-        <p className="text-[11px] text-slate-500 font-medium">
+        <p className="text-xs text-slate-500 font-medium">
           Roles are changed by an administrator. This page cannot change your own role.
         </p>
       </Panel>

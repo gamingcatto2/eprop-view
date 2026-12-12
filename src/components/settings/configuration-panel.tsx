@@ -29,7 +29,7 @@ export function ConfigurationPanel() {
             <thead>
               <tr>
                 {['Band', 'Width range'].map((heading) => (
-                  <th key={heading} scope="col" className="text-[10px] font-bold text-slate-500 pb-2 pr-3 border-b border-slate-200">
+                  <th key={heading} scope="col" className="text-xs font-semibold text-slate-500 pb-2 pr-3 border-b border-slate-200">
                     {heading}
                   </th>
                 ))}
@@ -47,7 +47,7 @@ export function ConfigurationPanel() {
         </div>
 
         <div>
-          <p className="text-[11px] font-bold text-slate-500 mb-1.5">Tolerable width by exposure</p>
+          <p className="text-xs font-semibold text-slate-500 mb-1.5">Tolerable width by exposure</p>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             {Object.entries(ACI_224R_EXPOSURE_LIMITS_MM).map(([exposure, limit]) => (
               <li key={exposure} className="text-xs text-slate-700 font-medium">
@@ -78,12 +78,12 @@ export function ConfigurationPanel() {
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {Object.entries(ELEMENT_MULTIPLIERS).map(([element, multiplier]) => (
             <div key={element} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-              <p className="text-[10px] font-bold text-slate-500">{element}</p>
+              <p className="text-xs font-semibold text-slate-500">{element}</p>
               <p className="text-sm font-semibold text-slate-900 tabular-nums">{multiplier}×</p>
             </div>
           ))}
         </div>
-        <p className="text-[11px] text-slate-500 font-medium">
+        <p className="text-xs text-slate-500 font-medium">
           Example · a medium crack on a column estimates{' '}
           {formatPhp(tableEstimate('crack', 'medium', 'column'))}, which is the figure the report shows.
         </p>
@@ -91,7 +91,7 @@ export function ConfigurationPanel() {
 
       <Panel title="Rebound Hammer" description="The correlation used to turn a rebound number into a strength.">
         <p className="text-xs text-slate-700 font-medium">{REBOUND_CORRELATION_REFERENCE}</p>
-        <p className="text-[11px] text-slate-500 font-medium">
+        <p className="text-xs text-slate-500 font-medium">
           Outliers are rejected at median ± 1.5 × IQR, and the rule is abandoned if it would leave fewer than two readings.
         </p>
       </Panel>

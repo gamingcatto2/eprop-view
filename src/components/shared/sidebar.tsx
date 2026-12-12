@@ -80,7 +80,7 @@ export function Sidebar() {
     <aside
  className={`
         fixed inset-y-0 left-0 z-50 w-64 bg-white overscroll-contain
-        flex flex-col p-6 border-r border-slate-200 transition-transform duration-300 ease-in-out
+        flex flex-col p-6 border-r border-slate-200 transition-transform ease-in-out
         overflow-y-auto
         pt-[max(1.5rem,env(safe-area-inset-top))]
         pb-[max(1.5rem,env(safe-area-inset-bottom))]
@@ -107,7 +107,7 @@ export function Sidebar() {
         {/* Mobile Close Button - 44x44px accessible hit target */}
         <button 
           onClick={close}
-          className="lg:hidden min-w-11 min-h-11 flex items-center justify-center p-2 text-slate-500 hover:text-black hover:bg-slate-100 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="lg:hidden min-w-11 min-h-11 flex items-center justify-center p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors"
           aria-label="Close navigation menu"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -116,9 +116,9 @@ export function Sidebar() {
         </button>
       </div>
 
-      <nav className="flex-1 flex flex-col gap-1.5" aria-label="Main Navigation">
+      <nav className="flex-1 flex flex-col gap-0.5" aria-label="Pages">
         {visibleNavItems.map((item) => {
-          const isActive = pathname === item.href
+          const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
           return (
             <Link
               key={item.href}
@@ -127,23 +127,24 @@ export function Sidebar() {
                 if (window.innerWidth < 1024) close()
               }}
               aria-current={isActive ? 'page' : undefined}
-              className={`group flex items-center justify-between px-4 py-3 rounded-xl text-xs font-semibold transition-colors duration-150 min-h-[44px] border-l-4 ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-md text-sm transition-colors min-h-11 focus-visible:outline-offset-[-2px] ${
                 isActive
-                  ? 'bg-primary/10 text-primary border-primary'
-                  : 'text-slate-700 hover:bg-slate-100/80 hover:text-slate-900 border-transparent'
+                  ? 'bg-slate-100 text-slate-900 font-semibold'
+                  : 'text-slate-700 font-medium hover:bg-slate-50 hover:text-slate-900'
               }`}
             >
-              <div className="flex items-center gap-3.5">
+              <div className="flex items-center gap-3">
                 <item.Icon
- className={`w-5 h-5 shrink-0 ${isActive ? 'text-primary' : 'text-slate-500'}`}
+                  className={`w-5 h-5 shrink-0 ${isActive ? 'text-primary' : 'text-slate-500'}`}
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
                 <span>{item.label}</span>
               </div>
               {item.badge && (
-                <span className="flex items-center justify-center min-w-5 h-5 px-1.5 bg-red-500 text-white text-xs font-bold rounded-full -200 tabular-nums">
+                <span className="flex items-center justify-center min-w-5 h-5 px-1.5 bg-severity-critical text-white text-xs font-semibold rounded-full tabular-nums">
                   {item.badge}
+                  <span className="sr-only"> unread</span>
                 </span>
               )}
             </Link>
@@ -156,7 +157,7 @@ export function Sidebar() {
           type="button"
           disabled={isLoggingOut}
           onClick={handleLogout}
-          className="w-full min-h-[44px] py-3 bg-primary text-white font-semibold text-xs rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-50"
+          className="w-full min-h-11 py-2.5 border border-slate-300 bg-white text-slate-800 font-semibold text-sm rounded-md hover:bg-slate-50 transition-colors disabled:opacity-50"
         >
           {isLoggingOut ? 'Logging out...' : 'Logout'}
         </button>

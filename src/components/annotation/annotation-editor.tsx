@@ -165,7 +165,7 @@ export function AnnotationEditor({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500">
         <span className="tabular-nums">
           {width}×{height}
           {image.gsd_mm_per_px ? ` · ${image.gsd_mm_per_px.toFixed(2)} mm/px` : ' · scale unknown'}
@@ -223,7 +223,7 @@ export function AnnotationEditor({
               <li key={annotation.id} className="p-3 text-xs font-semibold text-slate-700">
                 {index + 1}. {annotation.damage_type === 'none' ? 'No damage' : annotation.damage_type}
                 {annotation.severity ? ` · ${annotation.severity}` : ''}
-                <span className="ml-1 text-[10px] uppercase text-slate-400">{annotation.status}</span>
+                <span className="ml-1 text-xs text-slate-600 capitalize">{annotation.status}</span>
               </li>
             ))}
             {draft.annotations.length === 0 && (
@@ -254,7 +254,7 @@ export function AnnotationEditor({
               type="button"
               onClick={handleSubmit}
               disabled={submitting || suggesting || draft.saving || Boolean(draft.error) || draft.annotations.length === 0}
-              className="min-h-[44px] flex-1 rounded-lg bg-primary px-4 text-xs font-bold text-primary-foreground disabled:opacity-50"
+              className="min-h-[44px] flex-1 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground disabled:opacity-50"
             >
               {submitting ? 'Submitting…' : 'Submit image'}
             </button>
@@ -262,7 +262,7 @@ export function AnnotationEditor({
               <button
                 type="button"
                 onClick={() => router.push(`/annotate/${nextImageId}`)}
-                className="min-h-[44px] rounded-lg border border-[#EAEAEA] px-4 text-xs font-bold text-slate-700"
+                className="min-h-[44px] rounded-lg border border-[#EAEAEA] px-4 text-xs font-semibold text-slate-700"
               >
                 Next image
               </button>

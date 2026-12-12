@@ -77,7 +77,7 @@ export function ARCameraView({ onTapToAnchor, onAimChange, aim, frame, viewport,
               {trackingMessage || (frame ? 'Tap the point to mark on this flat surface. Keep the printed target in view.' : 'Show the entire printed target. Markers stay hidden until its position is tracked.')}
             </p>
             {onTapToAnchor && <button type="button" onClick={onTapToAnchor} disabled={!canPlace} aria-label="Drop Quick Marker"
-              className="pointer-events-auto flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-slate-950 disabled:opacity-50">
+              className="pointer-events-auto flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-emerald-500 px-4 py-3 text-sm font-semibold text-slate-950 disabled:opacity-50">
               <MapPin className="h-5 w-5" aria-hidden="true" />{placing ? 'Saving marker…' : 'Quick Marker + photo'}
             </button>}
           </div>

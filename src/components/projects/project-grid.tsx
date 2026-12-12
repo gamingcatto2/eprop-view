@@ -427,14 +427,14 @@ export function ProjectGrid() {
                 pendingScrollRef.current = null
                 router.replace('/projects', { scroll: false })
               }}
-              className="inline-flex items-center gap-1 rounded-lg bg-primary/10 border border-primary/20 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/15 min-h-[38px]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-3 text-sm font-semibold text-primary-strong hover:bg-primary/15 min-h-10"
             >
-              <span>Highlighted from map</span>
+              <span>Clear map highlight</span>
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           )}
           <div className="relative flex-1 sm:w-64 sm:flex-initial">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
             <input
               type="search"
               value={searchQuery}
@@ -444,7 +444,7 @@ export function ProjectGrid() {
               }}
               placeholder="Search project or location…"
               aria-label="Search projects"
-              className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-1.5 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none min-h-[38px]"
+              className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-1.5 text-xs font-medium text-slate-900 placeholder:text-slate-500 focus:border-primary min-h-[38px]"
             />
           </div>
 
@@ -542,9 +542,9 @@ export function ProjectGrid() {
               <article
                 id={`project-card-${project.id}`}
                 key={project.id}
-                className={`bg-white p-5 sm:p-6 rounded-lg border flex flex-col justify-between gap-5 min-w-0 transition-all ${
+                className={`bg-white p-5 sm:p-6 rounded-lg border flex flex-col justify-between gap-5 min-w-0 transition-colors ${
                   isFocused
-                    ? 'border-primary ring-2 ring-primary/30 bg-primary/[0.01]'
+                    ? 'border-primary ring-1 ring-primary'
                     : 'border-slate-200 hover:border-slate-300'
                 }`}
               >
@@ -556,13 +556,13 @@ export function ProjectGrid() {
                         {project.name}
                       </h2>
                       <p className="mt-0.5 text-xs text-slate-500 flex items-center gap-1 truncate">
-                        <MapPin className="w-3.5 h-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                        <MapPin className="w-3.5 h-3.5 shrink-0 text-slate-500" aria-hidden="true" />
                         <span className="truncate">{project.location || 'Location not specified'}</span>
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {project.archived_at ? (
-                        <span className="rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                        <span className="rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">
                           Archived
                         </span>
                       ) : (
@@ -576,18 +576,18 @@ export function ProjectGrid() {
                   </p>
                 </div>
 
-                {/* Clickable Metric Shortcuts (2.2.5) */}
+                {/* Clickable Metric Shortcuts */}
                 <div className="grid grid-cols-3 gap-2 border-y border-slate-100 py-4">
                   <Link
                     href={`/document?project=${encodeURIComponent(project.id)}`}
                     className="group rounded-lg p-2 -m-2 hover:bg-slate-50 transition-colors"
                     title="View project inspections & photos"
                   >
-                    <div className="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
+                    <div className="text-xs font-semibold text-slate-500 flex items-center gap-1">
                       Inspections
-                      <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 text-primary transition-opacity" />
+                      <ArrowUpRight className="w-3 h-3 text-slate-500" />
                     </div>
-                    <div className="mt-1 text-xl font-bold text-slate-900 tabular-nums group-hover:text-primary transition-colors">
+                    <div className="mt-1 text-xl font-bold text-slate-900 tabular-nums group-hover:text-primary-strong transition-colors">
                       {inspectionsCount}
                     </div>
                   </Link>
@@ -597,11 +597,11 @@ export function ProjectGrid() {
                     className="group rounded-lg p-2 -m-2 hover:bg-slate-50 transition-colors"
                     title="View project reports"
                   >
-                    <div className="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
+                    <div className="text-xs font-semibold text-slate-500 flex items-center gap-1">
                       Reports
-                      <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 text-primary transition-opacity" />
+                      <ArrowUpRight className="w-3 h-3 text-slate-500" />
                     </div>
-                    <div className="mt-1 text-xl font-bold text-slate-900 tabular-nums group-hover:text-primary transition-colors">
+                    <div className="mt-1 text-xl font-bold text-slate-900 tabular-nums group-hover:text-primary-strong transition-colors">
                       {reportsCount}
                     </div>
                   </Link>
@@ -611,17 +611,17 @@ export function ProjectGrid() {
                     className="group rounded-lg p-2 -m-2 hover:bg-red-50/60 transition-colors"
                     title="View critical reports for this project"
                   >
-                    <div className="text-[11px] font-semibold text-red-600 flex items-center gap-1">
+                    <div className="text-xs font-semibold text-severity-critical flex items-center gap-1">
                       Critical
-                      <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 text-red-600 transition-opacity" />
+                      <ArrowUpRight className="w-3 h-3 text-severity-critical" />
                     </div>
-                    <div className="mt-1 text-xl font-bold text-red-600 tabular-nums">
+                    <div className="mt-1 text-xl font-bold text-severity-critical tabular-nums">
                       {criticalCount}
                     </div>
                   </Link>
                 </div>
 
-                {/* Formal Role-Labeled Personnel Accountability (2.2.6) */}
+                {/* Formal Role-Labeled Personnel Accountability */}
                 <dl className="rounded-lg bg-slate-50/80 border border-slate-200/70 px-3.5 py-2.5 space-y-1.5 text-xs">
                   <div className="flex items-baseline justify-between gap-3">
                     <dt className="font-semibold text-slate-500 shrink-0">Engineering</dt>
@@ -657,7 +657,7 @@ export function ProjectGrid() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         href={`/environmental?project=${encodeURIComponent(project.id)}`}
-                        className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/15 transition-colors"
+                        className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary-strong hover:bg-primary/15 transition-colors"
                       >
                         Hazard map
                       </Link>
@@ -677,7 +677,7 @@ export function ProjectGrid() {
                           disabled={isBusy}
                           aria-label={`Edit ${project.name}`}
                           title="Edit project"
-                          className="inline-flex items-center justify-center rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                          className="inline-flex items-center justify-center rounded-md min-w-10 min-h-10 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -687,7 +687,7 @@ export function ProjectGrid() {
                           disabled={isBusy}
                           aria-label={project.archived_at ? `Restore ${project.name}` : `Archive ${project.name}`}
                           title={project.archived_at ? 'Restore project' : 'Archive project'}
-                          className="inline-flex items-center justify-center rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                          className="inline-flex items-center justify-center rounded-md min-w-10 min-h-10 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
                         >
                           {project.archived_at ? (
                             <ArchiveRestore className="w-4 h-4" />
@@ -701,7 +701,7 @@ export function ProjectGrid() {
                           disabled={isBusy}
                           aria-label={`Delete ${project.name}`}
                           title="Delete permanently"
-                          className="inline-flex items-center justify-center rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-600 transition-colors"
+                          className="inline-flex items-center justify-center rounded-md min-w-10 min-h-10 text-slate-600 hover:bg-red-50 hover:text-severity-critical transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -715,7 +715,7 @@ export function ProjectGrid() {
         </div>
       )}
 
-      {/* Compact Engineering Registry Table View for Multi-Project Scale (2.2.4) */}
+      {/* Compact Engineering Registry Table View for Multi-Project Scale */}
       {!isLoading && !isError && filteredProjects.length > 0 && viewMode === 'table' && (
         <div className="bg-white rounded-lg border border-slate-200 overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm responsive-table">
@@ -757,7 +757,7 @@ export function ProjectGrid() {
                     </td>
                     <td className="px-3 py-3.5 whitespace-nowrap">
                       {project.archived_at ? (
-                        <span className="rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                        <span className="rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">
                           Archived
                         </span>
                       ) : (
@@ -784,7 +784,7 @@ export function ProjectGrid() {
                       <Link
                         href={`/reports?project=${encodeURIComponent(project.id)}&status=critical`}
                         className={`font-semibold hover:underline ${
-                          criticalCount > 0 ? 'text-red-600' : 'text-slate-500'
+                          criticalCount > 0 ? 'text-severity-critical' : 'text-slate-500'
                         }`}
                       >
                         {criticalCount}
@@ -809,7 +809,7 @@ export function ProjectGrid() {
                       <div className="inline-flex items-center justify-end gap-1.5">
                         <Link
                           href={`/environmental?project=${encodeURIComponent(project.id)}`}
-                          className="rounded-md bg-primary/10 px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/15"
+                          className="rounded-md bg-primary/10 px-2 py-1 text-xs font-semibold text-primary-strong hover:bg-primary/15"
                         >
                           Map
                         </Link>
@@ -821,7 +821,7 @@ export function ProjectGrid() {
                               disabled={isBusy}
                               aria-label={`Edit ${project.name}`}
                               title="Edit project"
-                              className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                              className="inline-flex items-center justify-center rounded-md min-w-9 min-h-9 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
@@ -831,7 +831,7 @@ export function ProjectGrid() {
                               disabled={isBusy}
                               aria-label={project.archived_at ? `Restore ${project.name}` : `Archive ${project.name}`}
                               title={project.archived_at ? 'Restore project' : 'Archive project'}
-                              className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                              className="inline-flex items-center justify-center rounded-md min-w-9 min-h-9 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                             >
                               {project.archived_at ? (
                                 <ArchiveRestore className="w-3.5 h-3.5" />
@@ -845,7 +845,7 @@ export function ProjectGrid() {
                               disabled={isBusy}
                               aria-label={`Delete ${project.name}`}
                               title="Delete permanently"
-                              className="rounded-md p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600"
+                              className="inline-flex items-center justify-center rounded-md min-w-9 min-h-9 text-slate-600 hover:bg-red-50 hover:text-severity-critical"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -902,14 +902,14 @@ export function ProjectGrid() {
       {/* Create / Edit Project Modal with Interactive Map Picker */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="project-modal-title"
         >
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-2xl rounded-xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5 max-h-[92dvh] overflow-y-auto overscroll-contain shadow-xl"
+            className="w-full max-w-2xl rounded-md bg-white border border-slate-200 p-5 sm:p-6 space-y-5 max-h-[92dvh] overflow-y-auto overscroll-contain shadow-xl"
           >
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <div>
@@ -941,7 +941,7 @@ export function ProjectGrid() {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Ortigas Tower B"
                   required
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+                  className="w-full rounded-lg border border-input px-3.5 py-2.5 text-sm focus:border-primary"
                 />
               </div>
 
@@ -953,7 +953,7 @@ export function ProjectGrid() {
                   id="proj-status"
                   value={status}
                   onChange={(e) => setStatus(e.target.value as typeof status)}
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+                  className="w-full rounded-lg border border-input px-3.5 py-2.5 text-sm bg-white focus:border-primary"
                 >
                   <option value="active">Active</option>
                   <option value="completed">Completed</option>
@@ -971,7 +971,7 @@ export function ProjectGrid() {
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="e.g. Pasig City, Metro Manila"
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+                  className="w-full rounded-lg border border-input px-3.5 py-2.5 text-sm focus:border-primary"
                 />
               </div>
 
@@ -985,7 +985,7 @@ export function ProjectGrid() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Brief overview of the structure or inspection scope"
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+                  className="w-full rounded-lg border border-input px-3.5 py-2 text-sm focus:border-primary"
                 />
               </div>
 
@@ -1014,7 +1014,7 @@ export function ProjectGrid() {
                   value={latitude}
                   onChange={(e) => setLatitude(e.target.value)}
                   placeholder="e.g. 14.586900"
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+                  className="w-full rounded-lg border border-input px-3.5 py-2 text-sm font-mono focus:border-primary"
                 />
               </div>
 
@@ -1029,7 +1029,7 @@ export function ProjectGrid() {
                   value={longitude}
                   onChange={(e) => setLongitude(e.target.value)}
                   placeholder="e.g. 121.061400"
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+                  className="w-full rounded-lg border border-input px-3.5 py-2 text-sm font-mono focus:border-primary"
                 />
               </div>
             </div>
@@ -1064,13 +1064,13 @@ export function ProjectGrid() {
       {/* Permanent Delete Confirmation Modal */}
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-project-title"
         >
-          <div className="w-full max-w-md rounded-xl bg-white border border-slate-200 p-6 space-y-4 shadow-xl">
-            <h2 id="delete-project-title" className="text-base font-bold text-slate-900">
+          <div className="w-full max-w-md rounded-md bg-white border border-slate-200 p-6 space-y-4 shadow-xl">
+            <h2 id="delete-project-title" className="text-base font-semibold text-slate-900">
               Delete &ldquo;{deleteTarget.name}&rdquo; permanently?
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">

@@ -12,10 +12,10 @@ const statusStyles: Record<string, string> = {
   on_hold: 'bg-severity-moderate-soft text-severity-moderate',
   cancelled: 'bg-severity-none-soft text-severity-none',
   pending: 'bg-severity-moderate-soft text-severity-moderate',
-  in_progress: 'bg-primary/10 text-primary',
+  in_progress: 'bg-primary/10 text-primary-strong',
   requires_followup: 'bg-severity-high-soft text-severity-high',
-  open: 'bg-primary/10 text-primary',
-  in_review: 'bg-primary/10 text-primary',
+  open: 'bg-primary/10 text-primary-strong',
+  in_review: 'bg-primary/10 text-primary-strong',
   critical: 'bg-severity-critical-soft text-severity-critical',
   deferred: 'bg-severity-moderate-soft text-severity-moderate',
   low: 'bg-severity-low-soft text-severity-low',
@@ -24,7 +24,7 @@ const statusStyles: Record<string, string> = {
   fault_line: 'bg-severity-critical-soft text-severity-critical',
   liquefaction: 'bg-severity-high-soft text-severity-high',
   erosion: 'bg-severity-moderate-soft text-severity-moderate',
-  flood: 'bg-primary/10 text-primary',
+  flood: 'bg-primary/10 text-primary-strong',
   general: 'bg-slate-100 text-slate-700',
 }
 

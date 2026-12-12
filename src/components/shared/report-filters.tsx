@@ -361,7 +361,7 @@ export function ReportFilters({
           <Filter className="h-4 w-4" aria-hidden="true" />
           Filter
           {activeCount > 0 && (
-            <span className="rounded-full bg-primary px-1.5 text-[10px] font-bold leading-4 text-white">
+            <span className="rounded-full bg-primary px-1.5 text-xs font-semibold leading-4 text-white">
               {activeCount}
             </span>
           )}
@@ -392,7 +392,7 @@ export function ReportFilters({
                 type="button"
                 onClick={() => clearField(chip.key)}
                 aria-label={`Remove filter: ${chip.label}`}
-                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
               >
                 {chip.label}
                 <X className="h-3 w-3" aria-hidden="true" />
@@ -538,7 +538,7 @@ export function ReportFilters({
               <span className="text-xs tabular-nums text-slate-600">
                 {filteredOptions.length} of {(active?.options ?? []).length}
               </span>
-              <kbd className="hidden rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 sm:inline">
+              <kbd className="hidden rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-600 sm:inline">
                 Esc
               </kbd>
             </div>

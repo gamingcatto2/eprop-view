@@ -65,15 +65,15 @@ export function ReferenceTargetControls({ inspectionId, anchors }: Props) {
         <label className="block text-xs font-semibold text-slate-700">
           Surface or element name
           <input value={label} onChange={(event) => setLabel(event.target.value)} maxLength={80} required
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm min-h-[44px]" />
+            className="mt-1 w-full rounded-lg border border-input px-3 py-2 text-sm min-h-[44px]" />
         </label>
         <label className="block text-xs font-semibold text-slate-700">
           Printed QR width (mm, excluding white border)
           <input type="number" min={50} max={500} step={1} value={sizeMm} onChange={(event) => setSizeMm(Number(event.target.value))} required
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm min-h-[44px]" />
+            className="mt-1 w-full rounded-lg border border-input px-3 py-2 text-sm min-h-[44px]" />
         </label>
         <button type="submit" disabled={!inspectionId}
-          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
+          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
           <Download className="h-4 w-4 shrink-0" aria-hidden="true" /><span>Create and download target</span>
         </button>
       </form>

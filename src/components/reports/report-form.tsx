@@ -162,21 +162,21 @@ export function ReportForm({ projectId, onClose }: ReportFormProps) {
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="md:col-span-2">
-          <label htmlFor="report-title" className="block text-xs font-bold text-slate-700 mb-1.5">Report Title</label>
+          <label htmlFor="report-title" className="block text-xs font-semibold text-slate-700 mb-1.5">Report Title</label>
           <input id="report-title"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
-            className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-base sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+            className="w-full rounded-md border border-slate-200 px-4 py-2.5 text-base sm:text-sm focus:ring-blue-500"
             placeholder="Geotechnical inspection summary"
             required
           />
         </div>
         <div>
-          <label htmlFor="report-project" className="block text-xs font-bold text-slate-700 mb-1.5">Project</label>
+          <label htmlFor="report-project" className="block text-xs font-semibold text-slate-700 mb-1.5">Project</label>
           <select id="report-project"
             value={selectedProjectId}
             onChange={(event) => setSelectedProjectId(event.target.value)}
-            className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-base sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none appearance-none bg-white"
+            className="w-full rounded-md border border-slate-200 px-4 py-2.5 text-base sm:text-sm focus:ring-blue-500 appearance-none bg-white"
             required
           >
             <option value="" disabled>Select a project</option>
@@ -186,11 +186,11 @@ export function ReportForm({ projectId, onClose }: ReportFormProps) {
           </select>
         </div>
         <div>
-          <label htmlFor="report-inspection" className="block text-xs font-bold text-slate-700 mb-1.5">Inspection (Optional)</label>
+          <label htmlFor="report-inspection" className="block text-xs font-semibold text-slate-700 mb-1.5">Inspection (Optional)</label>
           <select id="report-inspection"
             value={inspectionId}
             onChange={(event) => setInspectionId(event.target.value)}
-            className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-base sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none appearance-none bg-white"
+            className="w-full rounded-md border border-slate-200 px-4 py-2.5 text-base sm:text-sm focus:ring-blue-500 appearance-none bg-white"
           >
             <option value="">No linked inspection</option>
             {filteredInspections.map((inspection) => (
@@ -201,21 +201,21 @@ export function ReportForm({ projectId, onClose }: ReportFormProps) {
           </select>
         </div>
         <div>
-          <label htmlFor="report-date" className="block text-xs font-bold text-slate-700 mb-1.5">Date</label>
+          <label htmlFor="report-date" className="block text-xs font-semibold text-slate-700 mb-1.5">Date</label>
           <input id="report-date"
             type="date"
             value={date}
             onChange={(event) => setDate(event.target.value)}
-            className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-base sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+            className="w-full rounded-md border border-slate-200 px-4 py-2.5 text-base sm:text-sm focus:ring-blue-500"
             required
           />
         </div>
         <div>
-          <label htmlFor="report-status" className="block text-xs font-bold text-slate-700 mb-1.5">Status</label>
+          <label htmlFor="report-status" className="block text-xs font-semibold text-slate-700 mb-1.5">Status</label>
           <select id="report-status"
             value={status}
             onChange={(event) => setStatus(event.target.value as (typeof statusOptions)[number])}
-            className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-base sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none appearance-none bg-white"
+            className="w-full rounded-md border border-slate-200 px-4 py-2.5 text-base sm:text-sm focus:ring-blue-500 appearance-none bg-white"
           >
             {statusOptions.map((option) => (
               <option key={option} value={option}>
@@ -225,17 +225,17 @@ export function ReportForm({ projectId, onClose }: ReportFormProps) {
           </select>
         </div>
         <div>
-          <label htmlFor="report-location" className="block text-xs font-bold text-slate-700 mb-1.5">Location</label>
+          <label htmlFor="report-location" className="block text-xs font-semibold text-slate-700 mb-1.5">Location</label>
           <input id="report-location"
             value={location}
             onChange={(event) => setLocation(event.target.value)}
-            className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-base sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+            className="w-full rounded-md border border-slate-200 px-4 py-2.5 text-base sm:text-sm focus:ring-blue-500"
             placeholder="Zone / building"
             required
           />
         </div>
         <div>
-          <label htmlFor="report-risk" className="block text-xs font-bold text-slate-700 mb-1.5">Risk Score</label>
+          <label htmlFor="report-risk" className="block text-xs font-semibold text-slate-700 mb-1.5">Risk Score</label>
           <input id="report-risk"
             type="number"
             min="0"
@@ -243,18 +243,18 @@ export function ReportForm({ projectId, onClose }: ReportFormProps) {
             step="0.1"
             value={riskScore}
             onChange={(event) => setRiskScore(event.target.value)}
-            className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-base sm:text-sm tabular-nums focus:ring-2 focus:ring-blue-500 outline-none"
+            className="w-full rounded-md border border-slate-200 px-4 py-2.5 text-base sm:text-sm tabular-nums focus:ring-blue-500"
             required
           />
         </div>
       </div>
 
       {inspectionId && (
-        <div className="rounded-lg border border-slate-200 bg-gradient-to-br from-slate-50 to-blue-50/40 p-4 sm:p-5 space-y-3">
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="flex h-2.5 w-2.5 rounded-full bg-blue-600 animate-pulse" />
-              <span className="text-xs font-black text-slate-800">
+              <span className="text-xs font-semibold text-slate-800">
                 AI & Live Image Scanning Feed
               </span>
             </div>
@@ -262,7 +262,7 @@ export function ReportForm({ projectId, onClose }: ReportFormProps) {
               <button
                 type="button"
                 onClick={handleApplyAISuggestions}
-                className="text-xs font-bold text-blue-700 hover:text-blue-800 bg-blue-100 hover:bg-blue-200/80 px-3.5 py-2 min-h-[38px] rounded-xl transition-colors self-start sm:self-auto"
+                className="text-xs font-semibold text-primary-strong hover:text-primary-strong bg-primary/15 hover:bg-primary/20 px-3.5 py-2 min-h-[38px] rounded-md transition-colors self-start sm:self-auto"
               >
                 Auto-populate findings and score
               </button>
@@ -272,8 +272,8 @@ export function ReportForm({ projectId, onClose }: ReportFormProps) {
           {aiSummary || arAnchors.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               {aiSummary && (
-                <div className="bg-white/90 rounded-xl p-3.5 border border-slate-200 space-y-2">
-                  <div className="text-xs font-bold text-slate-600">AI Detections (<span className="tabular-nums">{aiSummary.total}</span>)</div>
+                <div className="bg-white rounded-md p-3.5 border border-slate-200 space-y-2">
+                  <div className="text-xs font-semibold text-slate-600">AI Detections (<span className="tabular-nums">{aiSummary.total}</span>)</div>
                   <div className="flex flex-wrap gap-1.5">
                     {Object.entries(aiSummary.countsByType).map(([type, count]) => (
                       <span key={type} className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-xs tabular-nums">
@@ -281,7 +281,7 @@ export function ReportForm({ projectId, onClose }: ReportFormProps) {
                       </span>
                     ))}
                   </div>
-                  <div className="flex flex-wrap gap-2 text-xs font-bold pt-1 tabular-nums">
+                  <div className="flex flex-wrap gap-2 text-xs font-semibold pt-1 tabular-nums">
                     {aiSummary.countsBySeverity.critical > 0 && (
                       <span className="text-red-600">{aiSummary.countsBySeverity.critical} Critical</span>
                     )}
@@ -299,11 +299,11 @@ export function ReportForm({ projectId, onClose }: ReportFormProps) {
               )}
 
               {arAnchors.length > 0 ? (
-                <div className="bg-white/90 rounded-xl p-3.5 border border-slate-200 space-y-2">
-                  <div className="text-xs font-bold text-slate-600">Live scan markers (<span className="tabular-nums">{arAnchors.length}</span>)</div>
+                <div className="bg-white rounded-md p-3.5 border border-slate-200 space-y-2">
+                  <div className="text-xs font-semibold text-slate-600">Live scan markers (<span className="tabular-nums">{arAnchors.length}</span>)</div>
                   <div className="flex flex-wrap gap-1.5">
                     {arAnchors.slice(0, 3).map((anchor) => (
-                      <span key={anchor.id} className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100 font-semibold text-xs">
+                      <span key={anchor.id} className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs">
                         <MapPin className="inline h-3.5 w-3.5" aria-hidden="true" /> {anchor.label}
                       </span>
                     ))}
@@ -313,7 +313,7 @@ export function ReportForm({ projectId, onClose }: ReportFormProps) {
                   </div>
                 </div>
               ) : (
-                <div className="bg-white/60 rounded-xl p-3.5 border border-dashed border-slate-200 flex items-center text-xs font-medium text-slate-500">
+                <div className="bg-white/60 rounded-md p-3.5 border border-dashed border-slate-200 flex items-center text-xs font-medium text-slate-500">
                   No live scan markers placed for this inspection.
                 </div>
               )}
@@ -327,23 +327,23 @@ export function ReportForm({ projectId, onClose }: ReportFormProps) {
       )}
 
       <div>
-        <label htmlFor="report-findings" className="block text-xs font-bold text-slate-700 mb-1.5">Key Findings</label>
+        <label htmlFor="report-findings" className="block text-xs font-semibold text-slate-700 mb-1.5">Key Findings</label>
         <textarea id="report-findings"
           value={keyFindings}
           onChange={(event) => setKeyFindings(event.target.value)}
-          className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-base sm:text-sm min-h-[120px] focus:ring-2 focus:ring-blue-500 outline-none"
+          className="w-full rounded-md border border-slate-200 px-4 py-2.5 text-base sm:text-sm min-h-[120px] focus:ring-blue-500"
           placeholder="Summary of critical observations..."
         />
       </div>
       
       {error && (
-        <div className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-xl text-sm font-medium">
+        <div className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-md text-sm font-medium">
           {error}
         </div>
       )}
       
       {successMessage && (
-        <div className="bg-emerald-50 border border-emerald-100 text-emerald-600 px-4 py-3 rounded-xl text-sm font-medium">
+        <div className="bg-emerald-50 border border-emerald-100 text-emerald-600 px-4 py-3 rounded-md text-sm font-medium">
           {successMessage}
         </div>
       )}

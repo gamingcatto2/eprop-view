@@ -109,7 +109,7 @@ function inferFloodFromScore(
 }
 
 const selectClass =
-  'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none disabled:opacity-60 disabled:cursor-not-allowed'
+  'w-full rounded-lg border border-input px-3 py-2 text-sm font-medium bg-white focus:border-primary disabled:opacity-60 disabled:cursor-not-allowed'
 
 export function AnalysisPanel({ projectId, site }: AnalysisPanelProps) {
   const { data: profile } = useProfile()
@@ -271,7 +271,7 @@ export function AnalysisPanel({ projectId, site }: AnalysisPanelProps) {
               type="button"
               onClick={handleAutoCalculate}
               disabled={isAutoCalculating}
-              className="text-xs font-semibold bg-primary/10 text-primary hover:bg-primary hover:text-white px-3 py-1.5 rounded-lg transition-colors border border-primary/20 min-h-[34px]"
+              className="text-xs font-semibold bg-primary/10 text-primary-strong hover:bg-primary hover:text-white px-3 py-1.5 rounded-lg transition-colors border border-primary/20 min-h-[34px]"
             >
               {isAutoCalculating ? 'Calculating from GIS…' : 'Auto-calculate from GIS layers'}
             </button>
@@ -355,7 +355,7 @@ export function AnalysisPanel({ projectId, site }: AnalysisPanelProps) {
                 </option>
               ))}
             </select>
-            <p className="mt-1 text-[11px] text-slate-500">
+            <p className="mt-1 text-xs text-slate-500">
               {floodOverride?.source === 'manual'
                 ? 'Set manually.'
                 : floodOverride?.source === 'gis'
@@ -375,13 +375,13 @@ export function AnalysisPanel({ projectId, site }: AnalysisPanelProps) {
             <output
               htmlFor="env-fault env-liquefaction env-erosion env-flood"
               aria-live="polite"
-              className="text-sm font-bold text-slate-900 tabular-nums"
+              className="text-sm font-semibold text-slate-900 tabular-nums"
             >
               {liveScore.toFixed(1)} / 10 · {riskBand(liveScore)}
             </output>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-[11px] text-slate-600">
+            <table className="w-full text-xs text-slate-600">
               <thead className="text-left text-slate-500">
                 <tr>
                   <th scope="col" className="px-3 py-1.5 font-semibold">Factor</th>
@@ -412,7 +412,7 @@ export function AnalysisPanel({ projectId, site }: AnalysisPanelProps) {
               </tbody>
             </table>
           </div>
-          <div className="border-t border-slate-200 px-3 py-2 text-[11px] text-slate-500 space-y-1">
+          <div className="border-t border-slate-200 px-3 py-2 text-xs text-slate-500 space-y-1">
             <p>
               Bands:{' '}
               {RISK_BANDS.map((b, index) => (
@@ -437,7 +437,7 @@ export function AnalysisPanel({ projectId, site }: AnalysisPanelProps) {
           <label htmlFor="env-analysis" className="block text-xs font-semibold text-slate-700 mb-1">
             Detailed analysis (plain-language summary)
           </label>
-          <p className="text-[11px] text-slate-500 mb-1.5">
+          <p className="text-xs text-slate-500 mb-1.5">
             Summarizes site hazards and practical engineering precautions for non-technical stakeholders.
           </p>
           <textarea
@@ -446,7 +446,7 @@ export function AnalysisPanel({ projectId, site }: AnalysisPanelProps) {
             value={analysis}
             disabled={!canAssess}
             onChange={(event) => setAnalysis(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-y disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full rounded-lg border border-input px-3 py-2.5 text-sm bg-white focus:border-primary resize-y disabled:opacity-60 disabled:cursor-not-allowed"
             placeholder="Summarize key site hazards and recommended safety or foundation precautions…"
           />
         </div>

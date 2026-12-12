@@ -33,7 +33,7 @@ export function CreateInspectorForm({ onClose }: CreateUserFormProps) {
       <form ref={formRef} action={action} className="space-y-4">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <label htmlFor="fullName" className="block text-xs font-bold text-slate-700 mb-1.5">
+            <label htmlFor="fullName" className="block text-xs font-semibold text-slate-700 mb-1.5">
               Full Name
             </label>
             <input
@@ -42,12 +42,12 @@ export function CreateInspectorForm({ onClose }: CreateUserFormProps) {
               type="text"
               placeholder="Dr. Jane Smith"
               required
-              className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full px-4 py-2.5 border border-slate-200 rounded-md text-base sm:text-sm focus:ring-blue-500"
             />
           </div>
 
           <div>
-            <label htmlFor="role" className="block text-xs font-bold text-slate-700 mb-1.5">
+            <label htmlFor="role" className="block text-xs font-semibold text-slate-700 mb-1.5">
               System Role
             </label>
             <select
@@ -55,7 +55,7 @@ export function CreateInspectorForm({ onClose }: CreateUserFormProps) {
               name="role"
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value as Role)}
-              className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-base sm:text-sm font-semibold bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full px-4 py-2.5 border border-slate-200 rounded-md text-base sm:text-sm font-semibold bg-slate-50 focus:ring-blue-500"
             >
               <option value="inspector">INSPECTOR (FIELD CAPTURE & LIVE SCANNING)</option>
               <option value="engineer">ENGINEER (ANALYSIS & VALIDATION)</option>
@@ -64,7 +64,7 @@ export function CreateInspectorForm({ onClose }: CreateUserFormProps) {
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-xs font-bold text-slate-700 mb-1.5">
+            <label htmlFor="email" className="block text-xs font-semibold text-slate-700 mb-1.5">
               Email Address
             </label>
             <input
@@ -73,12 +73,12 @@ export function CreateInspectorForm({ onClose }: CreateUserFormProps) {
               type="email"
               placeholder="user@eprop.local"
               required
-              className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full px-4 py-2.5 border border-slate-200 rounded-md text-base sm:text-sm focus:ring-blue-500"
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-xs font-bold text-slate-700 mb-1.5">
+            <label htmlFor="password" className="block text-xs font-semibold text-slate-700 mb-1.5">
               Initial Password
             </label>
             <input
@@ -87,12 +87,12 @@ export function CreateInspectorForm({ onClose }: CreateUserFormProps) {
               type="password"
               placeholder="Min. 8 characters"
               required
-              className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full px-4 py-2.5 border border-slate-200 rounded-md text-base sm:text-sm focus:ring-blue-500"
             />
           </div>
 
           <div className="md:col-span-2">
-            <label htmlFor="department" className="block text-xs font-bold text-slate-700 mb-1.5">
+            <label htmlFor="department" className="block text-xs font-semibold text-slate-700 mb-1.5">
               Department / Unit
             </label>
             <input
@@ -100,33 +100,33 @@ export function CreateInspectorForm({ onClose }: CreateUserFormProps) {
               name="department"
               type="text"
               defaultValue="Structural Assessment & Inspection"
-              className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full px-4 py-2.5 border border-slate-200 rounded-md text-base sm:text-sm focus:ring-blue-500"
             />
           </div>
         </div>
 
         {state?.error && (
-          <div className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-xl text-sm font-medium">
+          <div className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-md text-sm font-medium">
             {state.error}
           </div>
         )}
         
         {state?.success && (
-          <div className="bg-emerald-50 border border-emerald-100 text-emerald-600 px-4 py-3 rounded-xl text-sm font-medium">
+          <div className="bg-emerald-50 border border-emerald-100 text-emerald-600 px-4 py-3 rounded-md text-sm font-medium">
             {state.message}
           </div>
         )}
 
         <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4 border-t border-slate-200">
           {onClose && (
-            <Button type="button" variant="outline" onClick={onClose} className="min-h-[44px] text-xs font-bold">
+            <Button type="button" variant="outline" onClick={onClose} className="min-h-[44px] text-xs font-semibold">
               Cancel
             </Button>
           )}
           <button
             type="submit"
             disabled={pending}
-            className="px-6 py-2.5 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-50 text-xs min-h-[44px]"
+            className="px-6 py-2.5 bg-primary text-white font-semibold rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50 text-xs min-h-[44px]"
           >
             {pending ? 'Provisioning...' : 'Create Account'}
           </button>

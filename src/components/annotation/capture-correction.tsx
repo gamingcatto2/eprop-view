@@ -33,7 +33,7 @@ export function CaptureCorrection({
   const [message, setMessage] = useState<string | null>(null)
 
   const inputClass =
-    'w-full rounded-lg border border-[#EAEAEA] bg-white px-3 py-2 text-sm font-medium text-[#111] outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]'
+    'w-full rounded-lg border border-[#EAEAEA] bg-white px-3 py-2 text-sm font-medium text-[#111] min-h-[44px]'
 
   const save = async () => {
     setSaving(true)
@@ -58,7 +58,7 @@ export function CaptureCorrection({
 
   return (
     <section className="space-y-2 rounded-lg border border-[#EAEAEA] p-3">
-      <h3 className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Capture conditions</h3>
+      <h3 className="text-xs font-semibold text-slate-500">Capture conditions</h3>
 
       <select
         aria-label="Lighting"
@@ -94,7 +94,7 @@ export function CaptureCorrection({
       </select>
 
       <div>
-        <label className="mb-1 block text-[11px] font-bold text-slate-500" htmlFor="capture-gsd">
+        <label className="mb-1 block text-xs font-semibold text-slate-500" htmlFor="capture-gsd">
           Scale (mm/px)
         </label>
         <input
@@ -113,12 +113,12 @@ export function CaptureCorrection({
         type="button"
         onClick={save}
         disabled={saving}
-        className="min-h-[44px] w-full rounded-lg border border-[#EAEAEA] text-xs font-bold text-slate-700 disabled:opacity-50"
+        className="min-h-[44px] w-full rounded-lg border border-[#EAEAEA] text-xs font-semibold text-slate-700 disabled:opacity-50"
       >
         {saving ? 'Saving…' : 'Save conditions'}
       </button>
 
-      {message && <p className="text-[11px] font-semibold text-slate-600">{message}</p>}
+      {message && <p className="text-xs font-semibold text-slate-600">{message}</p>}
     </section>
   )
 }

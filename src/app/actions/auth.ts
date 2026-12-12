@@ -53,7 +53,13 @@ export async function login(prevState: unknown, formData: FormData) {
   })
 
   if (error) {
-    return { error: error.message }
+    // Supabase answers "Invalid login credentials" for both a wrong email and a
+    // wrong password; say it in plain words without revealing which one.
+    return {
+      error: /invalid login credentials/i.test(error.message)
+        ? 'Email or password is incorrect.'
+        : error.message,
+    }
   }
 
   if (authData?.user) {

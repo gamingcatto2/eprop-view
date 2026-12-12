@@ -37,9 +37,9 @@ export function AnnotationQueue({ items }: { items: AnnotationQueueItem[] }) {
             type="button"
             aria-pressed={status === option.id}
             onClick={() => setStatus(option.id)}
-            className={`min-h-[44px] rounded-lg border px-3 text-xs font-bold ${
+            className={`min-h-[44px] rounded-lg border px-3 text-xs font-semibold ${
               status === option.id
-                ? 'border-primary/40 bg-primary/10 text-primary'
+                ? 'border-primary/40 bg-primary/10 text-primary-strong'
                 : 'border-[#EAEAEA] bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
@@ -63,15 +63,15 @@ export function AnnotationQueue({ items }: { items: AnnotationQueueItem[] }) {
                   className="flex flex-col gap-2 p-4 transition-colors hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0 space-y-1">
-                    <p className="truncate text-sm font-bold text-[#111]">{image.caption || 'Inspection image'}</p>
+                    <p className="truncate text-sm font-semibold text-[#111]">{image.caption || 'Inspection image'}</p>
                     <CaptureBadge image={image} />
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-xs font-bold tabular-nums text-slate-500">
+                    <span className="text-xs font-semibold tabular-nums text-slate-500">
                       {approvedCount} / {total} approved
                     </span>
                     {submittedCount > 0 && (
-                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">
                         {submittedCount} to review
                       </span>
                     )}

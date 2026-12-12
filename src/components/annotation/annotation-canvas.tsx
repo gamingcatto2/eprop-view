@@ -201,16 +201,16 @@ export function AnnotationCanvas({
         <button
           type="button"
           aria-label="Zoom out"
-          className="h-11 w-11 rounded-lg border border-[#EAEAEA] text-sm font-bold"
+          className="h-11 w-11 rounded-lg border border-[#EAEAEA] text-sm font-semibold"
           onClick={() => setZoom((value) => Math.max(1, value - 0.5))}
         >
           −
         </button>
-        <span className="text-xs font-bold tabular-nums text-slate-500">{zoom.toFixed(1)}×</span>
+        <span className="text-xs font-semibold tabular-nums text-slate-500">{zoom.toFixed(1)}×</span>
         <button
           type="button"
           aria-label="Zoom in"
-          className="h-11 w-11 rounded-lg border border-[#EAEAEA] text-sm font-bold"
+          className="h-11 w-11 rounded-lg border border-[#EAEAEA] text-sm font-semibold"
           onClick={() => setZoom((value) => Math.min(6, value + 0.5))}
         >
           +

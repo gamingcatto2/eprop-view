@@ -55,7 +55,7 @@ export function DamageTrendChart({
   const { data: trends, isLoading, isError, refetch } = useDamageTrends(projectId)
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 
-  const bgStyle = isFloating ? 'bg-white/95 backdrop-blur-md' : 'bg-white'
+  const bgStyle = isFloating ? 'bg-white' : 'bg-white'
  const shell = `${bgStyle} p-4 sm:p-6 rounded-lg border border-slate-200/70 flex flex-col min-h-0 overflow-hidden ${className}`
 
   if (isLoading) {
@@ -65,7 +65,7 @@ export function DamageTrendChart({
   if (isError) {
     return (
       <div className={shell} role="alert">
-        <h3 className="text-sm font-bold text-slate-900">Damage severity trend</h3>
+        <h2 className="text-sm font-semibold text-slate-900">Damage severity trend</h2>
         <p className="mt-1 text-sm text-red-700">Unable to load trend data.</p>
         <button
           type="button"
@@ -85,7 +85,7 @@ export function DamageTrendChart({
   if (rows.length === 0 || dates.length === 0) {
     return (
       <div className={shell}>
-        <h3 className="text-sm font-bold text-slate-900">Damage severity trend</h3>
+        <h2 className="text-sm font-semibold text-slate-900">Damage severity trend</h2>
         <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
           <p className="text-sm font-medium text-slate-700">No trend data yet</p>
           <p className="mt-1 max-w-xs text-sm text-slate-500">
@@ -147,15 +147,20 @@ export function DamageTrendChart({
   return (
     <div className={shell}>
       <div className="mb-2">
-        <h3 className="text-sm font-semibold text-slate-900">Damage severity trend</h3>
-        <p className="mt-0.5 text-xs text-slate-500">
-          {projectName
-            ? `Monthly average severity score (0–10) for ${projectName} — synced with selected project above (${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}).`
-            : `Monthly average severity score (0–10) across all projects — select a project above to filter (${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}).`}
+        <h2 className="text-sm font-semibold text-slate-900">Damage severity trend</h2>
+        <p className="mt-0.5 text-xs text-slate-600">
+          Monthly average severity (0–10) of recorded damage for {projectName ?? 'all projects'}, from{' '}
+          <span className="tabular-nums">{rows.length}</span> {rows.length === 1 ? 'entry' : 'entries'}. This comes from
+          inspection findings, not from the map layers.
         </p>
       </div>
       <div className="relative min-h-0 flex-1">
-        <Line data={chartData} options={options} />
+        <Line
+          data={chartData}
+          options={options}
+          role="img"
+          aria-label={`Line chart of monthly average damage severity from ${labels[0]} to ${labels[labels.length - 1]}, one line per severity level.`}
+        />
       </div>
     </div>
   )

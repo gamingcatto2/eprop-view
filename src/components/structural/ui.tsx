@@ -8,6 +8,7 @@ import {
 } from '@/app/lib/action-result'
 
 import type { ReactNode } from 'react'
+import { fieldClass } from '@/components/ui/field'
 
 /**
  * Shared primitives for the capstone v2 panels.
@@ -32,7 +33,7 @@ export function Panel({
     <section className="bg-white p-5 sm:p-6 rounded-lg sm:rounded-lg border border-slate-200 min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-slate-900">{title}</h3>
+          <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
           {description && (
             <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 max-w-prose">{description}</p>
           )}
@@ -59,18 +60,17 @@ export function Field({
     <div className="min-w-0">
       <label
         htmlFor={htmlFor}
-        className="block text-[11px] font-bold text-slate-500 mb-1.5"
+        className="block text-xs font-semibold text-slate-500 mb-1.5"
       >
         {label}
       </label>
       {children}
-      {hint && <p className="text-[11px] text-slate-500 font-medium mt-1.5 leading-relaxed">{hint}</p>}
+      {hint && <p className="text-xs text-slate-500 font-medium mt-1.5 leading-relaxed">{hint}</p>}
     </div>
   )
 }
 
-export const inputClass =
-  'w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium bg-slate-50 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all min-h-[44px]'
+export const inputClass = `${fieldClass} min-h-11`
 
 export const textareaClass = `${inputClass} min-h-[92px] resize-y`
 
@@ -85,7 +85,7 @@ export function EmptyState({
 }) {
   return (
     <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-5 text-center">
-      <p className="text-sm font-bold text-slate-700">{title}</p>
+      <p className="text-sm font-semibold text-slate-700">{title}</p>
       <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1 max-w-prose mx-auto">{message}</p>
       {action && <div className="mt-3">{action}</div>}
     </div>
@@ -100,12 +100,12 @@ export function Chip({ tone = 'neutral', children }: { tone?: Tone; children: Re
     good: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     warn: 'bg-amber-50 text-amber-800 border-amber-200',
     bad: 'bg-red-50 text-red-800 border-red-200',
-    info: 'bg-sky-50 text-sky-800 border-sky-200',
+    info: 'bg-primary/10 text-primary-strong border-primary/30',
   }
 
   return (
     <span
- className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${tones[tone]}`}
+ className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${tones[tone]}`}
     >
       {children}
     </span>
@@ -120,7 +120,7 @@ export function InlineMessage({ tone, children }: { tone: 'error' | 'success' | 
   }
 
   return (
- <div role={tone === 'error' ? 'alert' : 'status'} className={`rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm font-medium ${tones[tone]}`}>
+ <div role={tone === 'error' ? 'alert' : 'status'} className={`rounded-md border px-3.5 py-2.5 text-xs sm:text-sm font-medium ${tones[tone]}`}>
       {children}
     </div>
   )

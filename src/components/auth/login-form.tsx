@@ -1,8 +1,9 @@
 'use client'
 
-import { useActionState, useState, useEffect } from 'react'
+import { useActionState, useState, useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { login } from '@/app/actions/auth'
+import { fieldClass, labelClass } from '@/components/ui/field'
 
 export function LoginForm() {
   const queryClient = useQueryClient()
@@ -10,16 +11,20 @@ export function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const passwordRef = useRef<HTMLInputElement>(null)
 
   // Wipe stale React Query caches whenever landing on the login form
   useEffect(() => {
     queryClient.clear()
   }, [queryClient])
 
+  // A failed attempt keeps the email, clears only the password and puts the
+  // cursor back in it, so the user retypes one field instead of the whole form.
   useEffect(() => {
     if (state?.error) {
       setPassword('')
       setShowPassword(false)
+      passwordRef.current?.focus()
     }
   }, [state])
 
@@ -28,7 +33,7 @@ export function LoginForm() {
   return (
     <form action={action} className="space-y-4">
       <div>
-        <label htmlFor="email" className="block text-xs font-semibold text-slate-700 mb-1.5">
+        <label htmlFor="email" className={labelClass}>
           Email
         </label>
         <input
@@ -40,17 +45,19 @@ export function LoginForm() {
           placeholder="you@example.com"
           required
           autoComplete="email"
+          autoFocus
           aria-invalid={hasError ? 'true' : undefined}
           aria-describedby={hasError ? 'login-error' : undefined}
-          className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-base sm:text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
+          className={`${fieldClass} text-base sm:text-sm min-h-11`}
         />
       </div>
       <div>
-        <label htmlFor="password" className="block text-xs font-semibold text-slate-700 mb-1.5">
+        <label htmlFor="password" className={labelClass}>
           Password
         </label>
         <div className="relative">
           <input
+            ref={passwordRef}
             id="password"
             name="password"
             type={showPassword ? 'text' : 'password'}
@@ -61,13 +68,14 @@ export function LoginForm() {
             autoComplete="current-password"
             aria-invalid={hasError ? 'true' : undefined}
             aria-describedby={hasError ? 'login-error' : undefined}
-            className="w-full px-3.5 py-2.5 pr-12 border border-slate-300 rounded-lg text-base sm:text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
+            className={`${fieldClass} text-base sm:text-sm min-h-11 pr-12`}
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-1 top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary min-w-11 min-h-11 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="absolute right-0.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 min-w-10 min-h-10 flex items-center justify-center rounded-md transition-colors"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-pressed={showPassword}
           >
             {showPassword ? (
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -83,14 +91,15 @@ export function LoginForm() {
         </div>
       </div>
       {state?.error && (
-        <p id="login-error" role="alert" className="text-sm text-red-700 font-medium bg-red-50 px-3.5 py-2.5 rounded-lg border border-red-200">
+        <p id="login-error" role="alert" className="text-sm text-severity-critical font-medium bg-severity-critical-soft px-3.5 py-2.5 rounded-md border border-red-300">
           {state.error}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="w-full min-h-[44px] py-3 bg-primary hover:bg-primary/90 text-white font-semibold text-sm rounded-lg transition-all active:scale-[0.99] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        aria-busy={pending}
+        className="w-full min-h-11 py-2.5 bg-primary hover:bg-primary/90 text-white font-semibold text-sm rounded-md transition-colors disabled:opacity-60"
       >
         {pending ? 'Signing in…' : 'Login'}
       </button>

@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EPROP VIEW · Design system collection</title>
+<!--
+  EPROP VIEW design system collection.
+
+  One static file and no build step: open it straight from disk. It shows every token,
+  text style, component state, layout pattern and map symbol the app uses, so a UI/UX designer can
+  check the app against one place.
+
+  Source of truth: src/app/globals.css (tokens), src/components/ui/* (primitives),
+  src/app/lib/map-colors.ts (map symbology). `npm run lint` runs src/scripts/check-design-rules.mjs,
+  which fails if the token block below stops matching globals.css.
+-->
+<script type="application/json" id="tokens">
+{
+  "root": {
+    "--background": "#F6F6F6",
+    "--foreground": "#111111",
+    "--card": "#FFFFFF",
+    "--card-foreground": "#000000",
+    "--popover": "#FFFFFF",
+    "--popover-foreground": "#000000",
+    "--primary": "#346BDA",
+    "--primary-foreground": "#FFFFFF",
+    "--primary-strong": "#2555B8",
+    "--secondary": "#FFFFFF",
+    "--secondary-foreground": "#346BDA",
+    "--muted": "#F6F6F6",
+    "--muted-foreground": "#5F5E5A",
+    "--accent": "#1E40AF",
+    "--accent-foreground": "#FFFFFF",
+    "--destructive": "oklch(0.577 0.245 27.325)",
+    "--border": "#EAEAEA",
+    "--input": "#64748B",
+    "--ring": "#346BDA",
+    "--severity-critical": "#B91C1C",
+    "--severity-critical-soft": "#FEE2E2",
+    "--severity-high": "#C2410C",
+    "--severity-high-soft": "#FFEDD5",
+    "--severity-moderate": "#92400E",
+    "--severity-moderate-soft": "#FEF3C7",
+    "--severity-low": "#047857",
+    "--severity-low-soft": "#D1FAE5",
+    "--severity-none": "#334155",
+    "--severity-none-soft": "#F1F5F9",
+    "--chart-1": "#346BDA",
+    "--chart-2": "#0F766E",
+    "--chart-3": "oklch(0.439 0 0)",
+    "--chart-4": "oklch(0.371 0 0)",
+    "--chart-5": "oklch(0.269 0 0)",
+    "--radius": "0.5rem",
+    "--sidebar": "#346BDA",
+    "--sidebar-foreground": "#FFFFFF",
+    "--sidebar-primary": "#FFFFFF",
+    "--sidebar-primary-foreground": "#346BDA",
+    "--sidebar-accent": "#2555B8",
+    "--sidebar-accent-foreground": "#FFFFFF",
+    "--sidebar-border": "rgba(255, 255, 255, 0.1)",
+    "--sidebar-ring": "#FFFFFF"
+  }
+}
+</script>
+<style>
+:root {
+  --background: #F6F6F6; --foreground: #111111; --card: #FFFFFF; --primary: #346BDA; --primary-strong: #2555B8;
+  --muted-foreground: #5F5E5A; --border: #EAEAEA; --input: #64748B; --ring: #346BDA;
+  --sev-critical: #B91C1C; --sev-critical-soft: #FEE2E2; --sev-high: #C2410C; --sev-high-soft: #FFEDD5;
+  --sev-moderate: #92400E; --sev-moderate-soft: #FEF3C7; --sev-low: #047857; --sev-low-soft: #D1FAE5;
+  --sev-none: #334155; --sev-none-soft: #F1F5F9;
+  --s50: #f8fafc; --s100: #f1f5f9; --s200: #e2e8f0; --s300: #cbd5e1; --s400: #94a3b8; --s500: #64748b;
+  --s600: #475569; --s700: #334155; --s800: #1e293b; --s900: #0f172a;
+  --r-sm: 4.8px; --r-md: 6.4px; --r-lg: 8px;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 24px; }
+body { margin: 0; font-family: var(--font); font-size: 14px; line-height: 1.6; color: var(--foreground); background: var(--background); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -0.02em; margin: 0; font-weight: 600; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+code, .mono { font-family: var(--mono); font-size: 12px; }
+a { color: var(--primary-strong); }
+
+/* ── Page frame ─────────────────────────────────────────── */
+.page { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+.side-nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: #fff; border-right: 1px solid var(--s200); padding: 20px 12px; }
+.side-nav .brand { padding: 0 8px 16px; border-bottom: 1px solid var(--s200); margin-bottom: 12px; }
+.side-nav .brand strong { display: block; font-size: 16px; }
+.side-nav .brand span { font-size: 12px; color: var(--s600); }
+.side-nav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.side-nav a { display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: var(--r-md); color: var(--s700); text-decoration: none; font-weight: 500; }
+.side-nav a:hover { background: var(--s50); color: var(--s900); }
+.side-nav a[aria-current="true"] { background: var(--s100); color: var(--s900); font-weight: 600; }
+.side-nav a:focus-visible { outline-offset: -2px; }
+.side-nav .tools { margin-top: 16px; padding: 12px 8px 0; border-top: 1px solid var(--s200); display: grid; gap: 8px; }
+main { padding: 32px 40px 160px; max-width: 1240px; }
+.section { padding-top: 24px; margin-bottom: 56px; }
+.section > h2 { font-size: 24px; }
+.lede { margin-top: 6px; color: var(--s700); max-width: 72ch; }
+.panel { background: #fff; border: 1px solid var(--s200); border-radius: var(--r-lg); padding: 24px; margin-top: 20px; }
+.panel > h3 { font-size: 16px; }
+.panel > .lede { font-size: 14px; }
+.panel h4 { font-size: 14px; margin: 20px 0 8px; }
+.prose p + p, .prose ul, .prose ol { margin-top: 10px; }
+.prose li + li { margin-top: 4px; }
+.table-scroll { overflow-x: auto; margin-top: 12px; }
+table.ref { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.ref th, table.ref td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--s100); vertical-align: top; }
+table.ref thead th { font-size: 12px; font-weight: 600; color: var(--s600); border-bottom: 1px solid var(--s200); background: var(--s50); }
+table.ref td.num { font-variant-numeric: tabular-nums; }
+.swatch { width: 40px; height: 28px; border-radius: var(--r-sm); border: 1px solid rgba(15, 23, 42, .15); }
+.pass, .fail, .large { display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 600; padding: 0 6px; border-radius: 999px; }
+.pass { background: var(--sev-low-soft); color: var(--sev-low); }
+.fail { background: var(--sev-critical-soft); color: var(--sev-critical); }
+.large { background: var(--sev-moderate-soft); color: var(--sev-moderate); }
+.copy { cursor: pointer; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; }
+.copy:hover { text-decoration: underline; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.spec { margin-top: 10px; font-size: 12px; color: var(--s600); }
+.spec code { color: var(--s800); }
+.board { border: 1px dashed var(--s300); border-radius: var(--r-lg); padding: 20px; background: var(--s50); margin-top: 12px; }
+.board-label { font-size: 12px; font-weight: 600; color: var(--s600); margin-bottom: 8px; display: block; }
+.comp + .comp { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--s100); }
+.comp h3 { font-size: 16px; }
+.comp .src { font-family: var(--mono); font-size: 12px; color: var(--s600); }
+
+/* ── App replicas (same values as the Tailwind classes in src/) ─────────── */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: var(--r-md); border: 1px solid transparent; font: 600 14px/1 var(--font); cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; }
+.btn svg { width: 16px; height: 16px; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover, .btn-primary.is-hover { background: #4879DE; }
+.btn-outline { background: #fff; color: var(--s800); border-color: var(--s300); }
+.btn-outline:hover, .btn-outline.is-hover { background: var(--s50); }
+.btn-ghost { background: transparent; color: var(--s800); }
+.btn-ghost:hover, .btn-ghost.is-hover { background: var(--s100); }
+.btn-danger { background: var(--sev-critical); color: #fff; }
+.btn-link { background: none; color: var(--primary-strong); padding: 0; min-height: 24px; text-decoration: underline; text-underline-offset: 3px; }
+.btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.btn-lg { min-height: 44px; padding: 0 20px; }
+.btn-icon { width: 40px; padding: 0; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.is-focus { outline: 2px solid var(--ring); outline-offset: 2px; }
+.label { display: block; font-size: 12px; font-weight: 500; color: var(--s700); margin-bottom: 6px; }
+.field { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--input); border-radius: var(--r-md); background: #fff; font: 14px/1.4 var(--font); color: var(--s900); }
+.field::placeholder { color: var(--s500); }
+.field:focus, .field.is-focus { border-color: var(--primary); }
+.field[disabled] { background: var(--s50); color: var(--s600); cursor: not-allowed; }
+.field.is-invalid { border-color: var(--sev-critical); }
+select.field { appearance: none; padding-right: 36px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 16px; }
+textarea.field { min-height: 96px; resize: vertical; }
+.hint { margin-top: 6px; font-size: 12px; color: var(--s600); }
+.err { margin-top: 6px; font-size: 12px; color: var(--sev-critical); font-weight: 500; }
+.badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.5; }
+.risk { display: inline-flex; align-items: center; gap: 8px; }
+.risk b { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 18px; border: 1px solid var(--s200); border-radius: var(--r-lg); background: #fff; text-decoration: none; color: inherit; }
+.stat:hover, .stat.is-hover { border-color: var(--s400); }
+.stat .k { display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; color: var(--s700); }
+.stat .v { font-size: 30px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat .h { font-size: 12px; color: var(--s600); }
+.chip { min-height: 38px; padding: 0 14px; border-radius: var(--r-md); border: 1px solid var(--s200); background: #fff; font: 600 12px var(--font); color: var(--s700); cursor: pointer; font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--s900); border-color: var(--s900); color: #fff; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--s200); }
+.tab { margin-bottom: -1px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-bottom: 2px solid transparent; background: none; font: 500 14px var(--font); color: var(--s600); cursor: pointer; }
+.tab:hover { color: var(--s900); border-bottom-color: var(--s300); }
+.tab[aria-selected="true"] { color: var(--primary-strong); border-bottom-color: var(--primary); font-weight: 600; }
+.tab:focus-visible { outline-offset: -2px; }
+.nav-item { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: var(--r-md); font-size: 14px; font-weight: 500; color: var(--s700); width: 240px; }
+.nav-item svg { width: 20px; height: 20px; color: var(--s500); }
+.nav-item.is-hover { background: var(--s50); color: var(--s900); }
+.nav-item.is-active { background: var(--s100); color: var(--s900); font-weight: 600; }
+.nav-item.is-active svg { color: var(--primary); }
+.nav-item.is-focus { outline-offset: -2px; }
+.alert { padding: 10px 14px; border-radius: var(--r-md); border: 1px solid; font-size: 14px; font-weight: 500; }
+.alert-error { background: var(--sev-critical-soft); border-color: #fca5a5; color: var(--sev-critical); }
+.alert-success { background: var(--sev-low-soft); border-color: #6ee7b7; color: var(--sev-low); }
+.alert-info { background: var(--s50); border-color: var(--s200); color: var(--s700); }
+.empty { border: 1px dashed var(--s300); border-radius: var(--r-lg); padding: 20px; text-align: center; background: var(--s50); }
+.empty b { display: block; font-size: 14px; font-weight: 600; color: var(--s800); }
+.empty span { font-size: 14px; color: var(--s600); }
+.skeleton { height: 96px; border-radius: var(--r-lg); background: #fff; border: 1px solid var(--s200); animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+.card { background: #fff; border: 1px solid var(--s200); border-radius: var(--r-lg); }
+.card-h { padding: 12px 16px; border-bottom: 1px solid var(--s200); }
+.card-h h4 { font-size: 14px; margin: 0; }
+.card-h p { font-size: 12px; color: var(--s600); }
+.data { width: 100%; border-collapse: collapse; font-size: 14px; }
+.data th { text-align: left; font-size: 12px; font-weight: 600; color: var(--s600); padding: 10px 12px; border-bottom: 1px solid var(--s200); }
+.data td { padding: 12px; border-bottom: 1px solid var(--s100); }
+.data tr:hover td { background: var(--s50); }
+.data tr[aria-selected="true"] td { background: var(--s100); }
+.data .r { text-align: right; font-variant-numeric: tabular-nums; }
+.modal-scrim { background: rgba(15, 23, 42, .5); padding: 24px; border-radius: var(--r-lg); display: grid; place-items: center; }
+.modal { width: 100%; max-width: 420px; background: #fff; border-radius: var(--r-lg); padding: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1); }
+.modal h4 { font-size: 16px; }
+.modal p { margin-top: 6px; color: var(--s700); }
+.modal .row { justify-content: flex-end; margin-top: 20px; }
+.scope { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid var(--s200); }
+.scope-select { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding-left: 12px; border: 1px solid var(--input); border-radius: var(--r-md); background: #fff; font-size: 14px; font-weight: 500; color: var(--s700); }
+.scope-select select { border: 0; background: transparent; font: 600 14px var(--font); color: var(--s900); height: 32px; padding-right: 28px; }
+.header-bar { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; background: #fff; border-bottom: 1px solid var(--s200); border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.avatar { width: 40px; height: 40px; border-radius: 999px; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 600; }
+.wire { display: grid; gap: 12px; }
+.wire > div, .wire .box { border: 1px solid var(--s300); background: #fff; border-radius: var(--r-lg); padding: 10px 12px; font-size: 12px; color: var(--s700); }
+.wire .box strong { display: block; font-size: 13px; color: var(--s900); }
+.legend-sw { display: inline-flex; width: 32px; justify-content: center; }
+.do, .dont { border-radius: var(--r-lg); padding: 16px; border: 1px solid; }
+.do { border-color: #6ee7b7; background: #f0fdf4; }
+.dont { border-color: #fca5a5; background: #fef2f2; }
+.do > span, .dont > span { display: block; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+.do > span { color: var(--sev-low); }
+.dont > span { color: var(--sev-critical); }
+.status-fixed { color: var(--sev-low); font-weight: 600; }
+.status-prior { color: var(--s700); font-weight: 600; }
+.status-open { color: var(--sev-moderate); font-weight: 600; }
+
+/* ── Inspector ─────────────────────────────────────────── */
+.inspector { position: fixed; right: 16px; bottom: 16px; width: 320px; max-height: 60vh; overflow: auto; background: #fff; border: 1px solid var(--s300); border-radius: var(--r-lg); box-shadow: 0 10px 15px -3px rgba(0,0,0,.1); padding: 12px 14px; z-index: 50; font-size: 12px; }
+.inspector header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.inspector dl { display: grid; grid-template-columns: 96px 1fr; gap: 4px 8px; margin: 0; }
+.inspector dt { color: var(--s600); }
+.inspector dd { margin: 0; font-family: var(--mono); color: var(--s900); word-break: break-word; }
+.inspect-outline { position: fixed; pointer-events: none; border: 1px solid #f97316; background: rgba(249, 115, 22, .06); z-index: 40; display: none; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--s900); color: #fff; padding: 8px 14px; border-radius: var(--r-md); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 60; }
+.toast.show { opacity: 1; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 12px; top: -60px; background: #fff; border: 1px solid var(--primary); color: var(--primary-strong); padding: 8px 14px; border-radius: var(--r-md); font-weight: 600; z-index: 70; }
+.skip:focus { top: 12px; }
+@media (max-width: 960px) {
+  .page { grid-template-columns: 1fr; }
+  .side-nav { position: static; height: auto; }
+  main { padding: 24px 16px 160px; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="page">
+  <nav class="side-nav" aria-label="Design system sections">
+    <div class="brand"><strong>EPROP VIEW</strong><span>Design system collection</span></div>
+    <ol id="toc">
+      <li><a href="#readme">Read me</a></li>
+      <li><a href="#variables">Variables</a></li>
+      <li><a href="#typography">Typography</a></li>
+      <li><a href="#layout">Spacing, radius and layout</a></li>
+      <li><a href="#icons">Icons</a></li>
+      <li><a href="#components">Components</a></li>
+      <li><a href="#patterns">Patterns and templates</a></li>
+      <li><a href="#map">Map symbology</a></li>
+      <li><a href="#a11y">Accessibility (WCAG 2.2 AA)</a></li>
+      <li><a href="#slop">AI-slop ban list</a></li>
+      <li><a href="#issues">Issue tracker</a></li>
+    </ol>
+    <div class="tools">
+      <button type="button" class="btn btn-outline btn-sm" id="inspect-toggle" aria-pressed="false">Inspector off</button>
+      <button type="button" class="btn btn-outline btn-sm" id="copy-json">Copy tokens as JSON</button>
+    </div>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <!-- ───────────────────────── Read me ───────────────────────── -->
+    <section class="section" id="readme" aria-labelledby="readme-h">
+      <h1 id="readme-h" style="font-size:28px">EPROP VIEW design system</h1>
+      <p class="lede">Every token, text style, component state, layout pattern and map symbol in the web app, on one page. Use it to check a screen against the system, or to find where a problem comes from.</p>
+      <div class="panel prose">
+        <p><strong>Where things live.</strong> Tokens are in <code>src/app/globals.css</code>. Primitives are in <code>src/components/ui/</code> (<code>button.tsx</code>, <code>field.ts</code>, <code>tabs.tsx</code>). Badges and scores are in <code>src/components/shared/</code>. Map colours are in <code>src/app/lib/map-colors.ts</code>. Each component below names its source file.</p>
+        <p><strong>How it stays accurate.</strong> <code>npm run lint</code> runs <code>src/scripts/check-design-rules.mjs</code>. It fails when the token block in this file differs from <code>globals.css</code>, and when code uses a banned pattern from the <a href="#slop">AI-slop ban list</a> or the <a href="#a11y">accessibility rules</a>.</p>
+        <p><strong>Inspector.</strong> Turn it on with the button in the side bar or the <kbd>I</kbd> key. Hovering an element in a component board then shows its size, padding, radius, font and colours. <kbd>Esc</kbd> hides it.</p>
+        <p><strong>Who it is for.</strong> The users are structural engineers, field inspectors and administrators. They often work on tablets on site, read dense numeric data and move by keyboard. So text is 12px or larger, numbers use tabular figures, every control has a visible focus outline and a target of at least 36px, and colour is never the only cue.</p>
+        <p><strong>Font.</strong> The app loads Geist through <code>next/font</code>. This file falls back to the system sans-serif when Geist is not installed, so letter widths can differ slightly here.</p>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── Variables ───────────────────────── -->
+    <section class="section" id="variables" aria-labelledby="variables-h">
+      <h2 id="variables-h">Variables</h2>
+      <p class="lede">Semantic tokens from <code>:root</code> in <code>globals.css</code>, then the Tailwind slate neutrals that components use directly. Contrast is measured live against white and the page background. AA is 4.5:1 for text and 3:1 for large text and UI boundaries. Click a name or value to copy it.</p>
+      <div class="panel">
+        <h3>Semantic tokens</h3>
+        <div class="table-scroll"><table class="ref" id="token-table">
+          <thead><tr><th scope="col">Swatch</th><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Tailwind</th><th scope="col">Use</th><th scope="col">vs white</th><th scope="col">vs background</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <h3>Neutral primitives (Tailwind slate)</h3>
+        <p class="lede">Text uses slate-500 or darker. slate-300 and lighter are for dividers and surfaces only. Form-control borders use <code>--input</code> (slate-500), because a field outline must reach 3:1.</p>
+        <div class="table-scroll"><table class="ref" id="slate-table">
+          <thead><tr><th scope="col">Swatch</th><th scope="col">Class</th><th scope="col">Value</th><th scope="col">Allowed for</th><th scope="col">vs white</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <h3>Severity pairs</h3>
+        <p class="lede">One severity vocabulary covers badges, maps, charts and alerts. Each pair is text on its soft surface, measured below.</p>
+        <div class="table-scroll"><table class="ref" id="pair-table">
+          <thead><tr><th scope="col">Sample</th><th scope="col">Pair</th><th scope="col">Contrast</th><th scope="col">Used for</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── Typography ───────────────────────── -->
+    <section class="section" id="typography" aria-labelledby="typography-h">
+      <h2 id="typography-h">Typography</h2>
+      <p class="lede">One family (Geist), four weights. Bold (700) is only for the page title in the top bar and KPI numbers. Headings and buttons use SemiBold (600), labels Medium (500), body Regular (400). Nothing is set below 12px. All numbers in tables and counters use <code>tabular-nums</code>.</p>
+      <div class="panel"><div class="table-scroll"><table class="ref">
+        <thead><tr><th scope="col">Style</th><th scope="col">Sample</th><th scope="col">Size / line</th><th scope="col">Weight</th><th scope="col">Tailwind</th><th scope="col">Where</th></tr></thead>
+        <tbody>
+          <tr><td>Page title (H1)</td><td><span style="font-size:20px;font-weight:600;letter-spacing:-.02em">Environmental View</span></td><td class="num">20 / 25</td><td>600</td><td><code>text-xl font-semibold</code></td><td>Top bar, one per page (<code>shared/header.tsx</code>)</td></tr>
+          <tr><td>Detail title</td><td><span style="font-size:24px;font-weight:700;letter-spacing:-.02em">Foundation crack survey</span></td><td class="num">24 / 30</td><td>700</td><td><code>text-2xl font-bold</code></td><td>Report review header</td></tr>
+          <tr><td>KPI number</td><td><span style="font-size:30px;font-weight:700;font-variant-numeric:tabular-nums">12</span></td><td class="num">30 / 30</td><td>700</td><td><code>text-3xl font-bold tabular-nums</code></td><td>Stat cards</td></tr>
+          <tr><td>Section title (H2)</td><td><span style="font-size:14px;font-weight:600">Maintenance priorities</span></td><td class="num">14 / 18</td><td>600</td><td><code>text-sm font-semibold</code></td><td>Panel and card titles</td></tr>
+          <tr><td>Body</td><td>Latest inclination and settlement checks.</td><td class="num">14 / 22</td><td>400</td><td><code>text-sm</code></td><td>Paragraphs, table cells</td></tr>
+          <tr><td>Label</td><td><span style="font-size:12px;font-weight:500;color:var(--s700)">Fault line proximity</span></td><td class="num">12 / 16</td><td>500</td><td><code>text-xs font-medium text-slate-700</code></td><td>Form labels (<code>ui/field.ts</code>)</td></tr>
+          <tr><td>Caption</td><td><span style="font-size:12px;color:var(--s600)">Repairs ranked by risk score.</span></td><td class="num">12 / 16</td><td>400</td><td><code>text-xs text-slate-600</code></td><td>Panel descriptions, hints, table headers</td></tr>
+          <tr><td>Code / ID</td><td><code>RPT-2026-0142</code></td><td class="num">12 / 16</td><td>400</td><td><code>font-mono text-xs</code></td><td>Identifiers, tokens</td></tr>
+        </tbody>
+      </table></div></div>
+    </section>
+
+    <!-- ───────────────────────── Layout ───────────────────────── -->
+    <section class="section" id="layout" aria-labelledby="layout-h">
+      <h2 id="layout-h">Spacing, radius and layout</h2>
+      <div class="panel">
+        <h3>Radius</h3>
+        <p class="lede">The base is <code>--radius: 0.5rem</code>. Use only three values. Pills (999px) are only for status badges, avatars and counts.</p>
+        <div class="row" style="margin-top:12px">
+          <div style="text-align:center"><div class="swatch" style="width:72px;height:48px;border-radius:var(--r-sm);background:var(--s100)"></div><div class="spec"><code>rounded-sm</code> 4.8px<br>inline selects, checkboxes</div></div>
+          <div style="text-align:center"><div class="swatch" style="width:72px;height:48px;border-radius:var(--r-md);background:var(--s100)"></div><div class="spec"><code>rounded-md</code> 6.4px<br>buttons, fields, nav items</div></div>
+          <div style="text-align:center"><div class="swatch" style="width:72px;height:48px;border-radius:var(--r-lg);background:var(--s100)"></div><div class="spec"><code>rounded-lg</code> 8px<br>cards, panels, modals</div></div>
+          <div style="text-align:center"><div class="swatch" style="width:72px;height:28px;border-radius:999px;background:var(--s100)"></div><div class="spec"><code>rounded-full</code><br>badges only</div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Spacing and sizing</h3>
+        <div class="table-scroll"><table class="ref">
+          <thead><tr><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Use</th></tr></thead>
+          <tbody>
+            <tr><td><code>p-4 sm:p-6 lg:p-8</code></td><td class="num">16 / 24 / 32px</td><td>Page gutter (<code>dashboard-shell.tsx</code>)</td></tr>
+            <tr><td><code>gap-6</code> / <code>space-y-6</code></td><td class="num">24px</td><td>Between page rows and panels</td></tr>
+            <tr><td><code>p-5</code></td><td class="num">20px</td><td>Panel padding</td></tr>
+            <tr><td><code>gap-2</code></td><td class="num">8px</td><td>Between toolbar controls</td></tr>
+            <tr><td><code>min-h-10</code></td><td class="num">40px</td><td>Default control height (buttons, fields, selects)</td></tr>
+            <tr><td><code>min-h-11</code></td><td class="num">44px</td><td>Touch-first controls: nav items, tabs, login, mobile actions</td></tr>
+            <tr><td><code>min-w-9 min-h-9</code></td><td class="num">36px</td><td>Smallest icon-only button (table row actions)</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <h3>Elevation</h3>
+        <p class="lede">Surfaces are flat: a white fill and a 1px <code>slate-200</code> border. Shadows are only for things that float above the page (modals, map popups, this inspector). Never stack shadow, border and tinted fill on the same card.</p>
+      </div>
+      <div class="panel">
+        <h3>Screen layout</h3>
+        <p class="lede">A 256px sidebar (a drawer below 1024px), a sticky top bar with the page title and user, then one scrolling <code>&lt;main id="main-content"&gt;</code>. Pages start with a scope bar (context sentence, project selector, actions), then rows of panels in equal-height pairs.</p>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── Icons ───────────────────────── -->
+    <section class="section" id="icons" aria-labelledby="icons-h">
+      <h2 id="icons-h">Icons</h2>
+      <p class="lede">The icon set is <code>lucide-react</code>: 24px grid, 2px stroke (1.75 in the sidebar), round caps, no fill. Sizes are 16px in buttons and 20px in navigation. Decorative icons get <code>aria-hidden="true"</code>, and an icon-only button gets an <code>aria-label</code>. AI features use <code>ScanSearch</code>, never sparkles.</p>
+      <div class="panel">
+        <div class="table-scroll"><table class="ref">
+          <thead><tr><th scope="col">Icon</th><th scope="col">Meaning</th><th scope="col">Where</th></tr></thead>
+          <tbody>
+            <tr><td><code>LayoutDashboard</code> <code>FolderKanban</code> <code>Globe2</code> <code>ClipboardList</code> <code>FileText</code> <code>ScanLine</code> <code>Tag</code> <code>UserCircle</code> <code>Settings</code></td><td>Sidebar destinations</td><td><code>shared/sidebar.tsx</code></td></tr>
+            <tr><td><code>Plus</code> <code>FolderPlus</code></td><td>Create</td><td>Projects, reports, dashboard</td></tr>
+            <tr><td><code>Pencil</code> <code>Archive</code> <code>ArchiveRestore</code> <code>Trash2</code></td><td>Edit, archive, restore, delete</td><td>Project actions</td></tr>
+            <tr><td><code>Download</code> <code>FileSpreadsheet</code> <code>Printer</code></td><td>Export CSV, print or save as PDF</td><td>Dashboard, reports</td></tr>
+            <tr><td><code>MapPin</code> <code>Map</code> <code>Layers</code> <code>LocateFixed</code> <code>Flame</code></td><td>Location, hazard map, layers, fit to hazards, heatmap</td><td>Maps</td></tr>
+            <tr><td><code>ArrowUpRight</code></td><td>Opens another page</td><td>KPI cards, site list, metric links</td></tr>
+            <tr><td><code>ChevronRight</code> / <code>ChevronDown</code></td><td>Collapsed / expanded row</td><td>Hotspot list</td></tr>
+            <tr><td><code>ScanSearch</code></td><td>AI-assisted detection</td><td>Annotation toolbar</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── Components ───────────────────────── -->
+    <section class="section" id="components" aria-labelledby="components-h">
+      <h2 id="components-h">Components</h2>
+      <p class="lede">Each board shows the component at real size in every state, built with the same values as the app. States marked "hover" and "focus" are forced so they can be compared side by side.</p>
+      <div class="panel" data-inspect>
+
+        <div class="comp" id="c-button">
+          <h3>Button</h3><p class="src">src/components/ui/button.tsx</p>
+          <div class="board"><span class="board-label">Variants · default, hover, focus, disabled</span>
+            <div class="row"><button class="btn btn-primary">Save assessment</button><button class="btn btn-primary is-hover">Hover</button><button class="btn btn-primary is-focus">Focus</button><button class="btn btn-primary" disabled>Disabled</button></div>
+            <div class="row" style="margin-top:12px"><button class="btn btn-outline">Refresh</button><button class="btn btn-outline is-hover">Hover</button><button class="btn btn-outline is-focus">Focus</button><button class="btn btn-outline" disabled>Disabled</button></div>
+            <div class="row" style="margin-top:12px"><button class="btn btn-ghost">Cancel</button><button class="btn btn-danger">Delete permanently</button><button class="btn btn-link">Open full hazard map</button></div>
+          </div>
+          <div class="board"><span class="board-label">Sizes · sm 36, default 40, lg 44, icon 40</span>
+            <div class="row"><button class="btn btn-outline btn-sm">Small</button><button class="btn btn-outline">Default</button><button class="btn btn-primary btn-lg">Large</button><button class="btn btn-outline btn-icon" aria-label="Edit project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>
+          </div>
+          <p class="spec">Colour change only on hover (no lift, no scale). Focus is a 2px <code>--ring</code> outline offset 2px. One primary button per area.</p>
+        </div>
+
+        <div class="comp" id="c-field">
+          <h3>Text field, select, textarea</h3><p class="src">src/components/ui/field.ts (fieldClass, labelClass, selectClass, textareaClass)</p>
+          <div class="board"><div class="grid-3">
+            <div><label class="label" for="f1">Report title</label><input id="f1" class="field" placeholder="e.g. Level 2 slab survey"><p class="hint">Shown on the printed report.</p></div>
+            <div><label class="label" for="f2">Focused</label><input id="f2" class="field is-focus" value="Barangay Hall annex"></div>
+            <div><label class="label" for="f3">Invalid</label><input id="f3" class="field is-invalid" value="abc" aria-invalid="true" aria-describedby="f3e"><p class="err" id="f3e">Enter a score from 0 to 10.</p></div>
+            <div><label class="label" for="f4">Fault line proximity (40% weight)</label><select id="f4" class="field"><option>Moderate proximity</option></select></div>
+            <div><label class="label" for="f5">Read-only</label><input id="f5" class="field" value="Engineer or Admin required" disabled></div>
+            <div><label class="label" for="f6">Detailed analysis</label><textarea id="f6" class="field" placeholder="Summarize key site hazards…"></textarea></div>
+          </div></div>
+          <p class="spec">Border is <code>--input</code> #64748B (4.8:1, meets 1.4.11). Never add <code>outline-none</code>: the global <code>:focus-visible</code> outline is the indicator.</p>
+        </div>
+
+        <div class="comp" id="c-badge">
+          <h3>Status badge</h3><p class="src">src/components/shared/status-badge.tsx</p>
+          <div class="board"><div class="row" id="badge-row"></div></div>
+          <p class="spec">The label always carries the meaning, and colour supports it. Unknown values fall back to neutral slate.</p>
+        </div>
+
+        <div class="comp" id="c-risk">
+          <h3>Risk score</h3><p class="src">src/components/shared/risk-score.tsx · bands from src/app/lib/environmental/score-formula.ts</p>
+          <div class="board"><div class="row">
+            <span class="risk"><b>9.1</b><span class="badge" style="background:var(--sev-critical-soft);color:var(--sev-critical)">Critical</span></span>
+            <span class="risk"><b>6.4</b><span class="badge" style="background:var(--sev-high-soft);color:var(--sev-high)">High</span></span>
+            <span class="risk"><b>4.0</b><span class="badge" style="background:var(--sev-moderate-soft);color:var(--sev-moderate)">Moderate</span></span>
+            <span class="risk"><b>2.2</b><span class="badge" style="background:var(--sev-low-soft);color:var(--sev-low)">Low</span></span>
+            <span class="risk"><b>—</b><span class="badge" style="background:var(--sev-none-soft);color:var(--sev-none)">Unknown</span></span>
+          </div></div>
+          <p class="spec">0–10 scale: ≥8 Critical, ≥6 High, ≥4 Moderate, otherwise Low.</p>
+        </div>
+
+        <div class="comp" id="c-stat">
+          <h3>Stat card (KPI)</h3><p class="src">src/components/dashboard/stats-cards.tsx</p>
+          <div class="board"><div class="grid-3" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+            <a class="stat" href="#c-stat"><span class="k">Active projects <span aria-hidden="true">↗</span></span><span class="v">7</span><span class="h">Manage monitored sites</span></a>
+            <a class="stat is-hover" href="#c-stat" style="background:#FEE2E2b3"><span class="k">Critical risk</span><span class="v" style="color:var(--sev-critical)">3</span><span class="h">Reports flagged critical</span></a>
+            <a class="stat" href="#c-stat" style="background:#346BDA0d"><span class="k">In review</span><span class="v" style="color:var(--primary-strong)">5</span><span class="h">Pending engineer review</span></a>
+            <a class="stat is-focus" href="#c-stat" style="background:#D1FAE5b3"><span class="k">Completed</span><span class="v" style="color:var(--sev-low)">18</span><span class="h">Verified and closed</span></a>
+          </div></div>
+          <p class="spec">The whole card is a link. Hover darkens the border only. The second card shows hover, the fourth shows focus.</p>
+        </div>
+
+        <div class="comp" id="c-chips">
+          <h3>Filter chips</h3><p class="src">Projects status filter, hotspot filter (aria-pressed)</p>
+          <div class="board"><div class="row" role="group" aria-label="Example filter">
+            <button class="chip" aria-pressed="true">All sites (7)</button><button class="chip" aria-pressed="false">Active (5)</button><button class="chip" aria-pressed="false">On hold (1)</button><button class="chip" aria-pressed="false">Archived (2)</button>
+          </div></div>
+          <p class="spec">Use chips for filters (several views of one list). Use tabs when switching between different content.</p>
+        </div>
+
+        <div class="comp" id="c-tabs">
+          <h3>Tabs</h3><p class="src">src/components/ui/tabs.tsx</p>
+          <div class="board">
+            <div class="tabs" role="tablist" aria-label="Example report sections" id="demo-tabs">
+              <button class="tab" role="tab" aria-selected="true" tabindex="0">Overview</button>
+              <button class="tab" role="tab" aria-selected="false" tabindex="-1">Edit &amp; limitations</button>
+              <button class="tab" role="tab" aria-selected="false" tabindex="-1">Recommendations</button>
+              <button class="tab" role="tab" aria-selected="false" tabindex="-1">Cost estimates</button>
+            </div>
+            <p class="hint">Try it: Tab into the list, then use ← → Home End.</p>
+          </div>
+          <p class="spec"><code>role="tablist"</code>, <code>tab</code> with <code>aria-selected</code> and <code>aria-controls</code>, and a <code>tabpanel</code>. Only the selected tab is in the tab order. Its underline is the selection cue, and the text colour changes too.</p>
+        </div>
+
+        <div class="comp" id="c-nav">
+          <h3>Sidebar nav item</h3><p class="src">src/components/shared/sidebar.tsx</p>
+          <div class="board"><div style="display:grid;gap:4px">
+            <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Default</div>
+            <div class="nav-item is-hover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Hover</div>
+            <div class="nav-item is-active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Current page</div>
+            <div class="nav-item is-focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Keyboard focus</div>
+          </div></div>
+          <p class="spec">The current page gets a slate-100 fill, SemiBold text, a primary icon and <code>aria-current="page"</code>. It has no left stripe and no curved outline. Focus is an inset outline so the drawer edge cannot clip it.</p>
+        </div>
+
+        <div class="comp" id="c-header">
+          <h3>Top bar</h3><p class="src">src/components/shared/header.tsx</p>
+          <div class="board" style="padding:0"><div class="header-bar">
+            <span style="font-size:20px;font-weight:600;letter-spacing:-.02em">Dashboard</span>
+            <span class="row"><span class="badge" style="background:#346BDA1a;color:var(--primary-strong);border:1px solid #346BDA4d">Admin</span><span style="text-align:right;line-height:1.3"><span style="display:block;font-size:12px;font-weight:600">Site Administrator</span><span style="font-size:12px;color:var(--s600)">admin@example.test</span></span><span class="avatar" aria-hidden="true">S</span></span>
+          </div></div>
+        </div>
+
+        <div class="comp" id="c-table">
+          <h3>Data table</h3><p class="src">src/components/reports/reports-table.tsx · projects/project-grid.tsx (table view)</p>
+          <div class="board"><div class="card"><table class="data">
+            <thead><tr><th scope="col">Report</th><th scope="col">Inspected</th><th scope="col" class="r">Risk score</th></tr></thead>
+            <tbody>
+              <tr><td><div style="font-weight:500">Level 2 slab survey</div><div class="row" style="gap:8px;margin-top:4px"><span class="badge" style="background:#346BDA1a;color:var(--primary-strong)">In Review</span><span style="font-size:12px;color:var(--s600)">RPT-0142 · Marikina Hall</span></div></td><td class="num">Dec 2, 2026</td><td class="r"><span class="risk"><b>6.4</b><span class="badge" style="background:var(--sev-high-soft);color:var(--sev-high)">High</span></span></td></tr>
+              <tr aria-selected="true"><td><div style="font-weight:600">Retaining wall cracks</div><div class="row" style="gap:8px;margin-top:4px"><span class="badge" style="background:var(--sev-critical-soft);color:var(--sev-critical)">Critical</span><span style="font-size:12px;color:var(--s600)">RPT-0139 · Riverbank annex</span></div></td><td class="num">Nov 28, 2026</td><td class="r"><span class="risk"><b>8.7</b><span class="badge" style="background:var(--sev-critical-soft);color:var(--sev-critical)">Critical</span></span></td></tr>
+            </tbody>
+          </table></div></div>
+          <p class="spec">The selected row gets a slate-100 tint, SemiBold title and <code>aria-selected</code>. Headers use <code>scope="col"</code>. Numeric columns are right-aligned and tabular.</p>
+        </div>
+
+        <div class="comp" id="c-alert">
+          <h3>Alerts and messages</h3><p class="src">InlineMessage in src/components/structural/ui.tsx, page banners</p>
+          <div class="board" style="display:grid;gap:10px">
+            <p class="alert alert-error" role="alert">Email or password is incorrect.</p>
+            <p class="alert alert-success" role="status">Assessment saved.</p>
+            <p class="alert alert-info" role="status">No flood map for this area, so this defaults to No.</p>
+          </div>
+          <p class="spec">Errors use <code>role="alert"</code>, confirmations <code>role="status"</code>. The message text says what happened and what to do next.</p>
+        </div>
+
+        <div class="comp" id="c-empty">
+          <h3>Empty state and loading skeleton</h3><p class="src">EmptyState in src/components/structural/ui.tsx · src/components/ui/skeleton.tsx</p>
+          <div class="board grid-2"><div class="empty"><b>No inspection linked</b><span>Link this report to an inspection to manage recommendations.</span></div><div class="skeleton" aria-busy="true" aria-label="Loading example"></div></div>
+          <p class="spec">The skeleton pulse stops under <code>prefers-reduced-motion</code>.</p>
+        </div>
+
+        <div class="comp" id="c-modal">
+          <h3>Confirm-delete modal</h3><p class="src">src/components/projects/project-grid.tsx</p>
+          <div class="board"><div class="modal-scrim"><div class="modal" role="dialog" aria-modal="false" aria-labelledby="m-h">
+            <h4 id="m-h">Delete “Marikina Hall” permanently?</h4>
+            <p>This removes the project and its records. It cannot be undone. Archive it instead to keep the history.</p>
+            <div class="row"><button class="btn btn-outline">Cancel</button><button class="btn btn-danger">Delete permanently</button></div>
+          </div></div></div>
+          <p class="spec">The scrim is solid <code>slate-900/50</code> with no blur. The destructive action is on the right and named by its verb.</p>
+        </div>
+
+        <div class="comp" id="c-site">
+          <h3>Site list</h3><p class="src">src/components/dashboard/site-list.tsx</p>
+          <div class="board"><div class="card" style="max-width:380px">
+            <div class="card-h"><h4>Sites <span style="font-weight:400;color:var(--s600)">(3)</span></h4><p>Choose a site to focus the dashboard on it.</p></div>
+            <ul style="list-style:none;margin:0;padding:0">
+              <li style="display:flex;border-bottom:1px solid var(--s100);background:var(--s100)"><span style="flex:1;padding:10px 16px"><span class="row" style="gap:8px"><b style="font-weight:600">Marikina Hall</b><span class="badge" style="background:var(--sev-low-soft);color:var(--sev-low)">Active</span></span><span style="display:block;font-size:12px;color:var(--s600)">Marikina City</span><span style="display:block;font-size:12px;font-weight:600;color:var(--sev-critical)">2 critical reports</span></span><span style="width:44px;display:grid;place-items:center;color:var(--s600)" aria-hidden="true">↗</span></li>
+              <li style="display:flex"><span style="flex:1;padding:10px 16px"><span class="row" style="gap:8px"><span style="font-weight:500">Riverbank annex</span><span class="badge" style="background:var(--sev-moderate-soft);color:var(--sev-moderate)">On Hold</span></span><span style="display:block;font-size:12px;color:var(--s600)">Pasig · not on map</span></span><span style="width:44px;display:grid;place-items:center;color:var(--s600)" aria-hidden="true">↗</span></li>
+            </ul>
+          </div></div>
+          <p class="spec">The keyboard and screen-reader route to the map pins. Selecting a row scopes the page (<code>aria-pressed</code>), and the arrow opens the project.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── Patterns ───────────────────────── -->
+    <section class="section" id="patterns" aria-labelledby="patterns-h">
+      <h2 id="patterns-h">Patterns and templates</h2>
+      <div class="panel" data-inspect>
+        <h3>Scope bar</h3>
+        <p class="lede">Every workspace page opens with one: a plain sentence saying what is shown, the project selector, then actions. The selected project lives in the URL (<code>?project=</code>), so links and the back button keep it.</p>
+        <div class="board"><div class="scope">
+          <p>Showing <strong>Marikina Hall</strong>. The map, sites, maintenance, hotspots and trend all follow this choice.</p>
+          <div class="row" style="gap:8px"><label class="scope-select">Project <select aria-label="Project"><option>Marikina Hall</option></select></label><button class="btn btn-outline">Hazard map</button><button class="btn btn-outline">Reports</button><button class="btn btn-primary">New project</button></div>
+        </div></div>
+      </div>
+      <div class="panel" data-inspect>
+        <h3>Dashboard grid</h3>
+        <p class="lede">Rows come in equal-height pairs, so no column scrolls on past its neighbour. Each panel scrolls internally.</p>
+        <div class="board wire">
+          <div class="wire" style="grid-template-columns:repeat(4,1fr)"><div class="box"><strong>KPI</strong>Active projects</div><div class="box"><strong>KPI</strong>Critical risk</div><div class="box"><strong>KPI</strong>In review</div><div class="box"><strong>KPI</strong>Completed</div></div>
+          <div class="wire" style="grid-template-columns:2fr 1fr"><div class="box" style="height:140px"><strong>Site and hazard map</strong>Pins, zones, heatmap toggle, legend overlay · 460px</div><div class="box" style="height:140px"><strong>Sites</strong>Same height as the map, scrolls internally</div></div>
+          <div class="wire" style="grid-template-columns:1fr 1fr"><div class="box" style="height:90px"><strong>Maintenance priorities</strong>New task, assign, update</div><div class="box" style="height:90px"><strong>Hotspots and detections</strong>Filter, open a row, create a task</div></div>
+          <div class="wire" style="grid-template-columns:1fr 1fr"><div class="box" style="height:70px"><strong>Damage severity trend</strong>From inspection findings, not map layers</div><div class="box" style="height:70px"><strong>Building tilt and settlement</strong></div></div>
+        </div>
+      </div>
+      <div class="panel" data-inspect>
+        <h3>Login</h3>
+        <p class="lede">Logo, product name and one-line purpose, then two fields and one button labelled “Login”. A failed attempt keeps the email, clears the password, moves focus to it and shows “Email or password is incorrect.”</p>
+        <div class="board" style="display:grid;place-items:center"><div class="card" style="width:100%;max-width:400px;padding:28px">
+          <div style="text-align:center;margin-bottom:20px"><div style="font-size:26px;font-weight:700;letter-spacing:-.02em">EPROP VIEW</div><p style="font-size:14px;color:var(--s600)">Environmental &amp; Structural Property Monitoring</p></div>
+          <label class="label" for="l1">Email</label><input id="l1" class="field" value="engineer@example.test">
+          <label class="label" for="l2" style="margin-top:14px">Password</label><input id="l2" class="field is-focus" type="password" aria-invalid="true" aria-describedby="l3">
+          <p class="alert alert-error" id="l3" style="margin-top:14px">Email or password is incorrect.</p>
+          <button class="btn btn-primary btn-lg" style="width:100%;margin-top:14px">Login</button>
+        </div></div>
+      </div>
+      <div class="panel" data-inspect>
+        <h3>Report review</h3>
+        <p class="lede">The header holds identity (ID, project, title, status, risk) and the two main actions (Print, Edit). Tabs keep the read-only overview apart from editing: Overview · Edit &amp; limitations · Recommendations · Cost estimates · Detections · History &amp; sharing. Overview opens with the review-readiness checklist.</p>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── Map ───────────────────────── -->
+    <section class="section" id="map" aria-labelledby="map-h">
+      <h2 id="map-h">Map symbology</h2>
+      <p class="lede">From <code>src/app/lib/map-colors.ts</code>. Every map shows a legend that lists only the layers that have data. Hazard tiers run yellow → orange → red on one scale. Green is never used for “more hazard”.</p>
+      <div class="panel"><div class="table-scroll"><table class="ref" id="map-table">
+        <thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Value</th><th scope="col">Where</th></tr></thead>
+        <tbody></tbody>
+      </table></div></div>
+    </section>
+
+    <!-- ───────────────────────── Accessibility ───────────────────────── -->
+    <section class="section" id="a11y" aria-labelledby="a11y-h">
+      <h2 id="a11y-h">Accessibility (WCAG 2.2 AA)</h2>
+      <p class="lede">The criteria that most affect this app, how the system meets each one, and the guardrail that enforces it.</p>
+      <div class="panel"><div class="table-scroll"><table class="ref">
+        <thead><tr><th scope="col">Criterion</th><th scope="col">Rule in this system</th><th scope="col">Enforced by</th></tr></thead>
+        <tbody>
+          <tr><td>1.4.3 Contrast (minimum)</td><td>Text uses slate-500 or darker. <code>--muted-foreground</code> moved from #787774 (4.48:1, fail) to #5F5E5A. Primary text on a primary tint uses <code>--primary-strong</code>.</td><td>Guardrail <code>low-contrast-text</code>, token table above</td></tr>
+          <tr><td>1.4.11 Non-text contrast</td><td>Form borders use <code>--input</code> (4.8:1). The focus outline is <code>--ring</code> on white (4.9:1).</td><td><code>ui/field.ts</code></td></tr>
+          <tr><td>1.4.4 / 1.4.12 Text size and spacing</td><td>Nothing below 12px. Body line height is 1.6.</td><td>Guardrail <code>tiny-text</code></td></tr>
+          <tr><td>2.4.7 / 2.4.11 Focus visible, not obscured</td><td>A global 2px <code>:focus-visible</code> outline. <code>outline-none</code> is banned unless a replacement outline sits in the same class string. Items inside clipped containers use an inset outline.</td><td>Guardrail <code>hidden-focus</code></td></tr>
+          <tr><td>2.4.1 Bypass blocks</td><td>A “Skip to main content” link, and <code>&lt;main id="main-content"&gt;</code>.</td><td><code>shared/nav-wrapper.tsx</code></td></tr>
+          <tr><td>2.5.8 Target size</td><td>At least 36×36px for icon buttons, 40px for controls, 44px for navigation and touch-first actions.</td><td>Button sizes, review</td></tr>
+          <tr><td>1.3.1 Info and relationships</td><td>One H1 (top bar). Panel titles are H2. Tables use <code>th scope</code>. Labels are tied to fields.</td><td>Review</td></tr>
+          <tr><td>4.1.2 Name, role, value</td><td>Real tabs (<code>ui/tabs.tsx</code>). Toggles and filters use <code>aria-pressed</code>, list selection <code>aria-selected</code>, the current page <code>aria-current</code>.</td><td>Review</td></tr>
+          <tr><td>1.4.1 Use of colour</td><td>Severity always has a text label. Map layers have a legend with labels.</td><td>Review</td></tr>
+          <tr><td>2.1.1 Keyboard</td><td>Map pins cannot take focus, so the Site list beside the map gives the same shortcuts. Charts have a text alternative.</td><td><code>dashboard/site-list.tsx</code></td></tr>
+          <tr><td>2.3.3 Animation from interactions</td><td>No hover lift or press scale. <code>prefers-reduced-motion</code> turns off transitions and animation.</td><td>Guardrails <code>hover-lift</code>, <code>press-scale</code>, <code>globals.css</code></td></tr>
+          <tr><td>3.3.1 Error identification</td><td>Errors are text in <code>role="alert"</code>, linked with <code>aria-describedby</code>, with <code>aria-invalid</code> on the field.</td><td>Login form, field pattern</td></tr>
+        </tbody>
+      </table></div></div>
+    </section>
+
+    <!-- ───────────────────────── AI slop ───────────────────────── -->
+    <section class="section" id="slop" aria-labelledby="slop-h">
+      <h2 id="slop-h">AI-slop ban list</h2>
+      <p class="lede">Generic defaults that make an interface look machine-made and that the app has removed. Each one is a lint rule. Sources: <a href="https://github.com/Laith0003/ux-skill/wiki/Anti-AI-slop-ban-list">ux-skill ban list</a>, <a href="https://www.mintlify.com/pbakaus/impeccable/concepts/anti-patterns">impeccable anti-patterns</a>, <a href="https://cdn.jsdelivr.net/npm/pixelslop@0.3.8/dist/skill/resources/ai-slop-patterns.md">pixelslop catalog</a>.</p>
+      <div class="panel" data-inspect>
+        <h4>1. Rounded row with a thick left accent stripe</h4>
+        <div class="grid-2">
+          <div class="dont"><span>Don't</span><div style="display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;border-radius:12px;border-left:4px solid var(--primary);background:#346BDA1a;color:var(--primary);font-weight:600;font-size:12px">Dashboard</div></div>
+          <div class="do"><span>Do</span><div class="nav-item is-active" style="width:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</div></div>
+        </div>
+        <h4>2. Hover lift and press scale</h4>
+        <div class="grid-2"><div class="dont"><span>Don't</span><code>hover:-translate-y-0.5 active:scale-[0.98] transition-all</code></div><div class="do"><span>Do</span><code>hover:border-slate-400 transition-colors</code></div></div>
+        <h4>3. The same large radius on everything</h4>
+        <div class="grid-2"><div class="dont"><span>Don't</span><button class="btn btn-primary" style="border-radius:14px">rounded-xl button</button></div><div class="do"><span>Do</span><button class="btn btn-primary">rounded-md button</button> <span class="spec">cards use rounded-lg</span></div></div>
+        <h4>4. Heavy weights on small labels</h4>
+        <div class="grid-2"><div class="dont"><span>Don't</span><span style="font-size:11px;font-weight:900;color:var(--s500)">FAULT LINE PROXIMITY</span></div><div class="do"><span>Do</span><span class="label" style="margin:0">Fault line proximity</span></div></div>
+        <h4>5. Glass blur, gradient fills, default accent palette</h4>
+        <div class="grid-2"><div class="dont"><span>Don't</span><div style="padding:12px;border-radius:12px;background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;font-weight:600">Indigo-to-violet card</div></div><div class="do"><span>Do</span><div class="card" style="padding:12px">White surface, 1px border, brand blue only for actions and current state</div></div></div>
+        <h4>6. Other tells removed</h4>
+        <ul class="prose" style="padding-left:18px;margin:0">
+          <li>Icons that only appear on hover. They are invisible to touch users and keyboard users.</li>
+          <li>Sparkles as the icon for “AI”.</li>
+          <li>Uppercase, letter-spaced eyebrow labels above every heading.</li>
+          <li>Shadow, border and tinted fill stacked on one card.</li>
+          <li>Marketing copy in an engineering tool, such as “Secure Node Deployment” or “Enter system”.</li>
+          <li>Leftover ticket numbers and “Bento grid” in code comments.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── Issues ───────────────────────── -->
+    <section class="section" id="issues" aria-labelledby="issues-h">
+      <h2 id="issues-h">Issue tracker</h2>
+      <p class="lede">The UI/UX review items for Login and the admin pages, and where each one stands. “Fixed earlier” means a commit before this pass resolved it, and this pass re-checked it.</p>
+      <div class="panel"><div class="table-scroll"><table class="ref" id="issue-table">
+        <thead><tr><th scope="col">#</th><th scope="col">Issue</th><th scope="col">Status</th><th scope="col">Resolution</th></tr></thead>
+        <tbody></tbody>
+      </table></div></div>
+    </section>
+  </main>
+</div>
+
+<aside class="inspector" id="inspector" aria-label="Inspector" hidden>
+  <header><strong>Inspector</strong><button type="button" class="btn btn-ghost btn-sm" id="inspector-close" aria-label="Hide inspector">✕</button></header>
+  <dl id="inspector-body"></dl>
+</aside>
+<div class="inspect-outline" id="inspect-outline"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const tokens = JSON.parse(document.getElementById('tokens').textContent).root;
+
+  // ── Colour maths (any CSS colour → sRGB via canvas, then WCAG luminance) ──
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  function rgba(color) {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = '#000';
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+    return [r, g, b, a / 255];
+  }
+  function over([r, g, b, a], [br, bg, bb]) { return [r * a + br * (1 - a), g * a + bg * (1 - a), b * a + bb * (1 - a)]; }
+  function lum([r, g, b]) {
+    const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function contrast(fg, bg) {
+    const base = rgba(bg);
+    const a = lum(over(rgba(fg), base)), b = lum(base);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  }
+  function badge(ratio, kind = 'text') {
+    const r = ratio.toFixed(2) + ':1';
+    if (kind === 'surface') return `<span class="mono">${r}</span>`;
+    if (ratio >= 4.5) return `<span class="pass">AA ${r}</span>`;
+    if (ratio >= 3) return `<span class="large">Large/UI ${r}</span>`;
+    return `<span class="fail">Fail ${r}</span>`;
+  }
+  const isColor = (v) => /^(#|rgb|oklch|hsl)/i.test(v);
+
+  const USE = {
+    '--background': ['bg-background', 'Page background', 'surface'],
+    '--foreground': ['text-foreground', 'Default text'],
+    '--card': ['bg-card', 'Card and panel surface', 'surface'],
+    '--card-foreground': ['text-card-foreground', 'Text on cards'],
+    '--popover': ['bg-popover', 'Popovers', 'surface'],
+    '--popover-foreground': ['text-popover-foreground', 'Popover text'],
+    '--primary': ['bg-primary / text-primary', 'Primary buttons, links, focus ring, current-page icon'],
+    '--primary-foreground': ['text-primary-foreground', 'Text on primary buttons', 'surface'],
+    '--primary-strong': ['text-primary-strong', 'Primary-coloured text on tinted surfaces, selected tab'],
+    '--secondary': ['bg-secondary', 'Secondary surface', 'surface'],
+    '--secondary-foreground': ['text-secondary-foreground', 'Secondary text'],
+    '--muted': ['bg-muted', 'Muted surface', 'surface'],
+    '--muted-foreground': ['text-muted-foreground', 'De-emphasised text'],
+    '--accent': ['bg-accent', 'Accent (rare)'],
+    '--accent-foreground': ['text-accent-foreground', 'Text on accent', 'surface'],
+    '--destructive': ['text-destructive', 'Destructive actions'],
+    '--border': ['border-border', 'Hairline dividers (decorative only)', 'surface'],
+    '--input': ['border-input', 'Form-control borders (needs 3:1)'],
+    '--ring': ['outline-ring', 'Focus outline (needs 3:1)'],
+    '--severity-critical': ['text-severity-critical', 'Critical text, badges, errors'],
+    '--severity-critical-soft': ['bg-severity-critical-soft', 'Critical surface', 'surface'],
+    '--severity-high': ['text-severity-high', 'High severity text'],
+    '--severity-high-soft': ['bg-severity-high-soft', 'High surface', 'surface'],
+    '--severity-moderate': ['text-severity-moderate', 'Moderate / on-hold text'],
+    '--severity-moderate-soft': ['bg-severity-moderate-soft', 'Moderate surface', 'surface'],
+    '--severity-low': ['text-severity-low', 'Low / active / success text'],
+    '--severity-low-soft': ['bg-severity-low-soft', 'Low surface', 'surface'],
+    '--severity-none': ['text-severity-none', 'Neutral / cancelled text'],
+    '--severity-none-soft': ['bg-severity-none-soft', 'Neutral surface', 'surface'],
+    '--chart-1': ['chart-1', 'Chart series 1'], '--chart-2': ['chart-2', 'Chart series 2'],
+    '--chart-3': ['chart-3', 'Chart series 3'], '--chart-4': ['chart-4', 'Chart series 4'], '--chart-5': ['chart-5', 'Chart series 5'],
+    '--radius': ['rounded-lg', 'Base radius (lg = 8px, md = 6.4px, sm = 4.8px)'],
+    '--sidebar': ['bg-sidebar', 'Legacy sidebar token (sidebar is white now)', 'surface'],
+    '--sidebar-foreground': ['text-sidebar-foreground', 'Legacy', 'surface'],
+    '--sidebar-primary': ['bg-sidebar-primary', 'Legacy', 'surface'],
+    '--sidebar-primary-foreground': ['text-sidebar-primary-foreground', 'Legacy'],
+    '--sidebar-accent': ['bg-sidebar-accent', 'Legacy'],
+    '--sidebar-accent-foreground': ['text-sidebar-accent-foreground', 'Legacy', 'surface'],
+    '--sidebar-border': ['border-sidebar-border', 'Legacy', 'surface'],
+    '--sidebar-ring': ['ring-sidebar-ring', 'Legacy', 'surface'],
+  };
+  const copyCell = (text) => `<button type="button" class="copy mono" data-copy="${text}">${text}</button>`;
+
+  document.querySelector('#token-table tbody').innerHTML = Object.entries(tokens).map(([name, value]) => {
+    const [tw, use, kind] = USE[name] ?? ['—', '—'];
+    const color = isColor(value);
+    return `<tr><td>${color ? `<div class="swatch" style="background:${value}"></div>` : ''}</td><td>${copyCell(name)}</td><td>${copyCell(value)}</td><td><code>${tw}</code></td><td>${use}</td>
+      <td>${color ? badge(contrast(value, '#FFFFFF'), kind) : '—'}</td><td>${color ? badge(contrast(value, tokens['--background']), kind) : '—'}</td></tr>`;
+  }).join('');
+
+  const SLATE = [['50', '#f8fafc', 'Subtle surface'], ['100', '#f1f5f9', 'Selected row, current nav item'], ['200', '#e2e8f0', 'Card borders, dividers'], ['300', '#cbd5e1', 'Outline-button border, dashed empty states'], ['400', '#94a3b8', 'Not for text or icons'], ['500', '#64748b', 'Placeholders, field borders (--input), quiet icons'], ['600', '#475569', 'Captions, hints, table headers'], ['700', '#334155', 'Labels, nav text'], ['800', '#1e293b', 'Strong secondary text'], ['900', '#0f172a', 'Headings, selected chip fill']];
+  document.querySelector('#slate-table tbody').innerHTML = SLATE.map(([k, v, use]) =>
+    `<tr><td><div class="swatch" style="background:${v}"></div></td><td>${copyCell('slate-' + k)}</td><td>${copyCell(v)}</td><td>${use}</td><td>${Number(k) >= 400 ? badge(contrast(v, '#fff')) : badge(contrast(v, '#fff'), 'surface')}</td></tr>`).join('');
+
+  const PAIRS = [['critical', 'Critical badges, errors, critical KPI'], ['high', 'High severity, requires follow-up'], ['moderate', 'Moderate, on hold, pending, deferred'], ['low', 'Low, active, completed, success'], ['none', 'Cancelled, unknown']];
+  document.querySelector('#pair-table tbody').innerHTML = PAIRS.map(([k, use]) => {
+    const fg = tokens[`--severity-${k}`], bg = tokens[`--severity-${k}-soft`];
+    return `<tr><td><span class="badge" style="background:${bg};color:${fg}">${k[0].toUpperCase() + k.slice(1)}</span></td><td><code>severity-${k}</code> on <code>severity-${k}-soft</code></td><td>${badge(contrast(fg, bg))}</td><td>${use}</td></tr>`;
+  }).join('');
+
+  const STATUS = {
+    active: 'low', completed: 'low', on_hold: 'moderate', cancelled: 'none', pending: 'moderate', in_progress: 'primary',
+    requires_followup: 'high', open: 'primary', in_review: 'primary', critical: 'critical', deferred: 'moderate', low: 'low',
+    moderate: 'moderate', high: 'high', fault_line: 'critical', liquefaction: 'high', erosion: 'moderate', flood: 'primary', general: 'slate',
+  };
+  document.getElementById('badge-row').innerHTML = Object.entries(STATUS).map(([status, tone]) => {
+    const style = tone === 'primary' ? 'background:#346BDA1a;color:var(--primary-strong)' : tone === 'slate' ? 'background:var(--s100);color:var(--s700)' : `background:var(--sev-${tone}-soft);color:var(--sev-${tone})`;
+    const label = status.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+    return `<span class="badge" style="${style}" title="status=&quot;${status}&quot;">${label}</span>`;
+  }).join('');
+
+  const MAP = [
+    ['<span class="legend-sw"><span style="width:12px;height:12px;border-radius:999px;background:#346BDA"></span></span>', 'Project site pin', '#346BDA', 'Dashboard, Environmental'],
+    ['<span class="legend-sw"><span style="width:12px;height:12px;border-radius:999px;background:#B91C1C"></span></span>', 'Building movement: action required', '#B91C1C', 'Dashboard'],
+    ['<span class="legend-sw"><span style="width:12px;height:12px;border-radius:999px;background:#B45309"></span></span>', 'Building movement: monitor', '#B45309', 'Dashboard'],
+    ['<span class="legend-sw"><span style="width:20px;height:3px;background:#7F1D1D"></span></span>', 'Fault line (with buffer on Environmental)', '#7F1D1D', 'Both maps'],
+    ['<span class="legend-sw"><span style="width:20px;height:12px;background:#DC262699;border:1px solid #DC2626"></span></span>', 'High hazard zone (zone A)', '#DC2626', 'Both maps'],
+    ['<span class="legend-sw"><span style="width:20px;height:12px;background:#F9731699;border:1px solid #F97316"></span></span>', 'Medium hazard zone (zone B)', '#F97316', 'Both maps'],
+    ['<span class="legend-sw"><span style="width:20px;height:12px;background:#FACC1599;border:1px solid #A16207"></span></span>', 'Low hazard zone (zone C)', '#FACC15', 'Both maps'],
+    ['<span class="legend-sw"><span style="width:12px;height:12px;border-radius:999px;background:#B91C1C"></span></span>', 'Hotspot: critical / moderate / low', '#B91C1C · #B45309 · #047857', 'Environmental'],
+    ['<span class="legend-sw"><span style="width:32px;height:8px;background:linear-gradient(to right,rgba(250,204,21,.55),rgba(249,115,22,.7),rgba(220,38,38,.8),rgba(127,29,29,.9))"></span></span>', 'Hotspot density heatmap, low to high', 'HEATMAP_RAMP', 'Dashboard'],
+  ];
+  document.querySelector('#map-table tbody').innerHTML = MAP.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><code>${r[2]}</code></td><td>${r[3]}</td></tr>`).join('');
+
+  const F = 'fixed', P = 'prior';
+  const ISSUES = [
+    ['1.1', 'Login is slow', F, 'Timed on a production build. The button stays in “Signing in…” until navigation ends. Plain-language errors. See the session report for timings.'],
+    ['1.2', 'Wrong credentials reset the form', F, 'The email is kept, only the password clears, focus returns to the password, and the message reads “Email or password is incorrect.”'],
+    ['1.3', '“Secure Node Deployment…” footer', P, 'Replaced with “NDB Engineering © 2026”.'],
+    ['1.4', '“Enter system” → “Login”', P, 'The button reads “Login”.'],
+    ['1.5', '“Authorized personnel only” needed?', P, 'Removed.'],
+    ['2.1.1', 'Dashboard cluttered yet hard to understand', F, 'Re-laid out into four rows of equal-height pairs, with a plain-language scope sentence and captions on every panel.'],
+    ['2.1.2', 'Map too big beside a scrolling right panel', F, 'The map and the Site list share a fixed 460px row. Lower panels are paired.'],
+    ['2.1.3', 'No shortcut to a project from the map', F, 'New Site list: select a site to scope the dashboard, or open the project. Pin popups link to the hazard map, reports and project.'],
+    ['2.1.4', 'Shaded areas have no legend', F, 'Legend overlay inside the map, listing only the layers that have data.'],
+    ['2.1.5', 'Heatmap has no legend', F, 'Legend row “Hotspot density, low to high” with the ramp.'],
+    ['2.1.6', 'Heatmap button not noticeable', F, 'Toggle button with an On/Off state chip and aria-pressed.'],
+    ['2.1.7', 'Sector hotspots hard to understand (dots on grid)', P, 'Replaced with a filterable list. This pass rewrote the caption.'],
+    ['2.1.8', 'Repeated hotspot details', P, 'One list, with each item expanding in place.'],
+    ['2.1.9', 'Maintenance panel too far down', F, 'Maintenance and hotspots now sit side by side in row 3.'],
+    ['2.1.10', 'Hotspots cannot create maintenance tasks', P, '“Create maintenance task” on each hotspot.'],
+    ['2.1.11', 'Is the severity trend related to the map?', F, 'Caption: it comes from inspection findings, not map layers.'],
+    ['2.2.1', 'Project data too compressed', P, 'Cards with labelled metrics, plus a table view.'],
+    ['2.2.2', '“Active projects” but shows archived/suspended', P, 'The filter reads “All sites” with per-status chips.'],
+    ['2.2.3', 'Cannot add/edit/delete projects', P, 'Create, edit, archive/restore and confirmed delete for admins. This pass raised the targets to 40px.'],
+    ['2.2.4', 'How do many projects look?', P, 'Cards or table view, search, pagination.'],
+    ['2.2.5', 'Numbers on projects not linked', P, 'Every count links to its records. This pass made the arrow icons always visible.'],
+    ['2.2.6', 'Assigned team chips too informal', P, 'A labelled list (Engineering / Field inspection).'],
+    ['2.3.1', 'Environmental loads every project', P, 'Project picker first, and the last project is remembered.'],
+    ['2.3.2', 'Bold panel fonts hard to read', F, 'Weights reduced app-wide: 355 font-bold → semibold, 23 font-black removed.'],
+    ['2.3.3', 'Hazard map legend, fault, red rectangle', P, 'Hazard switcher, fault toggle, nearest-fault distance, level legend. This pass moved the colours to tokens.'],
+    ['2.3.4', 'Where is suitability data from?', P, 'An explainer names the GIS layers and engineer review.'],
+    ['2.3.5', '“Detailed analysis” meaning', P, 'Labelled “plain-language summary” with a hint.'],
+    ['2.3.6', 'Score computation meaning', P, 'Weights shown on every field, with a breakdown table and bands.'],
+    ['2.3.7', 'Repeated hotspot info', P, 'Duplicates grouped with a record count.'],
+    ['2.3.8', 'Hotspot hover changes colour with no function', F, 'Click expands and focuses the hotspot on the map. This pass removed the hover lift and made the label explicit.'],
+    ['2.4.1', 'Reports take all data of a project', P, 'Project scope selector kept in the URL.'],
+    ['2.4.2', 'CSV missing recommendations, limitations, costs', P, 'Columns added in actions/export.ts.'],
+    ['2.4.3', 'Which logs are pending/complete', P, 'Status tiles filter the list. This pass removed the lift and states the filter in text.'],
+    ['2.4.4', '“Print Manifest” font hard to read', P, 'Label removed. Print text is at least 9.5pt.'],
+    ['2.4.5', 'Review button uninviting, key info hidden', P, 'Preview pane with a primary “Open full review” button and the readiness checklist. This pass replaced the stripe with a row tint.'],
+    ['2.4.6', 'Review page cluttered, data mixed with editing', F, 'Overview and editing are separate tabs, now real ARIA tabs with arrow-key support. Styling calmed.'],
+  ];
+  const label = { fixed: '<span class="status-fixed">Fixed this pass</span>', prior: '<span class="status-prior">Fixed earlier</span>' };
+  document.querySelector('#issue-table tbody').innerHTML = ISSUES.map(([id, issue, st, res]) => `<tr><td class="mono">${id}</td><td>${issue}</td><td>${label[st]}</td><td>${res}</td></tr>`).join('');
+
+  // ── Copy helpers ──
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function say(text) { toast.textContent = text; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 1600); }
+  async function copy(text, note) { try { await navigator.clipboard.writeText(text); say(note ?? `Copied ${text}`); } catch { say('Copy is blocked here. Select the text instead.'); } }
+  document.addEventListener('click', (event) => { const target = event.target.closest('[data-copy]'); if (target) copy(target.dataset.copy); });
+  document.getElementById('copy-json').addEventListener('click', () => {
+    const color = {}, other = {};
+    for (const [name, value] of Object.entries(tokens)) (isColor(value) ? color : other)[name.slice(2)] = { $type: isColor(value) ? 'color' : 'dimension', $value: value };
+    copy(JSON.stringify({ color, dimension: other }, null, 2), 'Copied tokens as W3C design-tokens JSON');
+  });
+
+  // ── Demo tabs keyboard ──
+  const demo = document.getElementById('demo-tabs');
+  const tabs = [...demo.querySelectorAll('[role=tab]')];
+  function select(i) { tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; }); tabs[i].focus(); }
+  tabs.forEach((t, i) => t.addEventListener('click', () => select(i)));
+  demo.addEventListener('keydown', (e) => {
+    const i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+    const next = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+    if (next != null) { e.preventDefault(); select(next); }
+  });
+
+  // ── Current section in the side nav ──
+  const links = [...document.querySelectorAll('#toc a')];
+  const sections = links.map((a) => document.querySelector(a.getAttribute('href')));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      links.forEach((a) => a.removeAttribute('aria-current'));
+      links[sections.indexOf(entry.target)]?.setAttribute('aria-current', 'true');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach((s) => s && io.observe(s));
+
+  // ── Inspector ──
+  const inspector = document.getElementById('inspector');
+  const body = document.getElementById('inspector-body');
+  const outline = document.getElementById('inspect-outline');
+  const toggle = document.getElementById('inspect-toggle');
+  let on = false;
+  function setOn(value) { on = value; toggle.setAttribute('aria-pressed', String(on)); toggle.textContent = on ? 'Inspector on' : 'Inspector off'; if (!on) { inspector.hidden = true; outline.style.display = 'none'; } }
+  toggle.addEventListener('click', () => setOn(!on));
+  document.getElementById('inspector-close').addEventListener('click', () => { inspector.hidden = true; outline.style.display = 'none'; });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea, select')) return;
+    if (e.key === 'i' || e.key === 'I') setOn(!on);
+    if (e.key === 'Escape') { inspector.hidden = true; outline.style.display = 'none'; }
+  });
+  const hex = (c) => { const [r, g, b, a] = rgba(c); const h = '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase(); return a < 1 ? `${h} @ ${Math.round(a * 100)}%` : h; };
+  const tokenFor = (h) => Object.entries(tokens).find(([, v]) => isColor(v) && hex(v) === h)?.[0];
+  const named = (c) => { const h = hex(c); const t = tokenFor(h); return t ? `${h} (${t})` : h; };
+  document.addEventListener('mouseover', (e) => {
+    if (!on) return;
+    const el = e.target.closest('[data-inspect] *');
+    if (!el) return;
+    const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    Object.assign(outline.style, { display: 'block', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    const rows = [
+      ['Element', `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : ''}`],
+      ['Size', `${Math.round(r.width)} × ${Math.round(r.height)}`],
+      ['Padding', cs.padding],
+      ['Radius', cs.borderRadius],
+      ['Border', cs.borderTopWidth !== '0px' ? `${cs.borderTopWidth} ${named(cs.borderTopColor)}` : 'none'],
+      ['Font', `${cs.fontSize} / ${cs.lineHeight} · ${cs.fontWeight}`],
+      ['Text', named(cs.color)],
+      ['Fill', cs.backgroundColor === 'rgba(0, 0, 0, 0)' ? 'transparent' : named(cs.backgroundColor)],
+    ];
+    if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)') rows.push(['Contrast', contrast(cs.color, cs.backgroundColor).toFixed(2) + ':1']);
+    body.innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+    inspector.hidden = false;
+  });
+})();
+</script>
+</body>
+</html>

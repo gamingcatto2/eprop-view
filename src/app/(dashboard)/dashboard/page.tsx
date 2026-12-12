@@ -18,6 +18,9 @@ import { DamageTrendChart } from '@/components/dashboard/damage-trend-chart-lazy
 import { GeospatialMap } from '@/components/dashboard/geospatial-map-lazy'
 import { MaintenanceTable } from '@/components/dashboard/maintenance-table'
 import { RiskHotspots } from '@/components/dashboard/risk-hotspots'
+import { SiteList } from '@/components/dashboard/site-list'
+import { StatusBadge } from '@/components/shared/status-badge'
+import { toolbarSelectClass } from '@/components/ui/field'
 import { exportMaintenanceCsv } from '@/app/actions/export'
 import { downloadCsv } from '@/components/shared/report-filters'
 import { buildDashboardKpiLinks } from '@/app/lib/ui-helpers'
@@ -166,7 +169,7 @@ function DashboardPageContent() {
   if (profileLoading) {
     return (
       <div
-        className="bg-white p-6 sm:p-10 rounded-lg h-80 animate-pulse border border-slate-200"
+        className="bg-white rounded-lg h-80 animate-pulse border border-slate-200"
         aria-busy="true"
         aria-label="Loading dashboard"
       />
@@ -194,29 +197,32 @@ function DashboardPageContent() {
     ? `/document?project=${encodeURIComponent(effectiveProjectId)}`
     : '/document'
 
+  const toolbarLink =
+    'inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50 transition-colors min-h-10'
+
+  const actionRequired = movement?.filter((row) => row.classification === 'action_required').length ?? 0
+
   return (
     <div className="space-y-6 pb-8">
-      {/* Context, Unified Project Scope Filter & Quick-Action Shortcuts */}
+      {/* Scope bar: one project selector drives every panel on the page. */}
       <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
-        <p className="text-sm text-slate-600">
-          Viewing:{' '}
-          <strong className="font-semibold text-slate-900">
-            {selectedProject?.name ?? 'All projects'}
-          </strong>{' '}
-          — map, severity trend, maintenance queue, and hotspots sync to this scope.
+        <p className="text-sm text-slate-700">
+          Showing{' '}
+          <strong className="font-semibold text-slate-900">{selectedProject?.name ?? 'all projects'}</strong>. The
+          map, sites, maintenance, hotspots and trend all follow this choice.
         </p>
 
         <div className="flex flex-wrap items-center gap-2">
           <label
             htmlFor="dashboard-project-scope"
-            className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-700 min-h-[40px]"
+            className="flex items-center gap-2 rounded-md border border-input bg-white pl-3 text-sm font-medium text-slate-700 min-h-10"
           >
             <span>Project</span>
             <select
               id="dashboard-project-scope"
               value={effectiveProjectId ?? 'all'}
               onChange={(event) => handleProjectChange(event.target.value)}
-              className="h-7 max-w-[200px] truncate bg-transparent pr-6 text-xs sm:text-sm font-semibold text-slate-900 outline-none"
+              className={toolbarSelectClass}
             >
               <option value="all">All projects ({projects?.length ?? 0})</option>
               {(projects ?? []).map((project) => (
@@ -227,36 +233,18 @@ function DashboardPageContent() {
             </select>
           </label>
 
-          {isAdmin && (
-            <Link
-              href="/projects?create=1"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-white hover:bg-primary/90 transition-colors min-h-[40px]"
-            >
-              <FolderPlus className="w-3.5 h-3.5" aria-hidden="true" />
-              New project
-            </Link>
-          )}
           {effectiveProjectId && (
             <>
-              <Link
-                href={scopedEnvHref}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors min-h-[40px]"
-              >
-                <Map className="w-3.5 h-3.5" aria-hidden="true" />
-                Environmental view
+              <Link href={scopedEnvHref} className={toolbarLink}>
+                <Map className="w-4 h-4" aria-hidden="true" />
+                Hazard map
               </Link>
-              <Link
-                href={scopedReportsHref}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors min-h-[40px]"
-              >
-                <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+              <Link href={scopedReportsHref} className={toolbarLink}>
+                <FileText className="w-4 h-4" aria-hidden="true" />
                 Reports
               </Link>
-              <Link
-                href={scopedDocsHref}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors min-h-[40px]"
-              >
-                <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+              <Link href={scopedDocsHref} className={toolbarLink}>
+                <Camera className="w-4 h-4" aria-hidden="true" />
                 Documents
               </Link>
             </>
@@ -266,108 +254,110 @@ function DashboardPageContent() {
               type="button"
               onClick={handleExportMaintenance}
               disabled={exportingMaintenance}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors min-h-[40px] disabled:opacity-50"
+              className={`${toolbarLink} disabled:opacity-60`}
             >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              <Download className="w-4 h-4" aria-hidden="true" />
               {exportingMaintenance ? 'Exporting…' : 'Maintenance CSV'}
             </button>
+          )}
+          {isAdmin && (
+            <Link
+              href="/projects?create=1"
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 text-sm font-semibold text-white hover:bg-primary/90 transition-colors min-h-10"
+            >
+              <FolderPlus className="w-4 h-4" aria-hidden="true" />
+              New project
+            </Link>
           )}
         </div>
       </div>
 
       {exportError && (
-        <p role="alert" className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2.5">
+        <p role="alert" className="text-sm font-medium text-severity-critical bg-severity-critical-soft border border-red-300 rounded-md px-3.5 py-2.5">
           {exportError}
         </p>
       )}
 
-      {/* Top Row: 4 Clickable KPI Stat Cards, scoped to the selected project */}
+      {/* Row 1: KPIs for the selected scope. */}
       {effectiveProjectId ? (
         <ProjectKpis projectId={effectiveProjectId} projectStatus={selectedProject?.status} />
       ) : (
         <AllProjectsKpis />
       )}
 
-      {/* Main Bento Grid: Map + Trend on Left, Maintenance + Hotspots on Right */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.55fr_1fr] items-start">
-        {/* Left Column: Geospatial Map + Damage Severity Trend */}
-        <div className="space-y-6 min-w-0">
-          <section className="bg-white rounded-lg border border-slate-200 overflow-hidden">
-            <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-semibold text-slate-900">Site & hazard map</h2>
-                <p className="text-xs text-slate-500">
-                  Click any blue project pin for quick links to its hazard map and reports.
-                </p>
-              </div>
-              <Link
-                href={scopedEnvHref}
-                className="text-xs font-semibold text-primary hover:underline"
-              >
-                Open full hazard map &rarr;
-              </Link>
-            </div>
-            <div className="h-[440px] sm:h-[480px]">
-              <GeospatialMap projectId={effectiveProjectId} />
-            </div>
-          </section>
-
-          <DamageTrendChart
-            projectId={effectiveProjectId}
-            projectName={selectedProject?.name}
-            className="h-72 sm:h-80"
-          />
-        </div>
-
-        {/* Right Column: Maintenance Priority FIRST, then Sector Hotspots, then Movement */}
-        <div className="space-y-6 min-w-0">
-          <div className="bg-white rounded-lg border border-slate-200 p-5">
-            <MaintenanceTable projectId={effectiveProjectId} />
-          </div>
-
-          <RiskHotspots projectId={effectiveProjectId} />
-
-          <section aria-label="Building movement" className="bg-white rounded-lg border border-slate-200 p-5 space-y-3">
+      {/* Row 2: map and the site list share one height, so neither column runs on. */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[2fr_1fr]">
+        <section aria-labelledby="dashboard-map-title" className="flex h-[460px] min-w-0 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Building tilt &amp; settlement</h2>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Latest structural inclination and foundation movement checks ({movement?.filter((row) => row.classification === 'action_required').length ?? 0} requiring engineer action).
-              </p>
+              <h2 id="dashboard-map-title" className="text-sm font-semibold text-slate-900">Site and hazard map</h2>
+              <p className="text-xs text-slate-600">Select a pin, or a site in the list, for its shortcuts.</p>
             </div>
-            {movementError ? (
-              <p role="alert" className="text-xs text-red-700">
-                Movement readings unavailable.
-              </p>
-            ) : !movement?.length ? (
-              <p className="text-xs text-slate-500">No tilt or settlement measurements recorded yet.</p>
-            ) : (
-              <ul className="divide-y divide-slate-100">
-                {movement.map((row) => {
-                  const badgeStyle =
-                    row.classification === 'action_required'
-                      ? 'bg-red-50 text-red-700 border-red-200'
-                      : row.classification === 'monitor'
-                        ? 'bg-amber-50 text-amber-800 border-amber-200'
-                        : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  return (
-                    <li key={row.building_id} className="py-2 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-slate-900 truncate">{row.building_name}</div>
-                        <div className="text-[11px] text-slate-500 tabular-nums">
-                          Tilt: {row.tilt_mm_per_m != null ? `${row.tilt_mm_per_m} mm/m` : 'Not measured'} · Settlement:{' '}
-                          {row.differential_settlement_mm != null ? `${row.differential_settlement_mm} mm` : 'Not measured'}
-                        </div>
-                      </div>
-                      <span className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-semibold capitalize ${badgeStyle}`}>
-                        {row.classification.replaceAll('_', ' ')}
-                      </span>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </section>
+            <Link href={scopedEnvHref} className="text-sm font-semibold text-primary-strong hover:underline">
+              Open full hazard map
+            </Link>
+          </div>
+          <div className="min-h-0 flex-1">
+            <GeospatialMap projectId={effectiveProjectId} />
+          </div>
+        </section>
+
+        <div className="h-[460px] min-w-0">
+          <SiteList selectedId={effectiveProjectId} onSelect={handleProjectChange} />
         </div>
+      </div>
+
+      {/* Row 3: what needs doing, next to where problems were found. */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 items-start">
+        <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-5">
+          <MaintenanceTable projectId={effectiveProjectId} />
+        </div>
+        <RiskHotspots projectId={effectiveProjectId} />
+      </div>
+
+      {/* Row 4: trends and structural movement. */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 items-start">
+        <DamageTrendChart
+          projectId={effectiveProjectId}
+          projectName={selectedProject?.name}
+          className="h-80"
+        />
+
+        <section aria-labelledby="movement-title" className="min-w-0 space-y-3 rounded-lg border border-slate-200 bg-white p-5">
+          <div>
+            <h2 id="movement-title" className="text-sm font-semibold text-slate-900">Building tilt and settlement</h2>
+            <p className="mt-0.5 text-xs text-slate-600">
+              Latest inclination and foundation movement checks.{' '}
+              <span className="tabular-nums">{actionRequired}</span> {actionRequired === 1 ? 'needs' : 'need'} engineer action.
+            </p>
+          </div>
+          {movementError ? (
+            <p role="alert" className="text-sm text-severity-critical">
+              Movement readings unavailable.
+            </p>
+          ) : !movement?.length ? (
+            <p className="text-sm text-slate-600">No tilt or settlement measurements recorded yet.</p>
+          ) : (
+            <ul className="max-h-60 divide-y divide-slate-100 overflow-y-auto scrollbar-thin">
+              {movement.map((row) => (
+                <li key={row.building_id} className="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-medium text-slate-900">{row.building_name}</div>
+                    <div className="text-xs text-slate-600 tabular-nums">
+                      Tilt {row.tilt_mm_per_m != null ? `${row.tilt_mm_per_m} mm/m` : 'not measured'} · Settlement{' '}
+                      {row.differential_settlement_mm != null ? `${row.differential_settlement_mm} mm` : 'not measured'}
+                    </div>
+                  </div>
+                  <StatusBadge
+                    status={row.classification === 'action_required' ? 'critical' : row.classification === 'monitor' ? 'moderate' : 'low'}
+                    label={row.classification === 'action_required' ? 'Action required' : row.classification === 'monitor' ? 'Monitor' : 'Within limits'}
+                    className="shrink-0"
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
     </div>
   )
@@ -378,7 +368,7 @@ export default function DashboardPage() {
     <Suspense
       fallback={
         <div
-          className="bg-white p-6 sm:p-10 rounded-lg h-80 animate-pulse border border-slate-200"
+          className="bg-white rounded-lg h-80 animate-pulse border border-slate-200"
           aria-busy="true"
           aria-label="Loading dashboard"
         />

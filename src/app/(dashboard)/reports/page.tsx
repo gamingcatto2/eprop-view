@@ -13,6 +13,8 @@ import { BackupRestore } from '@/components/settings/backup-restore'
 import { ReportFilters, downloadCsv, filterReports, useReportFilters } from '@/components/shared/report-filters'
 import { exportDetectionsCsv, exportReportsCsv } from '@/app/actions/export'
 import { Button } from '@/components/ui/button'
+import { Tabs, tabPanelProps } from '@/components/ui/tabs'
+import { toolbarSelectClass } from '@/components/ui/field'
 import { parseReportStatusFilter } from '@/app/lib/ui-helpers'
 import type { Report } from '@/app/types'
 
@@ -142,13 +144,13 @@ function ReportsPageContent() {
           </p>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <label htmlFor="report-project" className="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg px-3 py-1">
+            <label htmlFor="report-project" className="flex items-center gap-2 text-sm font-medium text-slate-700 bg-white border border-input rounded-md pl-3 min-h-10">
               <span>Project</span>
               <select
                 id="report-project"
                 value={projectId}
                 onChange={(event) => handleProjectChange(event.target.value)}
-                className="h-8 max-w-[200px] truncate bg-transparent pr-6 text-sm font-semibold text-slate-900 outline-none"
+                className={toolbarSelectClass}
               >
                 <option value="all">All projects ({projects?.length ?? 0})</option>
                 {(projects ?? []).map((project) => (
@@ -165,7 +167,7 @@ function ReportsPageContent() {
                   variant="outline"
                   disabled={exportingType !== null}
                   onClick={handleExportReportsCsv}
-                  className="h-10 px-3.5 text-xs font-semibold border-slate-300"
+                  className="text-sm"
                 >
                   <Download className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
                   {exportingType === 'reports' ? 'Downloading…' : 'Export Reports CSV'}
@@ -174,7 +176,7 @@ function ReportsPageContent() {
                   variant="outline"
                   disabled={exportingType !== null}
                   onClick={handleExportDetectionsCsv}
-                  className="h-10 px-3.5 text-xs font-semibold border-slate-300"
+                  className="text-sm"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
                   {exportingType === 'detections' ? 'Downloading…' : 'Detections CSV'}
@@ -185,7 +187,7 @@ function ReportsPageContent() {
             {canCreateReport && createModalProjectId && (
               <Button
                 onClick={() => setIsCreateModalOpen(true)}
-                className="h-10 px-4 text-xs font-semibold"
+                className="text-sm"
               >
                 <Plus className="w-4 h-4 mr-1.5" aria-hidden="true" />
                 New report
@@ -196,32 +198,16 @@ function ReportsPageContent() {
 
         {/* Admin Tab Switcher: Inspection Reports | Backup & Import (moved from Settings) */}
         {isAdmin && (
-          <nav aria-label="Reports sections" className="flex gap-1 border-b border-slate-200">
-            <button
-              type="button"
-              onClick={() => setActiveTab('reports')}
-              className={`-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm transition-colors ${
-                activeTab === 'reports'
-                  ? 'border-primary font-semibold text-primary'
-                  : 'border-transparent text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <FileText className="w-4 h-4" />
-              <span>Inspection reports ({visibleReports.length})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('backup')}
-              className={`-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm transition-colors ${
-                activeTab === 'backup'
-                  ? 'border-primary font-semibold text-primary'
-                  : 'border-transparent text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Database className="w-4 h-4" />
-              <span>Export / import records</span>
-            </button>
-          </nav>
+          <Tabs
+            idBase="reports-section"
+            label="Reports sections"
+            value={activeTab}
+            onChange={setActiveTab}
+            items={[
+              { key: 'reports', label: 'Inspection reports', icon: FileText, count: visibleReports.length },
+              { key: 'backup', label: 'Export / import records', icon: Database },
+            ]}
+          />
         )}
 
         {exportError && (
@@ -231,9 +217,11 @@ function ReportsPageContent() {
         )}
 
         {activeTab === 'backup' && isAdmin ? (
-          <BackupRestore />
+          <div {...tabPanelProps('reports-section', 'backup')}>
+            <BackupRestore />
+          </div>
         ) : (
-          <>
+          <div {...(isAdmin ? tabPanelProps('reports-section', 'reports') : {})} className="space-y-6">
             <ReportFilters
               filters={filters}
               onChange={update}
@@ -241,11 +229,11 @@ function ReportsPageContent() {
               resultCount={visibleReports.length}
             />
 
-            {/* Clickable Status Summary Cards (2.4.3) */}
+            {/* Clickable Status Summary Cards */}
             <div className="grid grid-cols-2 gap-3 xl:grid-cols-4" role="group" aria-label="Filter reports by status">
               {[
                 { key: 'open' as const, label: 'Open logs', value: reportStats.open, tone: 'text-slate-900' },
-                { key: 'in_review' as const, label: 'Pending review', value: reportStats.in_review, tone: 'text-primary' },
+                { key: 'in_review' as const, label: 'Pending review', value: reportStats.in_review, tone: 'text-primary-strong' },
                 { key: 'critical' as const, label: 'Critical priority', value: reportStats.critical, tone: 'text-red-700' },
                 { key: 'completed' as const, label: 'Verified complete', value: reportStats.completed, tone: 'text-emerald-700' },
               ].map((tile) => {
@@ -256,16 +244,16 @@ function ReportsPageContent() {
                     type="button"
                     onClick={() => update({ status: isSelected ? 'all' : tile.key })}
                     aria-pressed={isSelected}
-                    className={`text-left min-w-0 rounded-lg border px-4 py-3.5 transition-all hover:-translate-y-0.5 ${
+                    className={`text-left min-w-0 rounded-lg border px-4 py-3.5 transition-colors ${
                       isSelected
-                        ? 'bg-primary/5 border-primary ring-1 ring-primary/30'
-                        : 'bg-white border-slate-200 hover:border-slate-300'
+                        ? 'bg-slate-100 border-slate-900'
+                        : 'bg-white border-slate-200 hover:border-slate-400'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-xs font-semibold text-slate-600">{tile.label}</span>
                       {isSelected && (
-                        <span className="text-[10px] font-semibold text-primary">Filtered</span>
+                        <span className="text-xs font-semibold text-slate-900">Filter on</span>
                       )}
                     </div>
                     <div className={`mt-1 text-2xl font-bold tabular-nums ${tile.tone}`}>
@@ -283,7 +271,7 @@ function ReportsPageContent() {
               selectedReport={selectedReport}
               setSelectedReport={setSelectedReport}
             />
-          </>
+          </div>
         )}
       </div>
 

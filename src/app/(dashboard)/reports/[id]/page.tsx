@@ -17,6 +17,7 @@ import { ReviewReadiness } from '@/components/reports/review-readiness'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { RiskScore } from '@/components/shared/risk-score'
 import { EmptyState, Panel } from '@/components/structural/ui'
+import { Tabs, tabPanelProps } from '@/components/ui/tabs'
 
 const EMPTY_STATS = { open: 0, in_review: 0, critical: 0, completed: 0 }
 
@@ -121,7 +122,7 @@ function ReportDetailPageContent() {
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold text-primary">
+              <p className="text-sm font-medium text-slate-600">
                 {report.report_id} · {report.project_name || 'Project report'}
               </p>
               <h1 className="mt-0.5 text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
@@ -162,30 +163,18 @@ function ReportDetailPageContent() {
             </p>
           )}
 
-          {/* Tabs keep read-only content separate from editing (2.4.6) */}
-          <nav aria-label="Report review sections" className="no-scrollbar flex gap-1 overflow-x-auto border-t border-slate-200 pt-3 -mb-1">
-            {tabs.map((tab) => {
-              const Icon = tab.icon
-              const isActive = activeTab === tab.key
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => selectTab(tab.key)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors min-h-[38px] ${
-                    isActive
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{tab.label}</span>
-                </button>
-              )
-            })}
-          </nav>
+          {/* Tabs keep the read-only overview apart from editing. */}
+          <Tabs
+            idBase="report-review"
+            label="Report review sections"
+            value={activeTab}
+            onChange={selectTab}
+            items={tabs}
+            className="no-scrollbar -mx-5 sm:-mx-6 -mb-5 sm:-mb-6 px-3 sm:px-4 border-b-0 border-t"
+          />
         </div>
+
+        <div {...tabPanelProps('report-review', activeTab)} className="space-y-6 focus-visible:outline-offset-4">
 
         {/* Overview: read-only summary */}
         {activeTab === 'overview' && (
@@ -258,6 +247,7 @@ function ReportDetailPageContent() {
             ? <DetectionTaxonomyPanel inspectionId={report.inspection_id} />
             : needsInspection('Detections & taxonomy', 'Link this report to an inspection to review its detections and crack classifications.')
         )}
+        </div>
       </div>
 
       {/* Print-only layout: hidden on screen, the only thing shown when printing. */}

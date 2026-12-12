@@ -103,7 +103,7 @@ export function SettlementPanel({ inspection }: { inspection: Inspection }) {
       description="Enter the measured tilt and differential settlement. The classification is computed from documented thresholds, not estimated."
     >
       {loadError && <p role="alert" className="text-sm text-red-700">{loadError}</p>}
-      {observations[0] && <div role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm"><strong>{inspection.building_name || 'Selected building'}</strong> · <Chip tone={TONE[observations[0].classification]}>{SETTLEMENT_LABELS[observations[0].classification]}</Chip><p className="mt-1 text-xs text-slate-600">Latest measured reading {formatDate(observations[0].observed_at)}. Measurements are observations, not a structural safety certificate.</p></div>}
+      {observations[0] && <div role="status" className="rounded-md border border-slate-200 bg-slate-50 p-3 text-sm"><strong>{inspection.building_name || 'Selected building'}</strong> · <Chip tone={TONE[observations[0].classification]}>{SETTLEMENT_LABELS[observations[0].classification]}</Chip><p className="mt-1 text-xs text-slate-600">Latest measured reading {formatDate(observations[0].observed_at)}. Measurements are observations, not a structural safety certificate.</p></div>}
       <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         <Field
           label="Tilt (mm per metre)"
@@ -166,9 +166,9 @@ export function SettlementPanel({ inspection }: { inspection: Inspection }) {
         </Field>
 
         {hasInput && (
-          <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
+          <div className="sm:col-span-2 rounded-md border border-slate-200 bg-slate-50 p-3.5 space-y-2">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold text-slate-500">Preview</span>
+              <span className="text-xs font-semibold text-slate-500">Preview</span>
               <Chip tone={TONE[preview.classification]}>{SETTLEMENT_LABELS[preview.classification]}</Chip>
             </div>
             <ul className="space-y-1">
@@ -188,7 +188,7 @@ export function SettlementPanel({ inspection }: { inspection: Inspection }) {
           <button
             type="submit"
             disabled={pending || !hasInput}
-            className="inline-flex items-center justify-center bg-primary text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50 min-h-[44px]"
+            className="inline-flex items-center justify-center bg-primary text-white text-xs font-semibold px-5 py-2.5 rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50 min-h-[44px]"
           >
             {pending ? 'Saving…' : 'Record reading'}
           </button>
@@ -196,7 +196,7 @@ export function SettlementPanel({ inspection }: { inspection: Inspection }) {
       </form>
 
       <div className="border-t border-slate-200 pt-4">
-        <h4 className="text-[11px] font-bold text-slate-500 mb-2">Recorded readings</h4>
+        <h4 className="text-xs font-semibold text-slate-500 mb-2">Recorded readings</h4>
         {loading && <p className="text-xs text-slate-500 font-medium">Loading…</p>}
         {!loading && !loadError && observations.length === 0 && (
           <EmptyState
@@ -213,7 +213,7 @@ export function SettlementPanel({ inspection }: { inspection: Inspection }) {
                   Tilt {observation.tilt_mm_per_m ?? '—'} mm/m · Settlement {observation.differential_settlement_mm ?? '—'} mm
                 </span>
                 <Chip tone={TONE[observation.classification]}>{SETTLEMENT_LABELS[observation.classification]}</Chip>
-                <span className="text-[11px] text-slate-500 font-medium">
+                <span className="text-xs text-slate-500 font-medium">
                   {observation.measurement_method}
                 </span>
               </li>

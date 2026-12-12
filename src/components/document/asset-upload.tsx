@@ -91,7 +91,7 @@ export function AssetUpload({ inspectionId, onSuccess }: AssetUploadProps) {
     <div className="bg-white p-5 sm:p-6 lg:p-8 rounded-lg sm:rounded-lg border border-slate-200 space-y-5">
       <div className="flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
-          <h3 className="text-xs font-bold text-slate-700">Asset Injection</h3>
+          <h3 className="text-xs font-semibold text-slate-700">Asset Injection</h3>
         </div>
         <div className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
       </div>
@@ -100,7 +100,7 @@ export function AssetUpload({ inspectionId, onSuccess }: AssetUploadProps) {
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 rounded-lg p-4 bg-slate-50/70 hover:bg-slate-100/70 transition-all group min-h-[72px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 rounded-lg p-4 bg-slate-50/70 hover:bg-slate-100/70 transition-colors group min-h-[72px]"
         >
           <input
             ref={fileInputRef}
@@ -111,13 +111,13 @@ export function AssetUpload({ inspectionId, onSuccess }: AssetUploadProps) {
             onChange={(e) => handleFileChange(e.target.files)}
           />
           <FolderOpen className="mb-1 h-6 w-6 text-slate-600" aria-hidden="true" />
-          <span className="text-xs font-bold text-slate-700">Browse</span>
+          <span className="text-xs font-semibold text-slate-700">Browse</span>
         </button>
 
         <button
           type="button"
           onClick={() => cameraInputRef.current?.click()}
-          className="flex flex-col items-center justify-center border-2 border-slate-200 rounded-lg p-4 bg-primary/[0.03] hover:bg-primary/[0.08] transition-all group min-h-[72px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="flex flex-col items-center justify-center border-2 border-slate-200 rounded-lg p-4 bg-primary/[0.03] hover:bg-primary/[0.08] transition-colors group min-h-[72px]"
         >
           <input
             ref={cameraInputRef}
@@ -128,31 +128,31 @@ export function AssetUpload({ inspectionId, onSuccess }: AssetUploadProps) {
             onChange={(e) => handleFileChange(e.target.files)}
           />
           <Camera className="mb-1 h-6 w-6 text-primary" aria-hidden="true" />
-          <span className="text-xs font-bold text-primary">Capture</span>
+          <span className="text-xs font-semibold text-primary">Capture</span>
         </button>
       </div>
 
       {files.length > 0 && (
         <div className="space-y-3">
           <CaptureFields value={capture} onChange={setCapture} />
-          <div className="flex items-center justify-between bg-primary/5 p-3 rounded-xl border border-primary/10">
-            <span className="text-xs font-bold text-primary truncate flex-1 tabular-nums">
+          <div className="flex items-center justify-between bg-primary/5 p-3 rounded-md border border-primary/10">
+            <span className="text-xs font-semibold text-primary truncate flex-1 tabular-nums">
               {files.length} Assets Staged
             </span>
-            <button onClick={() => setFiles([])} className="text-xs font-bold text-slate-500 hover:text-red-600 transition-colors px-2 py-1">Clear</button>
+            <button onClick={() => setFiles([])} className="text-xs font-semibold text-slate-500 hover:text-red-600 transition-colors px-2 py-1">Clear</button>
           </div>
           <Button 
             onClick={handleUpload} 
             disabled={uploading} 
-            className="w-full min-h-[44px] py-3 text-xs font-bold"
+            className="w-full min-h-[44px] py-3 text-xs font-semibold"
           >
             {uploading ? 'Injecting...' : 'Confirm Upload'}
           </Button>
         </div>
       )}
 
-      {error && <p className="text-xs font-semibold text-red-600 bg-red-50 p-3 rounded-xl border border-red-100">{error}</p>}
-      {success && <p className="text-xs font-semibold text-emerald-600 bg-emerald-50 p-3 rounded-xl border border-emerald-100">{success}</p>}
+      {error && <p className="text-xs font-semibold text-red-600 bg-red-50 p-3 rounded-md border border-red-100">{error}</p>}
+      {success && <p className="text-xs font-semibold text-emerald-600 bg-emerald-50 p-3 rounded-md border border-emerald-100">{success}</p>}
     </div>
   )
 }

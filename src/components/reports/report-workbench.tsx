@@ -204,7 +204,7 @@ export function ReportWorkbench({
         title="Report Content"
         description="Every field is editable. Saving snapshots the current version into the revision history first."
         action={currentStatus === 'completed' ? (
-          <label className="flex items-center gap-2 text-[11px] font-bold text-slate-600">
+          <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
             <input type="checkbox" checked={reopen} onChange={(event) => setReopen(event.target.checked)} />
             Reopen to edit
           </label>
@@ -261,8 +261,8 @@ export function ReportWorkbench({
                 className={textareaClass}
               />
             </Field>
-            <p className="text-[11px] text-slate-600 mt-2">{notice}</p>
-            <button type="button" onClick={handleDraftNarrative} disabled={narrative.pending || isLocked} className="mt-2 min-h-11 rounded-xl border border-slate-200 px-4 text-xs font-bold disabled:opacity-50">{narrative.pending ? 'Drafting…' : 'Draft from saved findings'}</button>
+            <p className="text-xs text-slate-600 mt-2">{notice}</p>
+            <button type="button" onClick={handleDraftNarrative} disabled={narrative.pending || isLocked} className="mt-2 min-h-11 rounded-md border border-slate-200 px-4 text-xs font-semibold disabled:opacity-50">{narrative.pending ? 'Drafting…' : 'Draft from saved findings'}</button>
             {narrativeInfo && <p className="text-xs text-slate-600 mt-2">{narrativeInfo}</p>}
             {narrative.error && <InlineMessage tone="error">{narrative.error}</InlineMessage>}
           </div>
@@ -274,12 +274,12 @@ export function ReportWorkbench({
             <button
               type="submit"
               disabled={save.pending || isLocked}
-              className="inline-flex items-center justify-center bg-primary text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50 min-h-[44px]"
+              className="inline-flex items-center justify-center bg-primary text-white text-xs font-semibold px-5 py-2.5 rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50 min-h-[44px]"
             >
               {save.pending ? 'Saving…' : 'Save revision'}
             </button>
             {isLocked && (
-              <p className="text-[11px] text-slate-500 font-medium mt-2">
+              <p className="text-xs text-slate-500 font-medium mt-2">
                 This report is completed and locked. Tick “Reopen to edit” to unlock it.
               </p>
             )}
@@ -293,7 +293,7 @@ export function ReportWorkbench({
       >
         <form onSubmit={handleSaveLimitations} className="space-y-3">
           <fieldset className="space-y-2">
-            <legend className="text-[11px] font-bold text-slate-500 mb-1.5">
+            <legend className="text-xs font-semibold text-slate-500 mb-1.5">
               Standard exclusions
             </legend>
             {DEFAULT_EXCLUSIONS.map((text) => (
@@ -325,13 +325,13 @@ export function ReportWorkbench({
           <button
             type="submit"
             disabled={limits.pending || currentStatus === 'completed'}
-            className="inline-flex items-center justify-center bg-primary text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50 min-h-[44px]"
+            className="inline-flex items-center justify-center bg-primary text-white text-xs font-semibold px-5 py-2.5 rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50 min-h-[44px]"
           >
             {limits.pending ? 'Saving…' : 'Save limitation statement'}
           </button>
 
           {limitation && (
-            <p className="text-[11px] text-slate-500 font-medium">
+            <p className="text-xs text-slate-500 font-medium">
               Saved {formatDate(limitation.updated_at)} · {limitation.standard_exclusions.length} exclusions on record
             </p>
           )}
@@ -356,7 +356,7 @@ export function ReportWorkbench({
                 <li key={revision.id} className="py-3 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Chip tone="neutral">Revision {revision.revision_number}</Chip>
-                    <span className="text-[11px] text-slate-500 font-medium">
+                    <span className="text-xs text-slate-500 font-medium">
                       {formatDate(revision.changed_at)}
                     </span>
                   </div>
@@ -364,7 +364,7 @@ export function ReportWorkbench({
                     {String(snapshot.title ?? '—')} · {String(snapshot.status ?? '—')} · risk {String(snapshot.risk_score ?? '—')}
                   </p>
                   {snapshot.key_findings ? (
-                    <p className="text-[11px] text-slate-500 font-medium line-clamp-2">
+                    <p className="text-xs text-slate-500 font-medium line-clamp-2">
                       {String(snapshot.key_findings)}
                     </p>
                   ) : null}
@@ -388,7 +388,7 @@ export function ReportWorkbench({
             type="button"
             onClick={handleShare}
             disabled={share.pending || currentStatus !== 'completed'}
-            className="inline-flex items-center justify-center bg-primary text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50 min-h-[44px]"
+            className="inline-flex items-center justify-center bg-primary text-white text-xs font-semibold px-5 py-2.5 rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50 min-h-[44px]"
           >
             {share.pending ? 'Creating…' : 'Create share link'}
           </button>
@@ -396,7 +396,7 @@ export function ReportWorkbench({
             <button
               type="button"
               onClick={() => navigator.clipboard?.writeText(shareUrl).catch(() => undefined)}
-              className="inline-flex items-center justify-center bg-white border border-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-slate-50 transition-all min-h-[44px]"
+              className="inline-flex items-center justify-center bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-4 py-2.5 rounded-md hover:bg-slate-50 transition-colors min-h-[44px]"
             >
               Copy link
             </button>
@@ -404,13 +404,13 @@ export function ReportWorkbench({
         </div>
 
         {shareUrl && (
-          <p className="break-all rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700">
+          <p className="break-all rounded-md bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700">
             {shareUrl}
           </p>
         )}
         {shareTokens.length > 0 && (
           <div className="border-t border-slate-200 pt-4">
-            <h4 className="text-xs font-bold text-slate-600">Recent share links (up to 100)</h4>
+            <h4 className="text-xs font-semibold text-slate-600">Recent share links (up to 100)</h4>
             <ul className="mt-2 divide-y divide-slate-100">
               {shareTokens.map((token) => {
                 const expired = token.expires_at !== null && Date.parse(token.expires_at) <= Date.now()
@@ -422,8 +422,8 @@ export function ReportWorkbench({
                       <p>{token.revoked_at ? 'Revoked' : expired ? 'Expired' : 'Active'} · Expires {token.expires_at ? formatDate(token.expires_at) : 'not recorded'}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      {active && <a href={`/share/${token.token}`} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center rounded-xl border border-slate-200 px-3 text-xs font-bold text-primary">Open shared snapshot</a>}
-                      {!token.revoked_at && <button type="button" onClick={() => handleRevokeShare(token)} disabled={share.pending} className="min-h-11 rounded-xl border border-red-200 px-3 text-xs font-bold text-red-700 disabled:opacity-50">Revoke share link</button>}
+                      {active && <a href={`/share/${token.token}`} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center rounded-md border border-slate-200 px-3 text-xs font-semibold text-primary">Open shared snapshot</a>}
+                      {!token.revoked_at && <button type="button" onClick={() => handleRevokeShare(token)} disabled={share.pending} className="min-h-11 rounded-md border border-red-200 px-3 text-xs font-semibold text-red-700 disabled:opacity-50">Revoke share link</button>}
                     </div>
                   </li>
                 )

@@ -25,19 +25,19 @@ export function StatCard({ label, value, variant = 'default', className = '', hr
   const textColor = {
     default: 'text-slate-900',
     critical: 'text-severity-critical',
-    info: 'text-primary',
+    info: 'text-primary-strong',
     success: 'text-severity-low',
   }[variant]
 
   const content = (
     <>
       <div className="flex items-center justify-between gap-2 mb-1.5">
-        <span className="text-xs font-semibold text-slate-600 truncate" title={label}>
+        <span className="text-sm font-medium text-slate-700 truncate" title={label}>
           {label}
         </span>
         {href && (
           <ArrowUpRight
-            className="w-3.5 h-3.5 text-slate-400 group-hover:text-primary shrink-0 transition-colors"
+            className="w-4 h-4 text-slate-600 shrink-0"
             aria-hidden="true"
           />
         )}
@@ -45,17 +45,17 @@ export function StatCard({ label, value, variant = 'default', className = '', hr
       <div className={`text-2xl sm:text-3xl font-sans font-bold leading-none tabular-nums ${textColor}`}>
         {value}
       </div>
-      {hint && <p className="mt-1.5 text-[11px] text-slate-500 truncate">{hint}</p>}
+      {hint && <p className="mt-1.5 text-xs text-slate-700 truncate">{hint}</p>}
     </>
   )
 
-  const baseClass = `px-4 py-3.5 sm:px-5 sm:py-4 rounded-lg border border-slate-200 flex flex-col justify-between min-w-0 transition-all ${bgColor} ${className}`
+  const baseClass = `px-4 py-3.5 sm:px-5 sm:py-4 rounded-lg border border-slate-200 flex flex-col justify-between min-w-0 transition-colors ${bgColor} ${className}`
 
   if (href) {
     return (
       <Link
         href={href}
-        className={`group ${baseClass} hover:border-primary/50 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
+        className={`${baseClass} hover:border-slate-400`}
       >
         {content}
       </Link>
