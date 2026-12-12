@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
+import { Flame } from "lucide-react";
 import { useGeospatialZones, useProjects, useRiskHotspots, useSettlementOverview } from "@/app/lib/queries";
 
 const riskColors: Record<string, string> = {
@@ -203,13 +204,23 @@ export function GeospatialMap() {
 
         projects.forEach((p) => {
             if (p.latitude && p.longitude) {
+                const statusLabel = escapeHtml((p.status ?? 'active').replace('_', ' '));
+                const locationLine = p.location
+                    ? `<div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(p.location)}</div>`
+                    : '';
                 const marker = new mapboxgl.Marker({ color: "#346BDA" })
                     .setLngLat([p.longitude, p.latitude])
                     .setPopup(
-                        new mapboxgl.Popup({ offset: 25 }).setHTML(`
-            <div class="p-2">
-              <div style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">Active Project</div>
-              <div class="font-koulen text-lg text-primary tracking-wide">${escapeHtml(p.name)}</div>
+                        new mapboxgl.Popup({ offset: 25, maxWidth: "260px" }).setHTML(`
+            <div style="padding:4px 2px;font-family:system-ui,sans-serif;">
+              <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.04em;">${statusLabel} project</div>
+              <div style="font-size:14px;font-weight:700;color:#0f172a;margin-top:2px;">${escapeHtml(p.name)}</div>
+              ${locationLine}
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0;">
+                <a href="/environmental?project=${encodeURIComponent(p.id)}" style="font-size:11px;font-weight:600;color:#ffffff;background:#346BDA;padding:4px 8px;border-radius:6px;text-decoration:none;">Hazard map</a>
+                <a href="/reports?project=${encodeURIComponent(p.id)}" style="font-size:11px;font-weight:600;color:#1e293b;background:#f1f5f9;padding:4px 8px;border-radius:6px;text-decoration:none;">Reports</a>
+                <a href="/projects" style="font-size:11px;font-weight:600;color:#346BDA;padding:4px 4px;text-decoration:none;">Details &rarr;</a>
+              </div>
             </div>
           `),
                     )
@@ -336,30 +347,58 @@ export function GeospatialMap() {
     )
 
     return (
-        <div className="relative h-full w-full">
-            <div ref={mapContainer} className="h-full w-full" />
-            <button
-                type="button"
-                onClick={() => setShowHeatmap((current) => !current)}
-                aria-pressed={showHeatmap}
- className={`absolute bottom-4 right-4 z-10 rounded-lg border px-3 py-2 text-[11px] font-bold transition-colors min-h-[40px] ${
-                    showHeatmap
-                        ? "bg-primary text-white border-primary"
-                        : "bg-white/95 text-slate-700 border-slate-200 hover:bg-white"
-                }`}
-            >
-                Risk heatmap
-            </button>
-            {showHeatmap && (hotspots ?? []).length === 0 && (
-                <div className="pointer-events-none absolute bottom-16 right-4 z-10 rounded-lg border border-slate-200 bg-white/95 px-3 py-2 text-[11px] font-medium text-slate-600 max-w-[220px]">
-                    No hotspots recorded yet, so the heatmap is empty.
-                </div>
-            )}
-            {projects !== undefined && !hasCoordinates && (
-                <div className="pointer-events-none absolute bottom-3 left-3 right-3 sm:right-auto rounded-lg border border-slate-200 bg-white/95 px-3 py-2 text-xs font-medium text-slate-700">
-                    No project coordinates yet — showing the regional default extent.
-                </div>
-            )}
+        <div className="flex flex-col h-full w-full">
+            <div className="relative flex-1 min-h-[340px] w-full">
+                <div ref={mapContainer} className="h-full w-full" />
+                <button
+                    type="button"
+                    onClick={() => setShowHeatmap((current) => !current)}
+                    aria-pressed={showHeatmap}
+                    className={`absolute top-3 left-3 z-10 inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold shadow-sm transition-all min-h-[40px] ${
+                        showHeatmap
+                            ? "bg-primary text-white border-primary hover:bg-primary/90"
+                            : "bg-white text-slate-800 border-slate-300 hover:bg-slate-50"
+                    }`}
+                >
+                    <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Risk heatmap: {showHeatmap ? "ON" : "OFF"}</span>
+                </button>
+                {showHeatmap && (hotspots ?? []).length === 0 && (
+                    <div className="pointer-events-none absolute top-14 left-3 z-10 rounded-lg border border-slate-200 bg-white/95 px-3 py-2 text-[11px] font-medium text-slate-600 max-w-[240px] shadow-sm">
+                        No geolocated hotspots yet — the heatmap overlay activates as hotspots are recorded.
+                    </div>
+                )}
+                {projects !== undefined && !hasCoordinates && (
+                    <div className="pointer-events-none absolute bottom-3 left-3 right-3 sm:right-auto rounded-lg border border-slate-200 bg-white/95 px-3 py-2 text-xs font-medium text-slate-700 shadow-sm">
+                        No project coordinates yet — showing the default regional view.
+                    </div>
+                )}
+            </div>
+
+            {/* Map Legend Bar */}
+            <div className="border-t border-slate-200 bg-slate-50/80 px-4 py-2.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-slate-600">
+                <span className="font-semibold text-slate-800">Map legend:</span>
+                <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#346BDA] inline-block" />
+                    Project site (click pin for shortcuts)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                    <span className="w-3 h-2.5 rounded-sm bg-red-500/40 border border-red-600 inline-block" />
+                    High-risk / Fault zone
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                    <span className="w-3 h-2.5 rounded-sm bg-amber-400/40 border border-amber-500 inline-block" />
+                    Moderate-risk zone
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                    <span className="w-3 h-2.5 rounded-sm bg-emerald-500/40 border border-emerald-600 inline-block" />
+                    Low-risk zone
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                    <span className="w-10 h-2 rounded-full bg-gradient-to-r from-amber-300 via-orange-500 to-red-700 inline-block" />
+                    Heatmap density (Low &rarr; Critical)
+                </span>
+            </div>
         </div>
     );
 }

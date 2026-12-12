@@ -75,7 +75,7 @@
   --secondary-foreground: #346BDA;
   --muted: #F6F6F6;
   --muted-foreground: #787774;
-  --accent: #8C7CDB;
+  --accent: #1E40AF;
   --accent-foreground: #FFFFFF;
   --destructive: oklch(0.577 0.245 27.325);
   --border: #EAEAEA;
@@ -94,7 +94,7 @@
   --severity-none: #334155;
   --severity-none-soft: #F1F5F9;
   --chart-1: #346BDA;
-  --chart-2: #8C7CDB;
+  --chart-2: #0F766E;
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
@@ -103,7 +103,7 @@
   --sidebar-foreground: #FFFFFF;
   --sidebar-primary: #FFFFFF;
   --sidebar-primary-foreground: #346BDA;
-  --sidebar-accent: #8C7CDB;
+  --sidebar-accent: #2555B8;
   --sidebar-accent-foreground: #FFFFFF;
   --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #FFFFFF;
@@ -158,9 +158,9 @@
     line-height: 1.6;
   }
   h1, h2, h3, h4, h5, h6, .font-heading {
-    @apply font-koulen;
+    @apply font-sans font-semibold;
     letter-spacing: -0.02em;
-    line-height: 1.15;
+    line-height: 1.25;
     text-wrap: balance;
   }
   /* Keystrokes read as physical keys, not text. */

@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import { ArrowUpRight } from 'lucide-react'
 import type { Report } from '@/app/types'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { RiskScore } from '@/components/shared/risk-score'
 import { Button } from '@/components/ui/button'
 import { ReportModal } from './report-modal'
 import { useUpdateReport } from '@/app/lib/mutations'
-import { useProfile } from '@/app/lib/queries'
+import { useProfile, useReportReviewSummary } from '@/app/lib/queries'
 import { hasCapability } from '@/app/lib/role-utils'
 
 type ReportsTableProps = {
@@ -17,7 +18,6 @@ type ReportsTableProps = {
   isError: boolean
   selectedReport: Report | null
   setSelectedReport: (report: Report | null) => void
-  onPrintSelected: () => void
 }
 
 const statusOptions = ['open', 'in_review', 'critical', 'completed'] as const
@@ -28,9 +28,9 @@ export function ReportsTable({
   isError, 
   selectedReport, 
   setSelectedReport,
-  onPrintSelected
 }: ReportsTableProps) {
   const { data: profile } = useProfile()
+  const { data: reviewSummary } = useReportReviewSummary(selectedReport)
   const [modalReport, setModalReport] = useState<Report | null>(null)
   const [mobileView, setMobileView] = useState<'list' | 'detail'>('list')
   const updateReport = useUpdateReport()
@@ -182,8 +182,11 @@ export function ReportsTable({
                           }`}>
                             {report.title}
                           </div>
-                          <div className="text-xs text-slate-500 font-medium mt-0.5">
-                            {report.report_id}
+                          <div className="flex flex-wrap items-center gap-2 mt-1">
+                            <span className="text-xs text-slate-500 font-medium">
+                              {report.report_id}
+                            </span>
+                            <StatusBadge status={report.status} />
                           </div>
                         </div>
                       </button>
@@ -235,21 +238,14 @@ export function ReportsTable({
                   <p className="text-xs text-slate-500 font-medium">{selectedReport.report_id}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <Link
                   href={`/reports/${selectedReport.id}`}
-                  className="inline-flex items-center justify-center rounded-lg border border-slate-200 px-3.5 h-9 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 h-9 text-xs font-semibold text-white hover:bg-primary/90 transition-colors"
                 >
-                  Review
+                  <span>Open full review</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
-                <Button
-                  variant="outline"
-                  disabled={!selectedReport}
-                  onClick={onPrintSelected}
-                  className="font-bold text-xs px-3.5 h-9 border-slate-200"
-                >
-                  Print Manifest
-                </Button>
                 {isEditing ? (
                   <select
                     value={editStatus}
@@ -270,8 +266,61 @@ export function ReportsTable({
 
             <div className="flex-1 space-y-6 sm:space-y-8">
               <div>
-                <h4 className="text-xl sm:text-2xl font-koulen text-black tracking-wide leading-tight mb-1">{selectedReport.title}</h4>
-                <div className="text-xs font-bold text-primary">{selectedReport.project_name ?? 'UNIT_UNSPECIFIED'}</div>
+                <h4 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-snug mb-1">{selectedReport.title}</h4>
+                <div className="text-xs font-semibold text-primary">{selectedReport.project_name || 'Unassigned project'}</div>
+              </div>
+
+              <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-slate-800">Review &amp; CSV export readiness</span>
+                  <Link
+                    href={`/reports/${selectedReport.id}`}
+                    className="text-xs font-semibold text-primary hover:underline"
+                  >
+                    Manage in full review &rarr;
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <Link
+                    href={`/reports/${selectedReport.id}`}
+                    className="rounded-md border border-slate-200 bg-white px-3 py-2 hover:border-primary/40 transition-colors"
+                  >
+                    <div className="text-[11px] font-semibold text-slate-500">Recommendations</div>
+                    <div className="mt-0.5 text-xs font-bold text-slate-900 tabular-nums">
+                      {reviewSummary
+                        ? `${reviewSummary.signedRecommendations} signed · ${reviewSummary.draftRecommendations} draft`
+                        : 'Loading…'}
+                    </div>
+                  </Link>
+                  <Link
+                    href={`/reports/${selectedReport.id}`}
+                    className="rounded-md border border-slate-200 bg-white px-3 py-2 hover:border-primary/40 transition-colors"
+                  >
+                    <div className="text-[11px] font-semibold text-slate-500">Assessment limitations</div>
+                    <div className="mt-0.5 text-xs font-bold text-slate-900 tabular-nums">
+                      {reviewSummary
+                        ? reviewSummary.limitationsCount > 0
+                          ? `${reviewSummary.limitationsCount} recorded`
+                          : 'None recorded'
+                        : 'Loading…'}
+                    </div>
+                  </Link>
+                  <Link
+                    href={`/reports/${selectedReport.id}`}
+                    className="rounded-md border border-slate-200 bg-white px-3 py-2 hover:border-primary/40 transition-colors"
+                  >
+                    <div className="text-[11px] font-semibold text-slate-500">Confirmed costs</div>
+                    <div className="mt-0.5 text-xs font-bold text-slate-900 tabular-nums">
+                      {reviewSummary
+                        ? reviewSummary.confirmedCosts > 0
+                          ? `PHP ${reviewSummary.totalConfirmedPhp.toLocaleString()} (${reviewSummary.confirmedCosts})`
+                          : reviewSummary.unconfirmedCosts > 0
+                            ? `${reviewSummary.unconfirmedCosts} pending`
+                            : 'None recorded'
+                        : 'Loading…'}
+                    </div>
+                  </Link>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4 sm:gap-6 bg-slate-50 p-4 sm:p-6 rounded-lg border border-slate-200">

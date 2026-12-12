@@ -42,12 +42,17 @@ export function SystemHealth() {
 
     const countOf = async (
       table: string,
-      filter?: { column: string; value: string },
+      filter?: { column: string; value: string | null },
+      extraFilters?: { column: string; value: string | null }[],
     ) => {
       let query = supabase
         .from(table)
         .select("id", { count: "exact", head: true });
-      if (filter) query = query.eq(filter.column, filter.value);
+      const applyFilter = (f: { column: string; value: string | null }) => {
+        query = f.value === null ? query.is(f.column, null) : query.eq(f.column, f.value);
+      };
+      if (filter) applyFilter(filter);
+      if (extraFilters) extraFilters.forEach(applyFilter);
       const { count, error } = await query;
       if (error) throw error;
       return count ?? 0;
@@ -65,7 +70,11 @@ export function SystemHealth() {
           openMaintenance,
           storageObjects,
         ] = await Promise.all([
-          countOf("projects"),
+          countOf(
+            "projects",
+            { column: "status", value: "active" },
+            [{ column: "archived_at", value: null }],
+          ),
           countOf("inspections"),
           countOf("reports"),
           countOf("inspection_images"),
@@ -130,10 +139,10 @@ export function SystemHealth() {
     label: string;
     tone?: "good" | "warn" | "bad";
   }[] = [
-    { key: "projects", label: "Projects" },
+    { key: "projects", label: "Active projects" },
     { key: "inspections", label: "Inspections" },
     { key: "reports", label: "Reports" },
-    { key: "images", label: "Stored images" },
+    { key: "images", label: "Pictures taken" },
     { key: "detections", label: "AI detections" },
     { key: "failedJobs", label: "Failed AI jobs", tone: "bad" },
     { key: "openMaintenance", label: "Maintenance pending", tone: "warn" },

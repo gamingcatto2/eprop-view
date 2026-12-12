@@ -135,9 +135,9 @@ export function DamageTrendChart({ isFloating = false, className = '' }: DamageT
   return (
     <div className={shell}>
       <div className="mb-2">
-        <h3 className="text-sm font-bold text-slate-900">Damage severity trend</h3>
-        <p className="mt-0.5 text-sm text-slate-500">
-          Average recorded inspection risk per month (0–10) ({rows.length} entr{rows.length === 1 ? 'y' : 'ies'}).
+        <h3 className="text-sm font-semibold text-slate-900">Damage severity trend</h3>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Monthly average severity score (0–10) across all mapped project inspections ({rows.length} entr{rows.length === 1 ? 'y' : 'ies'}).
         </p>
       </div>
       <div className="relative min-h-0 flex-1">

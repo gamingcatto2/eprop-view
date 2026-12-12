@@ -7,6 +7,8 @@ import { login } from '@/app/actions/auth'
 export function LoginForm() {
   const queryClient = useQueryClient()
   const [state, action, pending] = useActionState(login, undefined)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
 
   // Wipe stale React Query caches whenever landing on the login form
@@ -19,37 +21,45 @@ export function LoginForm() {
   return (
     <form action={action} className="space-y-4">
       <div>
-        <label htmlFor="email" className="block text-xs font-bold text-slate-700 mb-1.5">Email</label>
+        <label htmlFor="email" className="block text-xs font-semibold text-slate-700 mb-1.5">
+          Email
+        </label>
         <input
           id="email"
           name="email"
           type="email"
-          placeholder="Enter your email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
           required
           autoComplete="email"
           aria-invalid={hasError ? 'true' : undefined}
           aria-describedby={hasError ? 'login-error' : undefined}
-          className="w-full px-4 py-3 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all"
+          className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-base sm:text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
         />
       </div>
       <div>
-        <label htmlFor="password" className="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+        <label htmlFor="password" className="block text-xs font-semibold text-slate-700 mb-1.5">
+          Password
+        </label>
         <div className="relative">
           <input
             id="password"
             name="password"
             type={showPassword ? 'text' : 'password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter your password"
             required
             autoComplete="current-password"
             aria-invalid={hasError ? 'true' : undefined}
             aria-describedby={hasError ? 'login-error' : undefined}
-            className="w-full px-4 py-3 pr-12 border border-slate-200 rounded-xl text-base sm:text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all"
+            className="w-full px-3.5 py-2.5 pr-12 border border-slate-300 rounded-lg text-base sm:text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary min-w-11 min-h-11 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="absolute right-1 top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary min-w-11 min-h-11 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? (
@@ -66,14 +76,16 @@ export function LoginForm() {
         </div>
       </div>
       {state?.error && (
-        <p id="login-error" role="alert" className="text-sm text-red-600 font-medium bg-red-50 p-3 rounded-lg border border-red-100">{state.error}</p>
+        <p id="login-error" role="alert" className="text-sm text-red-700 font-medium bg-red-50 px-3.5 py-2.5 rounded-lg border border-red-200">
+          {state.error}
+        </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="w-full min-h-[48px] py-3.5 bg-primary text-white font-black text-xs rounded-xl hover:translate-y-[-1px] transition-all active:scale-[0.99] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="w-full min-h-[44px] py-3 bg-primary hover:bg-primary/90 text-white font-semibold text-sm rounded-lg transition-all active:scale-[0.99] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
-        {pending ? 'Authorizing...' : 'Enter System'}
+        {pending ? 'Signing in…' : 'Login'}
       </button>
     </form>
   )

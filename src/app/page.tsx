@@ -3,34 +3,31 @@ import Image from 'next/image'
 
 export default function LoginPage() {
   return (
-    <div className="min-h-dvh flex items-center justify-center bg-brand-gray relative overflow-hidden p-4 sm:p-6 lg:p-8">
-      {/* Dynamic Background Element */}
-      <div className="absolute top-[-10%] right-[-5%] w-[40%] h-[60%] bg-primary/5 rounded-full blur-[120px] -z-10" />
-      <div className="absolute bottom-[-10%] left-[-5%] w-[40%] h-[60%] bg-accent/5 rounded-full blur-[120px] -z-10" />
-
-      <div className="w-full max-w-md p-6 sm:p-8 md:p-12 bg-white rounded-lg sm:rounded-lg border border-slate-200">
-        <div className="flex flex-col items-center text-center mb-8 sm:mb-12">
+    <div className="min-h-dvh flex items-center justify-center bg-brand-gray p-4 sm:p-6 lg:p-8">
+      <div className="w-full max-w-md p-6 sm:p-8 md:p-10 bg-white rounded-xl border border-slate-200">
+        <div className="flex flex-col items-center text-center mb-8">
           <Image
             src="/logo-blue.png"
-            alt="NDB Engineering Company Logo"
+            alt="NDB Engineering Logo"
             width={800}
             height={349}
             priority
-            className="w-56 sm:w-64 h-auto object-contain mb-5"
+            className="w-48 sm:w-56 h-auto object-contain mb-5"
           />
-          <h1 className="text-3xl sm:text-4xl font-koulen tracking-wider text-black mb-2 uppercase">EPROP VIEW</h1>
-          <p className="text-xs font-bold text-slate-600">Authorized Personnel Only</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            EPROP VIEW
+          </h1>
+          <p className="mt-1.5 text-sm text-slate-600">
+            Environmental &amp; Structural Property Monitoring
+          </p>
         </div>
-        
+
         <LoginForm />
 
-        <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200 text-center space-y-1">
-          <div className="text-xs font-bold text-slate-600">
-            Secure Node Deployment
-          </div>
-          <div className="text-xs font-medium text-slate-500">
-            Precision Environmental Monitoring &copy; 2026
-          </div>
+        <div className="mt-8 pt-5 border-t border-slate-200 text-center">
+          <p className="text-xs text-slate-500">
+            NDB Engineering &copy; 2026
+          </p>
         </div>
       </div>
     </div>

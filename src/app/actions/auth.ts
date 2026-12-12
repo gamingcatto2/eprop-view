@@ -69,11 +69,9 @@ export async function login(prevState: unknown, formData: FormData) {
 
     // Role comes from profiles only. user_metadata is user-writable.
     const role = profile.role as string
-    revalidatePath('/', 'layout')
     redirect(role === 'inspector' ? '/document' : role === 'viewer' ? '/reports' : '/dashboard')
   }
 
-  revalidatePath('/', 'layout')
   redirect('/dashboard')
 }
 

@@ -561,15 +561,19 @@ export function WorkspaceFilterBar({ fields }: { fields?: FieldKey[] } = {}) {
   )
 }
 
-/** Trigger a browser download for a server-generated file. */
+/** Trigger a direct browser file download for a server-generated CSV file. */
 export function downloadCsv(filename: string, csv: string): void {
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  const bom = '\uFEFF'
+  const blob = new Blob([bom + csv], { type: 'text/csv;charset=utf-8;' })
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url
-  anchor.download = filename
+  anchor.download = filename.endsWith('.csv') ? filename : `${filename}.csv`
+  anchor.rel = 'noopener'
+  anchor.style.display = 'none'
   document.body.appendChild(anchor)
   anchor.click()
   document.body.removeChild(anchor)
-  URL.revokeObjectURL(url)
+  // Defer revoking the object URL so the browser finishes streaming the file.
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }

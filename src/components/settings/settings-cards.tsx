@@ -1,14 +1,16 @@
 'use client'
 
+import Link from 'next/link'
+import { ArrowUpRight, Camera, FolderKanban, FileText, Layers } from 'lucide-react'
 import { supportsLocalInference } from '@/app/lib/ai/registry'
 import { useEffect, useMemo, useState } from 'react'
 import {
   useGeospatialZones,
-  useInspections,
   useProfile,
   useProjects,
   useReports,
   useAdminAIModels,
+  useTotalInspectionImageCount,
 } from '@/app/lib/queries'
 import { useUpdateProfile, useToggleAIModel, useRegisterAIModel } from '@/app/lib/mutations'
 import { Button } from '@/components/ui/button'
@@ -17,9 +19,9 @@ import type { AIModelTask, AIModelFormat } from '@/app/types'
 export function SettingsCards() {
   const { data: profile, isLoading, isError } = useProfile()
   const { data: reports } = useReports()
-  const { data: inspections } = useInspections()
   const { data: projects } = useProjects()
   const { data: zones } = useGeospatialZones()
+  const { data: totalPictures } = useTotalInspectionImageCount()
   const { data: aiModels, refetch: refetchModels } = useAdminAIModels()
 
   const updateProfile = useUpdateProfile()
@@ -49,9 +51,8 @@ export function SettingsCards() {
     setDepartment(profile.department ?? '')
   }, [profile])
 
-  const activeProject = useMemo(() => {
-    if (!projects || projects.length === 0) return null
-    return projects.find((project) => project.status === 'active') ?? projects[0]
+  const activeProjectsCount = useMemo(() => {
+    return (projects ?? []).filter((project) => project.status === 'active' && !project.archived_at).length
   }, [projects])
 
   const handleSave = async () => {
@@ -104,50 +105,130 @@ export function SettingsCards() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
+    <div className="space-y-6">
+      {/* Live Workspace Overview Cards (Clickable Shortcuts) */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Link
+          href="/projects"
+          className="group bg-white p-5 rounded-lg border border-slate-200 hover:border-primary/50 hover:-translate-y-0.5 transition-all flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-600">Projects active</span>
+            <FolderKanban className="w-4 h-4 text-primary" />
+          </div>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="text-3xl font-bold text-slate-900 tabular-nums">{activeProjectsCount}</span>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary group-hover:underline">
+              Manage projects <ArrowUpRight className="w-3.5 h-3.5" />
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs text-slate-500">
+            {projects?.length ?? 0} total active-list sites
+          </p>
+        </Link>
+
+        <Link
+          href="/document"
+          className="group bg-white p-5 rounded-lg border border-slate-200 hover:border-primary/50 hover:-translate-y-0.5 transition-all flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-600">Pictures taken</span>
+            <Camera className="w-4 h-4 text-primary" />
+          </div>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="text-3xl font-bold text-slate-900 tabular-nums">{totalPictures ?? 0}</span>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary group-hover:underline">
+              Open documents <ArrowUpRight className="w-3.5 h-3.5" />
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs text-slate-500">
+            All photos stored in Documents vault
+          </p>
+        </Link>
+
+        <Link
+          href="/reports"
+          className="group bg-white p-5 rounded-lg border border-slate-200 hover:border-primary/50 hover:-translate-y-0.5 transition-all flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-600">Inspection reports</span>
+            <FileText className="w-4 h-4 text-primary" />
+          </div>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="text-3xl font-bold text-slate-900 tabular-nums">{reports?.length ?? 0}</span>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary group-hover:underline">
+              Open reports <ArrowUpRight className="w-3.5 h-3.5" />
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs text-slate-500">
+            Exports and backups live in Reports
+          </p>
+        </Link>
+
+        <Link
+          href="/environmental"
+          className="group bg-white p-5 rounded-lg border border-slate-200 hover:border-primary/50 hover:-translate-y-0.5 transition-all flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-600">Geohazard layers</span>
+            <Layers className="w-4 h-4 text-primary" />
+          </div>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="text-3xl font-bold text-slate-900 tabular-nums">{zones?.length ?? 0}</span>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary group-hover:underline">
+              View map <ArrowUpRight className="w-3.5 h-3.5" />
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs text-slate-500">
+            Faults, liquefaction, erosion & flood
+          </p>
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
       {/* 1. Account Profile */}
-      <div className="bg-white p-5 sm:p-6 lg:p-8 rounded-lg sm:rounded-lg border border-slate-200 space-y-6 lg:col-span-2">
+      <div className="bg-white p-5 sm:p-6 lg:p-8 rounded-lg border border-slate-200 space-y-6 lg:col-span-2 xl:col-span-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-5">
           <div>
-            <h3 className="text-xs font-bold text-slate-600 mb-1">Account Profile</h3>
-            <p className="text-xs text-slate-500 font-medium">Identity and credentials.</p>
+            <h3 className="text-sm font-semibold text-slate-900 mb-0.5">Account profile</h3>
+            <p className="text-xs text-slate-500">Update your display name, contact number, and department.</p>
           </div>
-          <div className="text-xs font-bold text-slate-600 bg-slate-50 px-3.5 py-1.5 rounded-full border border-slate-200 self-start sm:self-auto">
-            Access Tier: <span className="text-primary font-bold">{profile?.role ?? 'VIEWER'}</span>
+          <div className="text-xs font-semibold text-slate-600 bg-slate-50 px-3.5 py-1.5 rounded-full border border-slate-200 self-start sm:self-auto capitalize">
+            Role: <span className="text-primary font-semibold">{profile?.role ?? 'viewer'}</span>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5" htmlFor="settings-full-name">Full Designation</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5" htmlFor="settings-full-name">Full name</label>
             <input id="settings-full-name"
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-base sm:text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none transition-all"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5" htmlFor="settings-email">Secure Email</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5" htmlFor="settings-email">Email</label>
             <input id="settings-email"
-              value={profile?.email || 'SYSTEM_NODE'}
+              value={profile?.email || ''}
               disabled
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-base sm:text-sm font-medium text-slate-500 cursor-not-allowed"
+              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-500 cursor-not-allowed"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5" htmlFor="settings-phone">Contact Protocol</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5" htmlFor="settings-phone">Phone number</label>
             <input id="settings-phone"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-base sm:text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none transition-all"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5" htmlFor="settings-department">Assigned Department</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5" htmlFor="settings-department">Department</label>
             <input id="settings-department"
               value={department}
               onChange={(event) => setDepartment(event.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-base sm:text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none transition-all"
             />
           </div>
         </div>
@@ -157,13 +238,13 @@ export function SettingsCards() {
             type="button" 
             onClick={handleSave} 
             disabled={updateProfile.isPending}
-            className="font-bold text-xs px-6 py-2.5 min-h-[44px]"
+            className="font-semibold text-xs px-6 py-2.5 min-h-[44px]"
           >
-            {updateProfile.isPending ? 'Syncing...' : 'Update Records'}
+            {updateProfile.isPending ? 'Saving...' : 'Save profile'}
           </Button>
         </div>
-        {error && <p className="text-xs font-semibold text-red-600 bg-red-50 p-3 rounded-xl border border-red-100 mt-4">{error}</p>}
-        {success && <p className="text-xs font-semibold text-emerald-600 bg-emerald-50 p-3 rounded-xl border border-emerald-100 mt-4">{success}</p>}
+        {error && <p className="text-xs font-semibold text-red-600 bg-red-50 p-3 rounded-lg border border-red-100 mt-4">{error}</p>}
+        {success && <p className="text-xs font-semibold text-emerald-600 bg-emerald-50 p-3 rounded-lg border border-emerald-100 mt-4">{success}</p>}
       </div>
 
       {/* 3. AI Model Management (Admin Section) */}
@@ -383,6 +464,7 @@ export function SettingsCards() {
           </form>
         </div>
       )}
+      </div>
     </div>
   )
 }

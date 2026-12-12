@@ -4,6 +4,7 @@ import { getSettlementOverview } from '@/app/actions/structural'
 import { useQuery } from '@tanstack/react-query'
 import { createClient } from './supabase/client'
 import { resolveEvidenceLocation } from './storage-location'
+import { summarizeReportReview, type ReportReviewSummary } from './ui-helpers'
 import { getAllProfilesWithEmails } from '@/app/actions/admin'
 import {
   getActiveAIModels,
@@ -44,11 +45,16 @@ function getClient() {
   return client
 }
 
-export function useProjects() {
+export function useProjects(options?: { includeArchived?: boolean }) {
+  const includeArchived = options?.includeArchived ?? false
   return useQuery({
-    queryKey: ['projects'],
+    queryKey: ['projects', { includeArchived }],
     queryFn: async (): Promise<Project[]> => {
-      const { data, error } = await getClient().from('projects').select('*').order('created_at', { ascending: false })
+      let query = getClient().from('projects').select('*').order('created_at', { ascending: false })
+      if (!includeArchived) {
+        query = query.is('archived_at', null)
+      }
+      const { data, error } = await query
       if (error) throw error
       return (data || []).map((p: any) => ({
         ...p,
@@ -284,13 +290,72 @@ export function useGeospatialZones(projectId?: string) {
   })
 }
 
-export function useInspectionImages(inspectionId?: string) {
+export function useReportReviewSummary(report: Report | null) {
   return useQuery({
-    queryKey: ['inspection-images', inspectionId],
+    queryKey: ['report-review-summary', report?.id],
+    enabled: !!report?.id,
+    queryFn: async (): Promise<ReportReviewSummary> => {
+      if (!report) {
+        return summarizeReportReview({
+          contentUpdatedAt: null,
+          recommendations: [],
+          limitations: null,
+          costEstimates: [],
+        })
+      }
+
+      const supabase = getClient()
+      const [recRes, limRes, costRes] = await Promise.all([
+        supabase
+          .from('recommendations')
+          .select('status, signed_at')
+          .eq('report_id', report.id),
+        supabase
+          .from('report_limitations')
+          .select('standard_exclusions, free_text')
+          .eq('report_id', report.id)
+          .maybeSingle(),
+        supabase
+          .from('cost_estimates')
+          .select('confirmed_at, override_php, table_estimate_php')
+          .eq('report_id', report.id),
+      ])
+
+      return summarizeReportReview({
+        contentUpdatedAt: (report as Report & { content_updated_at?: string | null }).content_updated_at ?? report.updated_at,
+        recommendations: recRes.error ? [] : (recRes.data ?? []),
+        limitations: limRes.error ? null : (limRes.data ?? null),
+        costEstimates: costRes.error ? [] : (costRes.data ?? []),
+      })
+    },
+  })
+}
+
+export function useTotalInspectionImageCount() {
+  return useQuery({
+    queryKey: ['inspection-images-count'],
+    queryFn: async (): Promise<number> => {
+      const { count, error } = await getClient()
+        .from('inspection_images')
+        .select('id', { count: 'exact', head: true })
+      if (error) throw error
+      return count ?? 0
+    },
+  })
+}
+
+export function useInspectionImages(inspectionId?: string, scopedInspectionIds?: string[]) {
+  const scopeKey = scopedInspectionIds ? scopedInspectionIds.join(',') : null
+  return useQuery({
+    queryKey: ['inspection-images', inspectionId, scopeKey],
     enabled: !!inspectionId,
     queryFn: async (): Promise<InspectionImage[]> => {
       if (!inspectionId) return []
-      
+      const isAll = inspectionId === 'all'
+      if (isAll && scopedInspectionIds && scopedInspectionIds.length === 0) {
+        return []
+      }
+
       const mapResults = async (rows: any[]) => {
         return Promise.all(
           rows.map(async (image) => {
@@ -299,11 +364,11 @@ export function useInspectionImages(inspectionId?: string) {
               .storage
               .from(location.bucket)
               .createSignedUrl(location.path, 60 * 60)
-            
+
             return {
               ...image,
-              uploader_name: typeof image.uploader_name === 'string' 
-                ? image.uploader_name 
+              uploader_name: typeof image.uploader_name === 'string'
+                ? image.uploader_name
                 : image.uploader_name?.full_name ?? 'System',
               comment_count: Array.isArray(image.comment_count) ? 0 : (image.comment_count as any)?.count ?? 0,
               signed_url: signedError ? null : signedData?.signedUrl ?? null,
@@ -312,24 +377,32 @@ export function useInspectionImages(inspectionId?: string) {
         )
       }
 
-      // Try fetching with all audit/comment metadata
-      const { data, error } = await getClient()
+      let primaryQuery = getClient()
         .from('inspection_images')
         .select('*, uploader_name:profiles!uploader_id(full_name), comment_count:image_comments(count)')
-        .eq('inspection_id', inspectionId)
         .order('uploaded_at', { ascending: false })
+      if (!isAll) {
+        primaryQuery = primaryQuery.eq('inspection_id', inspectionId)
+      } else if (scopedInspectionIds) {
+        primaryQuery = primaryQuery.in('inspection_id', scopedInspectionIds)
+      }
+      const { data, error } = await primaryQuery
 
       if (error) {
         if (process.env.NODE_ENV !== 'production') {
           console.warn('Vault audit or commenting query failed, falling back to basic fetching:', error)
         }
-        // Fallback to basic image fetching
-        const { data: fallbackData, error: fallbackError } = await getClient()
+        let fallbackQuery = getClient()
           .from('inspection_images')
           .select('*')
-          .eq('inspection_id', inspectionId)
           .order('uploaded_at', { ascending: false })
-        
+        if (!isAll) {
+          fallbackQuery = fallbackQuery.eq('inspection_id', inspectionId)
+        } else if (scopedInspectionIds) {
+          fallbackQuery = fallbackQuery.in('inspection_id', scopedInspectionIds)
+        }
+        const { data: fallbackData, error: fallbackError } = await fallbackQuery
+
         if (fallbackError) throw error
         return mapResults(fallbackData || [])
       }

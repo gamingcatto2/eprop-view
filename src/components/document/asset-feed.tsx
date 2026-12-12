@@ -13,12 +13,16 @@ import { deleteInspectionImage } from '@/app/actions/uploads'
 
 interface AssetFeedProps {
   inspectionId: string
+  scopedInspectionIds?: string[]
   label?: string | null
 }
 
-export function AssetFeed({ inspectionId, label }: AssetFeedProps) {
+export function AssetFeed({ inspectionId, scopedInspectionIds, label }: AssetFeedProps) {
   const { data: profile } = useProfile()
-  const { data: images, isPending, isError } = useInspectionImages(inspectionId || undefined)
+  const { data: images, isPending, isError } = useInspectionImages(
+    inspectionId || undefined,
+    scopedInspectionIds
+  )
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const queryClient = useQueryClient()
 
@@ -29,7 +33,8 @@ export function AssetFeed({ inspectionId, label }: AssetFeedProps) {
 
     try {
       await deleteInspectionImage(imageId)
-      queryClient.invalidateQueries({ queryKey: ['inspection-images', inspectionId] })
+      queryClient.invalidateQueries({ queryKey: ['inspection-images'] })
+      queryClient.invalidateQueries({ queryKey: ['inspection-images-count'] })
     } catch (err) {
       console.error('Delete error:', err)
       alert(err instanceof Error ? err.message : 'Deletion failed')
