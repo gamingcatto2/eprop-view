@@ -31,9 +31,9 @@ const RULES = [
   {
     id: 'hidden-focus',
     re: /(?<![\w:-])(?:focus:|focus-visible:)?outline-none\b/,
-    why: 'Removes the global focus outline. Delete it, or add a focus-visible:outline-* replacement in the same class string.',
+    why: 'Removes the global focus outline. Delete it, add a focus-visible:outline-* replacement in the same class string, or mark the line "// focus-ring: parent" when a wrapper shows focus with focus-within.',
     skipAR: true,
-    allow: (line) => /focus-visible:outline-(?:2|offset|ring|primary)/.test(line),
+    allow: (line) => /focus-visible:outline-(?:2|offset|ring|primary)/.test(line) || /\/\/ focus-ring: parent\b/.test(line),
   },
 ]
 

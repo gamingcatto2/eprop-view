@@ -337,8 +337,9 @@ export function GlobalSearch({
               highlightedRef.current = row
             }}
           >
-            <div className="flex items-center gap-2 border-b border-border px-3">
-              <Search className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+            {/* The row, not the input, shows focus: a 2px primary rule along its bottom edge. */}
+            <div className="group flex items-center gap-2 border-b border-border px-3 transition-colors focus-within:border-ring focus-within:shadow-[inset_0_-1px_0_var(--ring)]">
+              <Search className="h-4 w-4 shrink-0 text-slate-500 transition-colors group-focus-within:text-primary" aria-hidden="true" />
               {chip && (
                 <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-slate-100 pl-2 text-xs font-medium text-slate-700">
                   {chip.label}
@@ -370,7 +371,7 @@ export function GlobalSearch({
                 data-lpignore="true"
                 data-form-type="other"
                 maxLength={100}
-                className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-foreground placeholder:text-slate-500 focus-visible:outline-offset-[-2px]"
+                className="min-h-12 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-slate-500" // focus-ring: parent row (focus-within)
               />
               <Dialog.Close className="inline-flex min-h-11 shrink-0 items-center rounded-md px-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 sm:hidden">
                 Close
