@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { parseQuery } from './search/parse'
 import { groupResults, match, rankItems, score, withinOneEdit, M } from './search/rank'
 import { pageItems, projectPageItems } from './search/static-index'
+import { projectItems } from './search/entity-access'
 import type { SearchContext, SearchItem } from './search/types'
 
 const ctx = (overrides: Partial<SearchContext> = {}): SearchContext => ({
@@ -163,5 +164,41 @@ describe('search rank: grouping', () => {
   test('no best match when the leader does not clearly win', () => {
     const ranked = rankItems([ownReport, { ...ownReport, key: 'report:twin' }], parseQuery('baseline'), ctx())
     assert.notEqual(groupResults(ranked)[0].id, 'best')
+  })
+})
+
+describe('search rank: a site name and a page word', () => {
+  const ANTIPOLO = { id: 'p9', name: 'Antipolo Hillside Residences', location: 'Sumulong Highway, Antipolo, Rizal', status: 'active' }
+  const others = [
+    { id: 'p8', name: 'West Valley Complex — Phase II', location: 'Brgy. Tandang Sora, Quezon City', status: 'active' },
+    { id: 'p7', name: 'Lakeside Logistics Warehouse', location: 'C-6 Road, Taguig City', status: 'on_hold' },
+  ]
+  const local = projectItems('admin', [ANTIPOLO, ...others])
+  const antipolo = local[0]
+
+  // What the palette does: rank projects, add pages for the top ones, rank everything.
+  const search = (text: string) => {
+    const q = parseQuery(text)
+    const top = rankItems(local, q, ctx({ role: 'admin' })).slice(0, 2)
+      .map(({ item }) => ({ id: item.id, name: item.title, location: item.breadcrumb[0] ?? null }))
+    const pages = top.flatMap((project) => projectPageItems('admin', project))
+    return rankItems([...local, ...pages, ...pageItems('admin')], q, ctx({ role: 'admin' })).map((entry) => entry.item)
+  }
+
+  test('"antipolo", a prefix or one typo puts the project first', () => {
+    for (const text of ['antipolo', 'Antipolo', 'antip', 'antipolp']) {
+      assert.equal(search(text)[0]?.key, antipolo.key, text)
+    }
+  })
+
+  test('"antipolo map" puts that project\'s pages above the generic pages', () => {
+    const items = search('antipolo map')
+    const dashboard = items.findIndex((item) => item.key === `project-page:dashboard:${ANTIPOLO.id}`)
+    const environmental = items.findIndex((item) => item.key === `project-page:environmental:${ANTIPOLO.id}`)
+    const genericDashboard = items.findIndex((item) => item.key === 'page:dashboard')
+    assert.ok(dashboard >= 0 && environmental >= 0)
+    assert.ok(dashboard < genericDashboard)
+    assert.ok(environmental < genericDashboard)
+    assert.equal(items[0].projectId, ANTIPOLO.id)
   })
 })

@@ -16,6 +16,7 @@ import { detectScopePrefix, parseQuery, serverTerms } from '@/app/lib/search/par
 import { groupResults, rankItems, type ResultGroup } from '@/app/lib/search/rank'
 import { highlightItem } from '@/app/lib/search/highlight'
 import { buildStaticIndex, projectPageItems, type ProjectRef } from '@/app/lib/search/static-index'
+import { projectItems } from '@/app/lib/search/entity-access'
 import { pushRecent, readRecents, recentToItem, removeRecents, toRecent, type RecentItem } from '@/app/lib/search/recents'
 import type { SearchActionId, SearchItem, SearchItemType } from '@/app/lib/search/types'
 import { InlineMessage } from '@/components/structural/ui'
@@ -37,6 +38,7 @@ interface RowGroup {
 
 const STATIC_GROUP_IDS = new Set(['pages', 'settings', 'actions'])
 const ERROR_TEXT = 'Search for records is unavailable right now. Pages and actions still work.'
+const PARTIAL_ERROR_TEXT = 'Reports, inspections and other records can’t be searched right now. Projects and pages still work.'
 
 interface Chip {
   scope: SearchItemType[]
@@ -92,6 +94,9 @@ export function GlobalSearch({
   const records: SearchItem[] = useMemo(() => (hasText ? search.data ?? [] : []), [hasText, search.data])
 
   const staticIndex = useMemo(() => buildStaticIndex(role, currentProject), [role, currentProject])
+  // Projects already loaded in the browser: found as you type, with no round
+  // trip, and still found when record search is down.
+  const localProjects = useMemo(() => projectItems(role, projects ?? []), [role, projects])
   const recentKeys = useMemo(() => new Set(recents.map((recent) => recent.key)), [recents])
   const context = useMemo(
     () => ({ role, projectId, isRecent: (key: string) => recentKeys.has(key) }),
@@ -101,15 +106,17 @@ export function GlobalSearch({
   // Ranked results, grouped in the fixed order.
   const resultGroups: ResultGroup[] = useMemo(() => {
     if (!hasText && !chip) return []
-    const topProjects = rankItems(records.filter((item) => item.type === 'project'), parsed, context)
+    // Server rows come first so they win the de-duplication in rankItems.
+    const candidates = [...records, ...localProjects]
+    const topProjects = rankItems(candidates.filter((item) => item.type === 'project'), parsed, context)
       .slice(0, 2)
       .map(({ item }) => ({ id: item.id, name: item.title, location: item.breadcrumb[0] ?? null }))
     const synthesized = topProjects.flatMap((project) => projectPageItems(role, project))
-    const ranked = rankItems([...records, ...synthesized, ...staticIndex], parsed, context)
+    const ranked = rankItems([...candidates, ...synthesized, ...staticIndex], parsed, context)
     return groupResults(ranked, {
       projectPagesLabel: topProjects.length === 1 ? `Pages for ${topProjects[0].name}` : undefined,
     })
-  }, [hasText, chip, records, parsed, context, role, staticIndex])
+  }, [hasText, chip, records, localProjects, parsed, context, role, staticIndex])
 
   const highlightTerms = useMemo(
     () => [...new Set([...parsed.terms, ...parsed.facets.flatMap((facet) => facet.word.split(' '))])],
@@ -375,10 +382,13 @@ export function GlobalSearch({
             </div>
 
             <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-              {search.isError && hasText && (
+              {search.isError && hasText && resultGroups.length === 0 && (
                 <div className="mb-2">
                   <InlineMessage tone="error">{ERROR_TEXT}</InlineMessage>
                 </div>
+              )}
+              {search.isError && hasText && resultGroups.length > 0 && (
+                <p className="px-3 pb-1 pt-2 text-xs text-slate-600">{PARTIAL_ERROR_TEXT}</p>
               )}
               {notice && (
                 <div className="mb-2">

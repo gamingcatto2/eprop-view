@@ -39,6 +39,48 @@ const query = (params: Record<string, string | null | undefined>) => {
   return text ? `?${text}` : ''
 }
 
+/** A project the client already holds (the `useProjects()` cache). */
+export interface LocalProject {
+  id: string
+  name: string
+  location?: string | null
+  status?: string | null
+  archived_at?: string | null
+  updated_at?: string | null
+}
+
+/**
+ * Projects already loaded in the browser, as search items. Built through
+ * `rowToItem` so each one is identical to the server row for the same
+ * project and the two collapse to one result. Roles that may not find
+ * projects (viewers) get none.
+ */
+export function projectItems(role: Role, projects: readonly LocalProject[]): SearchItem[] {
+  if (!ROLE_ENTITY_TYPES[role].includes('project')) return []
+  return projects.flatMap((project) => {
+    const status = project.archived_at ? 'archived' : project.status || null
+    const location = project.location || null
+    const item = rowToItem(
+      {
+        entity_type: 'project',
+        entity_id: project.id,
+        title: project.name,
+        code: null,
+        breadcrumb: location ? [location] : [],
+        status,
+        keywords: [status, location].filter((value): value is string => !!value),
+        project_id: project.id,
+        building_id: null,
+        floor_id: null,
+        updated_at: project.updated_at ?? null,
+        rank: null,
+      },
+      role,
+    )
+    return item ? [item] : []
+  })
+}
+
 /** Maps an RPC row to a result row with its destination for this role, or null if the role may not see it. */
 export function rowToItem(row: SearchRow, role: Role): SearchItem | null {
   const type = row.entity_type as EntityType

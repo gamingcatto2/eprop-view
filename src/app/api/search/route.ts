@@ -3,8 +3,9 @@ import { z } from 'zod'
 import { getApiSession } from '@/app/lib/dal'
 import { createClient } from '@/app/lib/supabase/server'
 import { enforceRateLimit } from '@/app/lib/rate-limit'
-import { parseQuery, serverTerms } from '@/app/lib/search/parse'
+import { fallbackTerms, parseQuery, serverTerms } from '@/app/lib/search/parse'
 import { ADMIN_ONLY_TYPES, ROLE_ENTITY_TYPES, rowToItem, type SearchRow } from '@/app/lib/search/entity-access'
+import { searchWithoutRpc } from '@/app/lib/search/fallback-search'
 import { ENTITY_TYPES, type EntityType, type SearchItem, type SearchItemType } from '@/app/lib/search/types'
 
 /**
@@ -40,7 +41,14 @@ const verifySchema = z.object({
 const HEADERS = { 'Cache-Control': 'private, no-store' }
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: HEADERS })
 
-const isEntityType = (type: string): type is EntityType => (ENTITY_TYPES as readonly string[]).includes(type)
+let warnedRpcMissing = false
+function warnRpcMissing() {
+  if (warnedRpcMissing) return
+  warnedRpcMissing = true
+  console.warn('[search] public.search_workspace is missing (migration 027 not applied); using plain table reads.')
+}
+
+const isEntityType =(type: string): type is EntityType => (ENTITY_TYPES as readonly string[]).includes(type)
 
 export async function GET(request: NextRequest) {
   const session = await getApiSession()
@@ -81,19 +89,39 @@ export async function GET(request: NextRequest) {
   if (types.length === 0 || !hasQuery) return json({ items: [] })
 
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('search_workspace', {
-    p_terms: terms,
-    p_types: types,
-    p_states: states.length > 0 ? states : null,
-    p_project: project ?? null,
-    p_limit: limit,
-  })
-  if (error) {
-    console.error('search_workspace failed:', error.message)
+  let rpcMissing = false
+  const runSearch = async (pTerms: string[]): Promise<SearchRow[]> => {
+    if (!rpcMissing) {
+      const { data, error } = await supabase.rpc('search_workspace', {
+        p_terms: pTerms,
+        p_types: types,
+        p_states: states.length > 0 ? states : null,
+        p_project: project ?? null,
+        p_limit: limit,
+      })
+      if (!error) return (data ?? []) as SearchRow[]
+      // PGRST202: the database has no search_workspace (migration 027 not
+      // applied). Search with plain table reads instead of failing.
+      if (error.code !== 'PGRST202') throw new Error(error.message)
+      rpcMissing = true
+      warnRpcMissing()
+    }
+    return searchWithoutRpc(supabase, { terms: pTerms, types, states, limit })
+  }
+
+  let rows: SearchRow[]
+  try {
+    rows = await runSearch(terms)
+    // Every term must match a row, so "antipolo map" finds nothing: retry once
+    // without the page words, which the client turns into project pages.
+    const retryTerms = rows.length === 0 ? fallbackTerms(terms) : null
+    if (retryTerms) rows = await runSearch(retryTerms)
+  } catch (error) {
+    console.error('search_workspace failed:', error instanceof Error ? error.message : error)
     return json({ error: 'Search for records is unavailable right now.' }, 500)
   }
 
-  const items = ((data ?? []) as SearchRow[])
+  const items = rows
     .map((row) => rowToItem(row, session.role))
     .filter((item): item is SearchItem => item !== null)
 

@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import { detectCode, detectScopePrefix, normalize, parseQuery, serverTerms, shouldQueryServer, tokenize } from './search/parse'
+import { detectCode, detectScopePrefix, fallbackTerms, normalize, parseQuery, serverTerms, shouldQueryServer, tokenize } from './search/parse'
 
 describe('search parse: scope prefixes', () => {
   test('recognises short and long prefixes and removes them', () => {
@@ -100,5 +100,19 @@ describe('search parse: normalisation', () => {
     assert.equal(shouldQueryServer(parseQuery('ri')), true)
     assert.equal(shouldQueryServer(parseQuery('ri', ['page', 'setting'])), false)
     assert.equal(shouldQueryServer(parseQuery('new', ['action'])), false)
+  })
+})
+
+describe('search parse: record search fallback', () => {
+  test('drops page words when the full query matched nothing ("antipolo map")', () => {
+    assert.deepEqual(fallbackTerms(serverTerms(parseQuery('Antipolo map'))), ['antipolo'])
+    assert.deepEqual(fallbackTerms(['antipolo', 'photos', 'scan']), ['antipolo'])
+  })
+
+  test('no retry with one term, no page words, or only page words', () => {
+    assert.equal(fallbackTerms(['antipolo']), null)
+    assert.equal(fallbackTerms(['antipolo', 'hillside']), null)
+    assert.equal(fallbackTerms(['map', 'photos']), null)
+    assert.equal(fallbackTerms([]), null)
   })
 })

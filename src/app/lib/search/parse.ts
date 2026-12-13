@@ -1,5 +1,5 @@
 import type { NavPageId } from '@/app/lib/navigation'
-import { PAGE_WORDS, SCOPE_PREFIXES, STATE_WORDS, TYPE_WORDS } from '@/app/lib/search-aliases'
+import { PAGE_ALIAS_WORDS, PAGE_WORDS, SCOPE_PREFIXES, STATE_WORDS, TYPE_WORDS } from '@/app/lib/search-aliases'
 import type { ParsedQuery, QueryFacet, SearchItemType } from './types'
 
 /** Lower-case, Unicode NFKD, combining marks removed. */
@@ -142,6 +142,18 @@ export function parseQuery(raw: string, scope: SearchItemType[] | null = null, s
 /** Terms sent to the server: real name terms only, never facet words. */
 export function serverTerms(parsed: ParsedQuery): string[] {
   return parsed.allFacet ? [] : parsed.terms
+}
+
+/**
+ * Terms for a second record search when every term together matched
+ * nothing: the query without its page words ("antipolo map" → "antipolo").
+ * Null when there is nothing to drop or nothing would be left.
+ */
+export function fallbackTerms(terms: readonly string[]): string[] | null {
+  if (terms.length < 2) return null
+  const kept = terms.filter((term) => !PAGE_ALIAS_WORDS.has(term))
+  if (kept.length === 0 || kept.length === terms.length || kept.join('').length < 2) return null
+  return kept
 }
 
 /**

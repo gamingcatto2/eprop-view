@@ -2,7 +2,7 @@ import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Role } from '@/app/types'
 import { openablePagesForRole } from './navigation'
-import { ADMIN_ONLY_TYPES, ROLE_ENTITY_TYPES, rowToItem, type SearchRow } from './search/entity-access'
+import { ADMIN_ONLY_TYPES, ROLE_ENTITY_TYPES, projectItems, rowToItem, type SearchRow } from './search/entity-access'
 import { ENTITY_TYPES } from './search/types'
 
 const ROLES: Role[] = ['admin', 'engineer', 'inspector', 'viewer']
@@ -67,5 +67,32 @@ describe('search entity access', () => {
     assert.deepEqual(Object.keys(item ?? {}).sort(), [
       'breadcrumb', 'code', 'href', 'icon', 'id', 'key', 'keywords', 'projectId', 'status', 'title', 'type', 'updatedAt',
     ])
+  })
+})
+
+describe('search entity access: projects loaded in the browser', () => {
+  const local = { id: PROJECT, name: 'Antipolo Hillside Residences', location: 'Sumulong Highway, Antipolo, Rizal', status: 'active', updated_at: '2026-11-01T00:00:00Z' }
+
+  test('match the server row for the same project, for every role that may find projects', () => {
+    for (const role of ROLES) {
+      const [item] = projectItems(role, [local])
+      const server = rowToItem(
+        row('project', {
+          entity_id: PROJECT, title: local.name, breadcrumb: [local.location], status: 'active',
+          keywords: ['active', local.location], updated_at: local.updated_at,
+        }),
+        role,
+      )
+      if (!ROLE_ENTITY_TYPES[role].includes('project')) {
+        assert.equal(item, undefined, role)
+        continue
+      }
+      assert.deepEqual(item, server, role)
+    }
+  })
+
+  test('archived projects carry the archived status', () => {
+    const [item] = projectItems('admin', [{ ...local, archived_at: '2026-12-01T00:00:00Z' }])
+    assert.equal(item.status, 'archived')
   })
 })

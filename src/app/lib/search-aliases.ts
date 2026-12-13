@@ -34,6 +34,18 @@ export const PAGE_ALIASES: Record<NavPageId, string[]> = {
   settings: ['admin', 'configuration', 'preferences'],
 }
 
+/**
+ * Single words that point at a page ("map", "photos", "scan"). The record
+ * search retries without them when the full query matches nothing, so
+ * "antipolo map" still finds the Antipolo project.
+ */
+export const PAGE_ALIAS_WORDS: ReadonlySet<string> = new Set(
+  Object.values(PAGE_ALIASES)
+    .flat()
+    .flatMap((alias) => alias.toLowerCase().split(/[^\p{L}\p{N}]+/u))
+    .filter(Boolean),
+)
+
 export type SettingsSectionId =
   | 'users'
   | 'buildings'
