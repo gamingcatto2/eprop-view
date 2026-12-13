@@ -66,7 +66,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   { id: 'audit', label: 'Audit log', href: '/settings?tab=audit', aliases: ['history', 'who did', 'activity', 'audit trail'] },
   { id: 'health', label: 'System health', href: '/settings?tab=health', aliases: ['verify gemini', 'gemini', 'status', 'health check', 'diagnostics'] },
   { id: 'config', label: 'Thresholds', href: '/settings?tab=config', aliases: ['configuration', 'thresholds', 'cost table', 'rules', 'aci', 'risk bands'] },
-  { id: 'demo', label: 'Demo data', href: '/settings?tab=demo', aliases: ['seed', 'sample data', 'demo'] },
+  { id: 'demo', label: 'Sample data', href: '/settings?tab=demo', aliases: ['seed', 'sample data', 'demo data', 'test accounts', 'reset'] },
   { id: 'ai-models', label: 'AI models', href: '/settings?tab=overview&focus=ai-models', aliases: ['registry', 'model registry', 'detector', 'onnx', 'model', 'models'] },
   { id: 'storage', label: 'Storage lifecycle', href: '/document?tab=storage', aliases: ['storage', 'orphans', 'lifecycle', 'retention'] },
   { id: 'backup', label: 'Backup & restore', href: '/reports?tab=backup&focus=backup-restore', aliases: ['backup', 'export json', 'import', 'restore'] },

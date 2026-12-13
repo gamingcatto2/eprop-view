@@ -30,6 +30,18 @@ GEMINI_API_KEY=your-optional-server-only-key
 
 Never put service-role or Gemini keys in `NEXT_PUBLIC_*` variables. `npm run dev` starts development; `npm run build` and `npm run start` run the production build.
 
+## Sample data
+
+To try the app as different people, add `SEED_SAMPLE_DATA=1` to `.env.local` and run `npm run seed`. This writes a fictional dataset (8 sites, 36 inspections, rendered photos, reports) and 12 sign-in identities covering every role, including a deactivated account. The login page then lists those identities.
+
+Other options:
+
+- Set the same variable on a Vercel environment, and each deploy keeps the sample current.
+- `npm run seed -- --verify` signs in as every identity and checks what row-level security shows each one.
+- `--reset` rewrites the sample and `--remove` deletes it.
+
+See [docs/sample_data.md](docs/sample_data.md).
+
 ## Database and Preview verification
 
 SQL migrations live in `supabase/migrations/`. Apply them in numeric order to a Supabase project, including migrations 017–022 for the structural features and audit remediation. The legacy SQLite migration utility has been removed.

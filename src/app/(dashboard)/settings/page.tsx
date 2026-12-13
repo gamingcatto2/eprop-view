@@ -13,7 +13,7 @@ import { GeohazardLayerManager } from '@/components/settings/geohazard-layer-man
 import { AuditLog } from '@/components/settings/audit-log'
 import { SystemHealth } from '@/components/settings/system-health'
 import { ConfigurationPanel } from '@/components/settings/configuration-panel'
-import { DemoDataPanel } from '@/components/settings/demo-data'
+import { SampleDataPanel } from '@/components/settings/sample-data'
 import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/components/shared/page-header'
 import { useProfile } from '@/app/lib/queries'
@@ -28,7 +28,7 @@ const TABS: { key: SettingsTab; label: string }[] = [
   { key: 'audit', label: 'Audit log' },
   { key: 'health', label: 'System health' },
   { key: 'config', label: 'Thresholds' },
-  { key: 'demo', label: 'Demo data' },
+  { key: 'demo', label: 'Sample data' },
 ]
 
 const isSettingsTab = (value: string | null): value is SettingsTab => TABS.some((tab) => tab.key === value)
@@ -144,7 +144,7 @@ function SettingsPageContent() {
 
       {isAdmin && activeTab === 'demo' && (
         <div className="grid grid-cols-1 gap-6">
-          <DemoDataPanel />
+          <SampleDataPanel />
         </div>
       )}
 

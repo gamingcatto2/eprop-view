@@ -4,14 +4,28 @@ import { useActionState, useState, useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { login } from '@/app/actions/auth'
 import { fieldClass, labelClass } from '@/components/ui/field'
+import type { SampleLoginCard } from '@/app/lib/seed/sample/accounts'
+import { SampleAccounts } from './sample-accounts'
 
-export function LoginForm() {
+export function LoginForm({ sampleAccounts }: { sampleAccounts?: SampleLoginCard[] } = {}) {
   const queryClient = useQueryClient()
   const [state, action, pending] = useActionState(login, undefined)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const passwordRef = useRef<HTMLInputElement>(null)
+  const submitRef = useRef<HTMLButtonElement>(null)
+
+  const pickSample = (account: SampleLoginCard) => {
+    setEmail(account.email)
+    if (account.password) {
+      setPassword(account.password)
+      submitRef.current?.focus()
+    } else {
+      setPassword('')
+      passwordRef.current?.focus()
+    }
+  }
 
   // Wipe stale React Query caches whenever landing on the login form
   useEffect(() => {
@@ -31,6 +45,7 @@ export function LoginForm() {
   const hasError = !!state?.error
 
   return (
+    <>
     <form action={action} className="space-y-4">
       <div>
         <label htmlFor="email" className={labelClass}>
@@ -96,6 +111,7 @@ export function LoginForm() {
         </p>
       )}
       <button
+        ref={submitRef}
         type="submit"
         disabled={pending}
         aria-busy={pending}
@@ -104,5 +120,7 @@ export function LoginForm() {
         {pending ? 'Signing in…' : 'Login'}
       </button>
     </form>
+    {sampleAccounts?.length ? <SampleAccounts accounts={sampleAccounts} selected={email} onPick={pickSample} /> : null}
+    </>
   )
 }

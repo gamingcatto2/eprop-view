@@ -1,7 +1,13 @@
 import { LoginForm } from '@/components/auth/login-form'
 import Image from 'next/image'
+import { connection } from 'next/server'
+import { sampleLoginCards, sampleSeedingAllowed } from '@/app/lib/seed/sample/accounts'
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  // The picker depends on this deployment's environment, so read it per request.
+  await connection()
+  const sampleAccounts = sampleSeedingAllowed() ? sampleLoginCards() : undefined
+
   return (
     <div className="min-h-dvh flex items-center justify-center bg-brand-gray p-4 sm:p-6 lg:p-8">
       <div className="w-full max-w-md p-6 sm:p-8 md:p-10 bg-white rounded-lg border border-slate-200">
@@ -22,7 +28,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <LoginForm />
+        <LoginForm sampleAccounts={sampleAccounts} />
 
         <div className="mt-8 pt-5 border-t border-slate-200 text-center">
           <p className="text-xs text-slate-500">

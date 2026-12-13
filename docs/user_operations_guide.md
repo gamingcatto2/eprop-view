@@ -239,6 +239,9 @@ It writes `dataset/images`, `dataset/labels` (YOLO-seg), `dataset/masks`, `manif
 | **Engr. Sarah Jenkins, PE** | `engineer@eprop.local` | `EngineerPassword123!` | `ENGINEER` (Lead Structural Risk QA) |
 | **Engr. David Chen, SE** | `reviewer.engineer@eprop.local` | `EngineerPassword123!` | `ENGINEER` (Engineering Validation & Review) |
 | **Alex Rivera** | `inspector@eprop.local` | `InspectorPassword123!` | `INSPECTOR` (Field Operations & AR Capture) |
+| **Carmen Villanueva** | `viewer@eprop.local` | `ViewerPassword123!` | `VIEWER` (Owner's Representative) |
+
+These are five of the twelve sample identities. With `SEED_SAMPLE_DATA=1`, `npm run seed` creates all twelve, together with a fictional dataset sized for testing every role. The login page lists the identities, and an admin can reset the data from Settings → Sample data. See [`sample_data.md`](sample_data.md) for the full cast, a checklist of what each identity should see, and the reset caveats.
 
 ---
 

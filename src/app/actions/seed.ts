@@ -2,63 +2,82 @@
 
 import { requireRole } from '@/app/lib/dal'
 import { createServiceClient } from '@/app/lib/supabase/service'
-import { DEMO_PROJECT_NAME, seedDemoData, type SeedResult } from '@/app/lib/seed/demo'
 import { recordAuditEvent } from '@/app/lib/audit'
+import { actionOk, actionRefuse, type ActionResult } from '@/app/lib/action-result'
+import {
+  getSampleStatus,
+  runSampleSeed,
+  sampleLoginCards,
+  sampleSeedingAllowed,
+  SAMPLE_DATA_VERSION,
+  type SampleLoginCard,
+  type SampleRunResult,
+  type SampleStatus,
+} from '@/app/lib/seed/sample'
 
 /**
- * Demo seeding is a preview-only affordance.
+ * Sample data controls for admins.
  *
- * It writes with the service-role client, which bypasses RLS, so it is gated on
- * the deployment environment rather than on the caller alone: an admin on a
- * production deployment cannot reach it even by invoking the action directly.
+ * The writes use the service-role client, so they are gated on the deployment
+ * as well as on the caller: SEED_SAMPLE_DATA=1 must be set for this
+ * environment. An admin elsewhere cannot reach them even by invoking the action
+ * directly. Sample accounts are never deleted from here (the caller may be one).
  */
-function seedingAllowed(): { allowed: boolean; reason: string } {
-  const vercelEnv = process.env.VERCEL_ENV
 
-  if (vercelEnv === 'preview') {
-    return { allowed: true, reason: 'Running on a Preview deployment.' }
-  }
+const NOT_ENABLED =
+  'Sample data is not enabled for this deployment. Set SEED_SAMPLE_DATA=1 in its environment to allow it (see docs/sample_data.md).'
 
-  if (process.env.SEED_DEMO_DATA === '1') {
-    return { allowed: true, reason: 'SEED_DEMO_DATA=1 is set locally.' }
-  }
-
-  return {
-    allowed: false,
-    reason:
-      vercelEnv === 'production'
-        ? 'Blocked: this is a Production deployment. Demo data is only written to Preview.'
-        : 'Blocked: set SEED_DEMO_DATA=1 to seed a local database.',
-  }
-}
-
-export interface SeedAvailability {
+export interface SampleDataOverview {
   allowed: boolean
   reason: string
-  projectName: string
+  codeVersion: string
+  status: SampleStatus | null
+  statusError: string | null
+  accounts: SampleLoginCard[]
 }
 
-export async function getSeedAvailability(): Promise<SeedAvailability> {
+export async function getSampleDataOverview(): Promise<SampleDataOverview> {
   await requireRole(['admin'])
-  return { ...seedingAllowed(), projectName: DEMO_PROJECT_NAME }
+  const allowed = sampleSeedingAllowed()
+  let status: SampleStatus | null = null
+  let statusError: string | null = null
+  if (allowed) {
+    try {
+      status = await getSampleStatus(createServiceClient())
+    } catch (error) {
+      statusError = error instanceof Error ? error.message : 'Could not read the sample status.'
+    }
+  }
+  return {
+    allowed,
+    reason: allowed ? 'SEED_SAMPLE_DATA=1 is set for this deployment.' : NOT_ENABLED,
+    codeVersion: SAMPLE_DATA_VERSION,
+    status,
+    statusError,
+    accounts: sampleLoginCards(),
+  }
 }
 
-export async function seedPreviewData(): Promise<SeedResult> {
+const MODES = ['ensure', 'reset', 'remove'] as const
+type PanelMode = (typeof MODES)[number]
+
+export async function runSampleData(mode: PanelMode): Promise<ActionResult<SampleRunResult>> {
   await requireRole(['admin'])
+  if (!MODES.includes(mode)) return actionRefuse('Unknown sample data action.')
+  if (!sampleSeedingAllowed()) return actionRefuse(NOT_ENABLED)
 
-  const { allowed, reason } = seedingAllowed()
-  if (!allowed) throw new Error(reason)
-
-  const supabase = createServiceClient()
-  const result = await seedDemoData(supabase)
-
-  if (result.seeded) {
-    await recordAuditEvent({
-      action: 'demo.seed',
-      entityType: 'project',
-      metadata: result.counts,
-    })
+  let result: SampleRunResult
+  try {
+    result = await runSampleSeed(createServiceClient(), mode)
+  } catch (error) {
+    return actionRefuse(error instanceof Error ? error.message : 'The sample data action failed.')
   }
 
-  return result
+  // Not tagged as sample, so the record of who reset or removed it survives the reset.
+  await recordAuditEvent({
+    action: `sample.${mode}`,
+    entityType: 'sample_dataset',
+    metadata: { version: SAMPLE_DATA_VERSION, outcome: result.action, counts: result.counts ?? {} },
+  })
+  return actionOk(result)
 }

@@ -7,7 +7,7 @@
 
 ### 1. Seeded User Accounts & Credentials Matrix
 
-The following active user accounts have been provisioned and seeded in the database to enable immediate testing and evaluation of all three core system roles:
+The following active user accounts have been provisioned and seeded in the database to enable immediate testing and evaluation of all core system roles:
 
 | Personnel Name | Login Email | Initial Password | Role | Assigned Unit / Scope |
 | :--- | :--- | :--- | :---: | :--- |
@@ -18,6 +18,9 @@ The following active user accounts have been provisioned and seeded in the datab
 
 > [!NOTE]
 > All passwords are case-sensitive and meet complexity standards. Users can authenticate directly on the login portal (`/login` or `/`).
+
+> [!IMPORTANT]
+> These four accounts belong to the sample cast. `npm run seed` (with `SEED_SAMPLE_DATA=1`) creates them with these passwords, along with eight more identities: a second admin, a geotechnical engineer, three more inspectors (one of them deactivated) and two viewers. [`sample_data.md`](sample_data.md) lists the full cast, what each identity sees, and how to reset the data. Where `SAMPLE_ACCOUNT_PASSWORD` is set, every sample account uses that password instead.
 
 ---
 

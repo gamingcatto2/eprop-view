@@ -32,7 +32,7 @@ it is amended in a reviewed commit.
 | Branch flow | feature → `staging` (free) → `main` (owner's go signal only) |
 | Preview target | GitHub integration; `productionBranch = main`; every other branch is a Preview |
 | Preview database | separate Supabase project, `gbuwldihkmapzondxkto`, Preview-scoped env vars only |
-| Preview seed | idempotent, admin-triggered from Settings → Demo Data; refused unless the deployment is Preview (`VERCEL_ENV=preview`) or `SEED_DEMO_DATA=1` is set locally |
+| Sample data | deterministic and versioned; written by `npm run seed`, by each deploy (`seed:deploy`), or by an admin from Settings → Sample data; refused everywhere unless the environment sets `SEED_SAMPLE_DATA=1` (see `docs/sample_data.md`) |
 | Verification gate | `tsc --noEmit`, `eslint`, node tests, `next build`, preview deploy — enforced in CI |
 | CI | GitHub Actions on every push and PR |
 | Diagram | acceptance checklist; gaps closed with honest capstone equivalents |
