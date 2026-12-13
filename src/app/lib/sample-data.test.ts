@@ -256,5 +256,9 @@ describe('Sample cast', () => {
     assert.equal(expect('sarah', 'audit_events'), 0)
     assert.deepEqual(expect('admin', 'audit_events'), { atLeast: t.audit_events.length })
     assert.equal(expect('carmen', 'share_tokens'), 0)
+    for (const table of ['inspection_images', 'ai_damage_detections', 'image_annotations'] as const) {
+      assert.ok(t[table].length > 0)
+      for (const key of ['admin', 'sarah', 'alex', 'carmen']) assert.equal(expect(key, table), t[table].length)
+    }
   })
 })

@@ -125,13 +125,15 @@ Caveats:
 - `--include-accounts` deletes the sample users. An account that non-sample rows still reference, such as a photo uploaded to another project, is deactivated instead. The CLI reports which.
 - The Settings panel never deletes accounts, because the admin using it may be one of them.
 
-## Known access gaps
+## Access fixes (migration 028)
 
-The `--verify` run exercises row-level security. These existing gaps fall outside the sample's scope; they are recorded so nobody mistakes them for seed bugs.
+Building the sample surfaced three database gaps. Migration `028_evidence_access_and_zone_fixes.sql` closes them; run `npm run db:migrate` to apply it. Until it is applied, `--verify` fails the deactivated-account checks on photos, detections and annotations.
 
-- Deactivated accounts still get a Supabase session. The app signs them out at once and `dal.ts` blocks every page. Directly against the API, though, `image_annotations_select` is `USING (true)`, so a deactivated account can still read every annotation. Projects, photos and detections return nothing, as they should. (The migration files also show `projects_select_authenticated` as `USING (true)`, but the live database already hides projects from deactivated accounts.) `--verify` prints this as a note.
-- Deleting an inspection photo or detection that is the only target of a forensic evidence row fails. `forensic_evidence` sets those links to NULL on delete, but its `forensic_evidence_target` CHECK requires one of them, so a project or inspection delete that cascades through evidence is refused. Reset works around this by deleting the forensic assessments first.
-- `upsert_geospatial_zone` accepts zone types (`other`) and risk levels (`zone_d`) that the `geospatial_zones` CHECK constraints reject. The seed writes zones directly for that reason, and because the RPC requires an admin session.
+- **Deactivated accounts.** Supabase Auth still issues them a session. The app signs them out at once and `dal.ts` blocks every page. Before 028, `image_annotations_select`, `inspection_images_read`, `ai_detections_select_policy` and `projects_select_authenticated` were `USING (true)` in the migration files, so the API could serve those rows to a deactivated account. They now require `get_my_role() IS NOT NULL`. Every active role still reads all of them; inspectors are scoped by inspection, not by photo. `--verify` checks that a deactivated account reads nothing from any probed table.
+- **Forensic evidence.** `forensic_evidence` sets its photo and detection links to NULL on delete, but its `forensic_evidence_target` CHECK requires one of them. Deleting the only target of an evidence row, or a project or inspection above it, used to be refused. Now evidence that would be left with no target is deleted with it; evidence that still has a target keeps that one. Reset still deletes the forensic assessments before the projects, so it also works on a database without 028.
+- **Hazard zone RPC.** `upsert_geospatial_zone` used to accept zone types (`other`) and risk levels (`zone_d`) that the `geospatial_zones` CHECKs reject, and refused `general`, which they allow. It now accepts exactly the table's values. The seed still writes zones directly, because the RPC requires an admin session.
+
+`src/app/lib/schema-integrity.test.ts` reads the migrations and fails if any of these comes back.
 
 ## Where it lives
 

@@ -80,9 +80,10 @@ export async function removeSampleData(
   // Projects: cascades to everything beneath them.
   const projectIds = [...SAMPLE_PROJECT_IDS, ...legacyIds]
   {
-    // forensic_evidence nulls its photo and detection links on delete, but a
-    // CHECK requires one of them, so the project cascade would trip it. Remove
-    // the assessments (and with them their evidence) first.
+    // Before migration 028, forensic_evidence nulled its photo and detection
+    // links on delete while a CHECK required one of them, so the project
+    // cascade tripped it. Removing the assessments (and with them their
+    // evidence) first keeps reset working on databases without 028.
     const { data: inspections, error: listError } = await service.from('inspections').select('id').in('project_id', projectIds)
     if (listError) throw new Error(`Listing sample inspections failed: ${listError.message}`)
     const inspectionIds = (inspections ?? []).map((row) => row.id as string)

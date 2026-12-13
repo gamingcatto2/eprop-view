@@ -47,6 +47,10 @@ export function buildProbes(dataset: SampleDataset, accountIds: Map<string, stri
 
   return [
     { table: 'projects', ids: ids(t.projects), expect: () => t.projects.length },
+    // Photos, detections and annotations: every active role reads all of them.
+    { table: 'inspection_images', ids: ids(t.inspection_images), expect: () => t.inspection_images.length },
+    { table: 'ai_damage_detections', ids: ids(t.ai_damage_detections), expect: () => t.ai_damage_detections.length },
+    { table: 'image_annotations', ids: ids(t.image_annotations), expect: () => t.image_annotations.length },
     {
       table: 'inspections',
       ids: ids(t.inspections),
@@ -141,7 +145,8 @@ export async function verifySampleIdentities(
     const { error: signInError } = await client.auth.signInWithPassword({ email: account.email, password: samplePassword(account) })
 
     if (!account.isActive) {
-      // Supabase Auth still issues a session; the app refuses it (dal.ts) and RLS returns nothing role-gated.
+      // Supabase Auth still issues a session; the app refuses it (dal.ts), and
+      // every read policy requires a role (migration 028), so RLS returns nothing.
       if (signInError) {
         checks.push({ account: account.email, role: 'deactivated', table: 'sign-in', expected: 'refused', actual: 'refused', ok: true })
         log(`${account.email.padEnd(32)} ok (sign-in refused)`)
@@ -149,17 +154,11 @@ export async function verifySampleIdentities(
       }
       for (const probe of probes) {
         const actual = await countRows(client, probe)
-        if (probe.table === 'projects') {
-          if (typeof actual === 'number' && actual > 0) notes.push(`Deactivated accounts can still list projects (projects_select_authenticated is USING (true)); the app blocks them at sign-in.`)
-          continue
-        }
         checks.push({ account: account.email, role: 'deactivated', table: probe.table, expected: 0, actual, ok: actual === 0 })
       }
-      const annotations = await client.from('image_annotations').select('id', { count: 'exact', head: true }).in('image_id', dataset.tables.inspection_images.slice(0, 60).map((row) => String(row.id)))
-      if ((annotations.count ?? 0) > 0) notes.push('Deactivated accounts can still read annotations (image_annotations_select is USING (true)); the app blocks them at sign-in.')
       await client.auth.signOut()
       const failed = checks.filter((check) => check.account === account.email && !check.ok).length
-      log(`${account.email.padEnd(32)} ${failed ? `${failed} check(s) failed` : 'ok (deactivated: role-gated data hidden)'}`)
+      log(`${account.email.padEnd(32)} ${failed ? `${failed} check(s) failed` : 'ok (deactivated: nothing readable)'}`)
       continue
     }
 
