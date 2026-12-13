@@ -17,7 +17,8 @@
     "verify:preview": "tsx src/scripts/verify-preview.ts",
     "db:migrate:preview": "tsx src/scripts/verify-preview.ts --migrate",
     "backfill:capture": "tsx src/scripts/backfill-capture-metadata.ts",
-    "export:dataset": "tsx src/scripts/export-annotations.ts"
+    "export:dataset": "tsx src/scripts/export-annotations.ts",
+    "docs:handbook": "node docs/handbook/build.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
