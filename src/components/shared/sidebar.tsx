@@ -5,7 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
-import { createClient } from '@/app/lib/supabase/client'
+import { signOutClient } from '@/app/lib/client-sign-out'
 import { useProfile, useUnreadAssetNotifications } from '@/app/lib/queries'
 import { navItemsForRole } from '@/app/lib/navigation'
 import { NAV_ICONS } from './nav-icons'
@@ -34,15 +34,7 @@ export function Sidebar() {
   const handleLogout = async () => {
     if (isLoggingOut) return
     setIsLoggingOut(true)
-    try {
-      queryClient.clear()
-      const supabase = createClient()
-      await supabase.auth.signOut()
-    } catch (err) {
-      console.error('Logout error:', err)
-    } finally {
-      window.location.replace('/')
-    }
+    await signOutClient(queryClient)
   }
 
   const userRole = profile?.role || 'viewer'

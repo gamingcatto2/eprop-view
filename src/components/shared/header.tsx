@@ -4,6 +4,7 @@ import { useProfile } from '@/app/lib/queries'
 import { resolveHeaderTitle } from '@/app/lib/ui-helpers'
 import { useNav } from './nav-wrapper'
 import { usePathname } from 'next/navigation'
+import { SearchTrigger } from '@/components/search/search-trigger'
 
 export function Header() {
   const { data: profile } = useProfile()
@@ -45,6 +46,7 @@ export function Header() {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <SearchTrigger />
         {/* Role badge is redundant on the narrowest screens; the avatar remains. */}
         <span
  className={`hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${roleBadgeClass}`}

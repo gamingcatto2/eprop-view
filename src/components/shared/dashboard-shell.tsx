@@ -1,6 +1,8 @@
 'use client'
 
-import React from 'react'
+import React, { Suspense } from 'react'
+import { SearchProvider } from '@/components/search/search-provider'
+import { FocusTarget } from '@/components/search/focus-target'
 import { InitialProfileProvider } from '@/app/lib/queries'
 import { WorkspaceFiltersProvider } from '@/components/shared/report-filters'
 import { Header } from '@/components/shared/header'
@@ -18,17 +20,22 @@ export function DashboardShell({
   return (
     <InitialProfileProvider value={initialProfile}>
       <WorkspaceFiltersProvider>
-        <NavWrapper>
-          <Header />
-          {/* The shell's <main> owns scrolling; nested overflow caused iOS
-              scroll-chaining and unpredictable sticky behaviour. */}
-          <div className="flex-1 flex flex-col min-h-0 relative">
-            <RealtimeSync />
-            <div className="print:overflow-visible print:h-auto p-4 sm:p-6 lg:p-8 space-y-6">
-              {children}
+        <SearchProvider>
+          <NavWrapper>
+            <Header />
+            {/* The shell's <main> owns scrolling; nested overflow caused iOS
+                scroll-chaining and unpredictable sticky behaviour. */}
+            <div className="flex-1 flex flex-col min-h-0 relative">
+              <RealtimeSync />
+              <Suspense fallback={null}>
+                <FocusTarget />
+              </Suspense>
+              <div className="print:overflow-visible print:h-auto p-4 sm:p-6 lg:p-8 space-y-6">
+                {children}
+              </div>
             </div>
-          </div>
-        </NavWrapper>
+          </NavWrapper>
+        </SearchProvider>
       </WorkspaceFiltersProvider>
     </InitialProfileProvider>
   )

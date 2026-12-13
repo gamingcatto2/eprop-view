@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useProfile } from '@/app/lib/queries'
 import { useUpdateProfile } from '@/app/lib/mutations'
 import { Field, InlineMessage, Panel, inputClass } from '@/components/structural/ui'
+import { ShortcutSetting } from '@/components/search/shortcut-setting'
 
 /**
  * Profile self-service.
@@ -101,6 +102,12 @@ export default function ProfilePage() {
           </button>
         </form>
       </Panel>
+
+      {profile && (
+        <Panel title="Keyboard" description="Saved on this device for your account.">
+          <ShortcutSetting userId={profile.id} />
+        </Panel>
+      )}
 
       <Panel title="What your role can do">
         <ul className="space-y-1.5 text-xs sm:text-sm text-slate-600 font-medium">
