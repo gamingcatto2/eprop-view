@@ -5,19 +5,10 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
-import {
-  ClipboardList,
-  FileText,
-  FolderKanban,
-  Globe2,
-  LayoutDashboard,
-  ScanLine,
-  Settings,
-  Tag,
-  UserCircle,
-} from 'lucide-react'
 import { createClient } from '@/app/lib/supabase/client'
 import { useProfile, useUnreadAssetNotifications } from '@/app/lib/queries'
+import { navItemsForRole } from '@/app/lib/navigation'
+import { NAV_ICONS } from './nav-icons'
 import { useNav } from './nav-wrapper'
 import { useMediaQuery } from './use-media-query'
 
@@ -56,25 +47,11 @@ export function Sidebar() {
 
   const userRole = profile?.role || 'viewer'
 
-  const navItems = [
-    { href: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard, roles: ['admin', 'engineer'] },
-    { href: '/projects', label: 'Projects', Icon: FolderKanban, roles: ['admin', 'engineer', 'inspector'] },
-    { href: '/environmental', label: 'Environmental View', Icon: Globe2, roles: ['admin', 'engineer'] },
-    { href: '/reports', label: 'Reports', Icon: ClipboardList, roles: ['admin', 'engineer'] },
-    {
-      href: '/document',
-      label: 'Documents',
-      Icon: FileText,
-      badge: unreadCount && unreadCount > 0 ? unreadCount : null,
-      roles: ['admin', 'engineer', 'inspector'],
-    },
-    { href: '/ar', label: 'Live Image Scanning', Icon: ScanLine, roles: ['inspector', 'admin'] },
-    { href: '/annotate', label: 'Annotate', Icon: Tag, roles: ['inspector', 'engineer', 'admin'] },
-    { href: '/profile', label: 'My Profile', Icon: UserCircle, roles: ['admin', 'engineer', 'inspector', 'viewer'] },
-    { href: '/settings', label: 'Settings', Icon: Settings, roles: ['admin'] },
-  ]
-
-  const visibleNavItems = navItems.filter((item) => item.roles.includes(userRole))
+  const visibleNavItems = navItemsForRole(userRole).map((item) => ({
+    ...item,
+    Icon: NAV_ICONS[item.icon],
+    badge: item.id === 'document' && unreadCount && unreadCount > 0 ? unreadCount : null,
+  }))
 
   return (
     <aside
