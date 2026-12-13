@@ -63,6 +63,22 @@ export const verifySession = cache(async () => {
   }
 })
 
+/**
+ * Session check for Route Handlers, which must answer with a status code
+ * rather than a redirect. Same rules as verifySession: a profile row is the
+ * only source of role, and a missing or deactivated profile has no access.
+ */
+export async function getApiSession(): Promise<
+  { ok: true; userId: string; role: Role } | { ok: false; status: 401 | 403 }
+> {
+  const { user, error } = await getAuthUser()
+  if (error || !user) return { ok: false, status: 401 }
+  const { data: profile, error: profileError } = await getProfileRow(user.id)
+  if (profileError || !profile) return { ok: false, status: 401 }
+  if (profile.is_active === false) return { ok: false, status: 403 }
+  return { ok: true, userId: user.id, role: profile.role as Role }
+}
+
 export async function requireRole(allowed: Role[] | Role): Promise<{ userId: string; role: Role; email: string }> {
   const session = await verifySession()
   const list = Array.isArray(allowed) ? allowed : [allowed]
