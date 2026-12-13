@@ -1,7 +1,8 @@
 'use client'
 
 import { ReportDialog } from '@/components/reports/report-dialog'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { SettingsCards } from '@/components/settings/settings-cards'
 import { CreateInspectorForm } from '@/components/settings/create-inspector-form'
 import { UserList } from '@/components/settings/user-list'
@@ -30,10 +31,28 @@ const TABS: { key: SettingsTab; label: string }[] = [
   { key: 'demo', label: 'Demo data' },
 ]
 
+const isSettingsTab = (value: string | null): value is SettingsTab => TABS.some((tab) => tab.key === value)
+
 export default function SettingsPage() {
+  return (
+    <Suspense fallback={null}>
+      <SettingsPageContent />
+    </Suspense>
+  )
+}
+
+function SettingsPageContent() {
   const { data: profile } = useProfile()
+  const searchParams = useSearchParams()
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState<SettingsTab>('overview')
+  // `?tab=` deep-links to a section (used by the global search).
+  const tabParam = searchParams.get('tab')
+  const [activeTab, setActiveTab] = useState<SettingsTab>(isSettingsTab(tabParam) ? tabParam : 'overview')
+  const [syncedTabParam, setSyncedTabParam] = useState(tabParam)
+  if (tabParam !== syncedTabParam) {
+    setSyncedTabParam(tabParam)
+    if (isSettingsTab(tabParam)) setActiveTab(tabParam)
+  }
   const isAdmin = profile?.role === 'admin'
 
   return (

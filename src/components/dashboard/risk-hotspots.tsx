@@ -222,7 +222,7 @@ export function RiskHotspots({ projectId }: { projectId?: string } = {}) {
               badge: 'bg-slate-100 text-slate-700 border-slate-200',
             }
             return (
-              <li key={item.id} className="py-1.5">
+              <li key={item.id} id={`hotspot-${item.id}`} className="py-1.5">
                 <button
                   type="button"
                   onClick={() => setExpandedId(isExpanded ? null : item.id)}

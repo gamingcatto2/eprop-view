@@ -29,8 +29,17 @@ function DocumentPageContent() {
   const { data: totalImagesCount } = useTotalInspectionImageCount()
   const { filters } = useReportFilters()
 
-  const [inspectionId, setInspectionId] = useState<string>('all')
-  const [activeTab, setActiveTab] = useState<'vault' | 'storage'>('vault')
+  // `?inspection=` and `?tab=storage` deep-link here from the global search.
+  const inspectionParam = searchParams.get('inspection')
+  const tabParam = searchParams.get('tab')
+  const [inspectionId, setInspectionId] = useState<string>(inspectionParam || 'all')
+  const [activeTab, setActiveTab] = useState<'vault' | 'storage'>(tabParam === 'storage' ? 'storage' : 'vault')
+  const [syncedParams, setSyncedParams] = useState(`${inspectionParam}|${tabParam}`)
+  if (`${inspectionParam}|${tabParam}` !== syncedParams) {
+    setSyncedParams(`${inspectionParam}|${tabParam}`)
+    if (inspectionParam) setInspectionId(inspectionParam)
+    setActiveTab(tabParam === 'storage' ? 'storage' : 'vault')
+  }
 
   const visibleInspections = useMemo(
     () => filterInspections(inspections, filters),
@@ -190,7 +199,7 @@ function DocumentPageContent() {
                 </div>
               )}
               {canCreateInspection && (
-                <div>
+                <div id="new-inspection" className="scroll-mt-20">
                   <InspectionForm />
                 </div>
               )}

@@ -152,6 +152,7 @@ export function MaintenanceTable({ projectId }: { projectId?: string } = {}) {
         {items?.map((item) => (
           <div
             key={item.id}
+            id={`maintenance-${item.id}`}
             role={canManage ? 'button' : undefined}
             tabIndex={canManage ? 0 : undefined}
             aria-label={canManage ? `Edit task: ${item.title}` : undefined}

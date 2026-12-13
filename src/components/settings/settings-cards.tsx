@@ -249,7 +249,7 @@ export function SettingsCards() {
 
       {/* 3. AI Model Management (Admin Section) */}
       {isAdmin && (
-        <div className="bg-white p-5 sm:p-6 lg:p-8 rounded-lg sm:rounded-lg border border-slate-200 space-y-6 lg:col-span-2 xl:col-span-3">
+        <div id="ai-models" className="bg-white p-5 sm:p-6 lg:p-8 rounded-lg sm:rounded-lg border border-slate-200 space-y-6 lg:col-span-2 xl:col-span-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
             <div>
               <h3 className="text-xs font-semibold text-slate-600 mb-1">

@@ -18,14 +18,17 @@ export function RealtimeSync() {
       .channel('dashboard-sync')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'inspections' }, () => {
         queryClient.invalidateQueries({ queryKey: ['inspections'] })
+        queryClient.invalidateQueries({ queryKey: ['global-search'] })
         queryClient.invalidateQueries({ queryKey: ['stats'] })
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'reports' }, () => {
         queryClient.invalidateQueries({ queryKey: ['reports'] })
+        queryClient.invalidateQueries({ queryKey: ['global-search'] })
         queryClient.invalidateQueries({ queryKey: ['stats'] })
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'maintenance_priorities' }, () => {
         queryClient.invalidateQueries({ queryKey: ['maintenance'] })
+        queryClient.invalidateQueries({ queryKey: ['global-search'] })
         queryClient.invalidateQueries({ queryKey: ['stats'] })
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'image_comments' }, () => {

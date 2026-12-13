@@ -69,7 +69,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   { id: 'demo', label: 'Demo data', href: '/settings?tab=demo', aliases: ['seed', 'sample data', 'demo'] },
   { id: 'ai-models', label: 'AI models', href: '/settings?tab=overview&focus=ai-models', aliases: ['registry', 'model registry', 'detector', 'onnx', 'model', 'models'] },
   { id: 'storage', label: 'Storage lifecycle', href: '/document?tab=storage', aliases: ['storage', 'orphans', 'lifecycle', 'retention'] },
-  { id: 'backup', label: 'Backup & restore', href: '/reports?focus=backup-restore', aliases: ['backup', 'export json', 'import', 'restore'] },
+  { id: 'backup', label: 'Backup & restore', href: '/reports?tab=backup&focus=backup-restore', aliases: ['backup', 'export json', 'import', 'restore'] },
 ]
 
 /**

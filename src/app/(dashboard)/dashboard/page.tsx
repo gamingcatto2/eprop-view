@@ -251,6 +251,7 @@ function DashboardPageContent() {
           )}
           {canExport && (
             <button
+              id="export-maintenance"
               type="button"
               onClick={handleExportMaintenance}
               disabled={exportingMaintenance}
@@ -309,10 +310,12 @@ function DashboardPageContent() {
 
       {/* Row 3: what needs doing, next to where problems were found. */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 items-start">
-        <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-5">
+        <div id="maintenance-panel" className="min-w-0 rounded-lg border border-slate-200 bg-white p-5">
           <MaintenanceTable projectId={effectiveProjectId} />
         </div>
-        <RiskHotspots projectId={effectiveProjectId} />
+        <div id="hotspot-panel" className="min-w-0">
+          <RiskHotspots projectId={effectiveProjectId} />
+        </div>
       </div>
 
       {/* Row 4: trends and structural movement. */}

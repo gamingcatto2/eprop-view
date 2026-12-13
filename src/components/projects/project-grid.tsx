@@ -131,6 +131,8 @@ export function ProjectGrid() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['projects'] }),
       queryClient.invalidateQueries({ queryKey: ['stats'] }),
+      // A renamed or archived project must not linger in search results.
+      queryClient.invalidateQueries({ queryKey: ['global-search'] }),
     ])
   }
 

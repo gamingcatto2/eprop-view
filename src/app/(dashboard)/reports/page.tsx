@@ -28,7 +28,14 @@ function ReportsPageContent() {
   // The URL is the single source of truth for the project scope. Mirroring it in
   // state made the selector flick back for a render on every change.
   const projectId = searchParams.get('project') || 'all'
-  const [activeTab, setActiveTab] = useState<'reports' | 'backup'>('reports')
+  // `?tab=backup` deep-links to Backup & restore (used by the global search).
+  const tabParam = searchParams.get('tab')
+  const [activeTab, setActiveTab] = useState<'reports' | 'backup'>(tabParam === 'backup' ? 'backup' : 'reports')
+  const [syncedTabParam, setSyncedTabParam] = useState(tabParam)
+  if (tabParam !== syncedTabParam) {
+    setSyncedTabParam(tabParam)
+    if (tabParam === 'backup' || tabParam === 'reports') setActiveTab(tabParam)
+  }
 
   // The status tiles drive the shared workspace `status` filter, which already
   // owns `?status=` in the URL and is applied server-side by the CSV export, so
@@ -164,6 +171,7 @@ function ReportsPageContent() {
             {canExportReport && (
               <>
                 <Button
+                  id="export-reports"
                   variant="outline"
                   disabled={exportingType !== null}
                   onClick={handleExportReportsCsv}
@@ -173,6 +181,7 @@ function ReportsPageContent() {
                   {exportingType === 'reports' ? 'Downloading…' : 'Export Reports CSV'}
                 </Button>
                 <Button
+                  id="export-detections"
                   variant="outline"
                   disabled={exportingType !== null}
                   onClick={handleExportDetectionsCsv}
@@ -218,7 +227,9 @@ function ReportsPageContent() {
 
         {activeTab === 'backup' && isAdmin ? (
           <div {...tabPanelProps('reports-section', 'backup')}>
-            <BackupRestore />
+            <div id="backup-restore">
+              <BackupRestore />
+            </div>
           </div>
         ) : (
           <div {...(isAdmin ? tabPanelProps('reports-section', 'reports') : {})} className="space-y-6">
