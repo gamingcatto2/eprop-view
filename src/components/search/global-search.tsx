@@ -352,6 +352,9 @@ export function GlobalSearch({
                 ref={inputRef}
                 placeholder="Search projects, reports, inspections, pages…"
                 aria-label="Search"
+                // The list is always shown inline, so the combobox is always expanded.
+                aria-expanded
+                aria-controls="global-search-results"
                 autoComplete="off"
                 autoCorrect="off"
                 autoCapitalize="none"
@@ -382,14 +385,14 @@ export function GlobalSearch({
                   <InlineMessage tone={notice === 'Copied' ? 'success' : 'error'}>{notice}</InlineMessage>
                 </div>
               )}
-              {noResults && (
+              {noResults && !search.isError && (
                 <div className="px-3 pb-2 pt-3">
                   <p className="text-sm font-semibold text-foreground">No matches for ‘{input.trim()}’</p>
                   <p className="mt-1 text-sm text-slate-600">Check the spelling, or try a project name, report ID or page.</p>
                 </div>
               )}
 
-              <Autocomplete.List aria-label="Search results">
+              <Autocomplete.List id="global-search-results" aria-label="Search results">
                 {groups.map((group, index) => (
                   <div key={group.value}>
                     {index === skeletonAt && <RecordsSkeleton />}
