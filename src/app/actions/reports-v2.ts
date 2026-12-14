@@ -4,11 +4,13 @@ import { randomBytes } from 'node:crypto'
 import { createClient } from '@/app/lib/supabase/server'
 import { requireRole } from '@/app/lib/dal'
 import { recordAuditEvent } from '@/app/lib/audit'
-import { checkDivergence, formatPhp, tableEstimate } from '@/app/lib/structural/cost-table'
+import { COST_EDITOR_ROLES, costAmount, costAmountSchema, costBasisSchema, summarizeCost } from '@/app/lib/report-costs'
+import { actionOk, actionRefuse, type ActionResult } from '@/app/lib/action-result'
 import { z } from 'zod'
 import { formatCaptureLocation } from '@/app/lib/capture/location'
 import type {
   AIDamageDetection,
+  AiRecommendation,
   ARAnchor,
   AuditEvent,
   CostEstimate,
@@ -22,8 +24,8 @@ import type {
  * Report lifecycle actions introduced by the capstone v2 scope.
  *
  * Reports already had a partial update path; this file adds full editing with
- * revision snapshots, the assessment-limitation statement, AI/table cost
- * estimates, recommendation sign-off, sharing, and the admin audit reader.
+ * revision snapshots, the assessment-limitation statement, engineer-entered
+ * cost estimates, recommendation sign-off, sharing, and the admin audit reader.
  */
 
 const uuid = z.string().uuid()
@@ -147,7 +149,7 @@ export async function getReportLimitation(reportId: string): Promise<ReportLimit
 }
 
 // -----------------------------------------------------------------
-// A6. Cost estimates — AI range cross-checked against the table
+// A6. Cost estimates, entered by the reviewing engineer
 // -----------------------------------------------------------------
 
 const costSchema = z
@@ -155,61 +157,67 @@ const costSchema = z
     inspectionId: uuid.nullish(),
     detectionId: uuid.nullish(),
     reportId: uuid.nullish(),
+    // Kept for classification of the entry; recorded in the audit trail.
     damageType: z.enum(['crack', 'corrosion', 'spalling', 'deformation', 'leakage', 'none']),
     severity: z.enum(['low', 'medium', 'high', 'critical']),
     elementType: z
       .enum(['beam', 'column', 'slab', 'wall', 'foundation', 'facade', 'roof', 'general', 'other'])
       .default('general'),
-    aiLowPhp: z.number().min(0).max(100_000_000).nullish(),
-    aiLikelyPhp: z.number().min(0).max(100_000_000).nullish(),
-    aiHighPhp: z.number().min(0).max(100_000_000).nullish(),
-    aiBasis: z.string().max(2000).nullish(),
-    aiConfidence: z.number().min(0).max(1).nullish(),
+    amountPhp: costAmountSchema,
+    basis: costBasisSchema,
   })
   .strict()
   .refine((value) => Boolean(value.inspectionId || value.detectionId || value.reportId), {
     message: 'A cost estimate must be attached to an inspection, detection or report.',
   })
-  .refine(
-    (value) =>
-      value.aiLowPhp == null || value.aiHighPhp == null || value.aiLowPhp <= value.aiHighPhp,
-    { message: 'The AI low estimate cannot exceed the high estimate.' }
-  )
+
+const costUpdateSchema = z
+  .object({ costEstimateId: uuid, amountPhp: costAmountSchema, basis: costBasisSchema })
+  .strict()
+
+function firstIssue(error: z.ZodError): string {
+  return error.issues[0]?.message ?? 'Check the cost estimate and try again.'
+}
+
+/** Report-state guards (locked or signed reports) are expected refusals, not faults. */
+function costGuardRefusal(error: { code?: string; message?: string } | null): string | null {
+  return error?.code === '42501' && error.message ? error.message : null
+}
 
 export async function saveCostEstimate(
   input: z.input<typeof costSchema>
-): Promise<CostEstimate> {
-  const { userId, role } = await requireRole(['inspector', 'engineer', 'admin'])
-  const parsed = costSchema.parse(input)
+): Promise<ActionResult<CostEstimate>> {
+  const { userId } = await requireRole([...COST_EDITOR_ROLES])
+  const parsed = costSchema.safeParse(input)
+  if (!parsed.success) return actionRefuse(firstIssue(parsed.error))
+  const value = parsed.data
   const supabase = await createClient()
-
-  const tableValue = tableEstimate(parsed.damageType, parsed.severity, parsed.elementType)
-  const divergence = checkDivergence(parsed.aiLikelyPhp, tableValue)
-
-  const provenance = parsed.aiLikelyPhp != null ? 'gemini' : 'table'
+  const now = new Date().toISOString()
 
   const { data, error } = await supabase
     .from('cost_estimates')
     .insert({
-      inspection_id: parsed.inspectionId ?? null,
-      detection_id: parsed.detectionId ?? null,
-      report_id: parsed.reportId ?? null,
-      ai_low_php: parsed.aiLowPhp ?? null,
-      ai_likely_php: parsed.aiLikelyPhp ?? null,
-      ai_high_php: parsed.aiHighPhp ?? null,
-      ai_basis: parsed.aiBasis ?? null,
-      ai_confidence: parsed.aiConfidence ?? null,
-      table_estimate_php: tableValue,
-      divergence_flag: divergence.divergent,
-      provenance,
-      // A divergence must be confirmed by an engineer before the figure can be
-      // treated as agreed; the UI enforces this, and the audit trail records it.
-      confirmed_by: divergence.divergent || role === 'inspector' ? null : userId,
-      confirmed_at: divergence.divergent || role === 'inspector' ? null : new Date().toISOString(),
+      inspection_id: value.inspectionId ?? null,
+      detection_id: value.detectionId ?? null,
+      report_id: value.reportId ?? null,
+      ai_low_php: null,
+      ai_likely_php: null,
+      ai_high_php: null,
+      ai_basis: null,
+      ai_confidence: null,
+      table_estimate_php: null,
+      divergence_flag: false,
+      provenance: 'engineer',
+      override_php: value.amountPhp,
+      override_reason: value.basis,
+      confirmed_by: userId,
+      confirmed_at: now,
     })
     .select()
     .single()
 
+  const saveRefusal = costGuardRefusal(error)
+  if (saveRefusal) return actionRefuse(saveRefusal)
   if (error || !data) throw error ?? new Error('Failed to save cost estimate')
 
   await recordAuditEvent({
@@ -217,42 +225,73 @@ export async function saveCostEstimate(
     entityType: 'cost_estimate',
     entityId: data.id,
     after: {
-      table: tableValue,
-      aiLikely: parsed.aiLikelyPhp ?? null,
-      divergent: divergence.divergent,
-      reason: divergence.reason,
+      amountPhp: value.amountPhp,
+      basis: value.basis,
+      damageType: value.damageType,
+      severity: value.severity,
+      elementType: value.elementType,
     },
   })
 
-  return data as CostEstimate
+  return actionOk(data as CostEstimate)
 }
 
-export async function confirmCostEstimate(costEstimateId: string, reason: string): Promise<CostEstimate> {
-  const { userId } = await requireRole(['engineer', 'admin'])
-  const safeReason = z.string().min(10).max(2000).parse(reason)
+export async function updateCostEstimate(
+  input: z.input<typeof costUpdateSchema>
+): Promise<ActionResult<CostEstimate>> {
+  const { userId } = await requireRole([...COST_EDITOR_ROLES])
+  const parsed = costUpdateSchema.safeParse(input)
+  if (!parsed.success) return actionRefuse(firstIssue(parsed.error))
+  const value = parsed.data
   const supabase = await createClient()
+
+  const { data: before, error: readError } = await supabase
+    .from('cost_estimates')
+    .select('id, override_php, override_reason, table_estimate_php, ai_likely_php, provenance')
+    .eq('id', value.costEstimateId)
+    .maybeSingle()
+  if (readError) throw readError
+  if (!before) return actionRefuse('This cost estimate no longer exists.')
 
   const { data, error } = await supabase
     .from('cost_estimates')
     .update({
+      provenance: 'engineer',
+      override_php: value.amountPhp,
+      override_reason: value.basis,
+      // The edited row is the engineer's figure; the previous values stay in the audit trail.
+      table_estimate_php: null,
+      ai_low_php: null,
+      ai_likely_php: null,
+      ai_high_php: null,
+      ai_basis: null,
+      ai_confidence: null,
+      divergence_flag: false,
       confirmed_by: userId,
       confirmed_at: new Date().toISOString(),
-      override_reason: safeReason,
     })
-    .eq('id', uuid.parse(costEstimateId))
+    .eq('id', value.costEstimateId)
     .select()
     .single()
 
-  if (error || !data) throw error ?? new Error('Failed to confirm cost estimate')
+  const updateRefusal = costGuardRefusal(error)
+  if (updateRefusal) return actionRefuse(updateRefusal)
+  if (error || !data) throw error ?? new Error('Failed to update cost estimate')
 
   await recordAuditEvent({
-    action: 'cost_estimate.confirm',
+    action: 'cost_estimate.update',
     entityType: 'cost_estimate',
     entityId: data.id,
-    after: { reason: safeReason, table: data.table_estimate_php, ai: data.ai_likely_php },
+    before: {
+      amountPhp: costAmount(before as CostEstimate),
+      basis: before.override_reason ?? null,
+      provenance: before.provenance,
+      aiLikelyPhp: before.ai_likely_php ?? null,
+    },
+    after: { amountPhp: value.amountPhp, basis: value.basis },
   })
 
-  return data as CostEstimate
+  return actionOk(data as CostEstimate)
 }
 
 export async function getCostEstimates(params: {
@@ -281,23 +320,11 @@ export async function summarizeCostEstimate(costEstimateId: string): Promise<str
     .single()
 
   if (error || !data) throw error ?? new Error('Cost estimate not found')
-
-  const row = data as CostEstimate
-  const parts = [
-    `Table estimate: ${formatPhp(row.table_estimate_php)}.`,
-    row.ai_likely_php != null
-      ? `AI-assisted range: ${formatPhp(row.ai_low_php)} – ${formatPhp(row.ai_high_php)} (likely ${formatPhp(row.ai_likely_php)}).`
-      : 'No AI estimate recorded.',
-    row.divergence_flag
-      ? `Divergence flagged and ${row.confirmed_by ? 'confirmed by an engineer' : 'NOT yet confirmed'}.`
-      : 'No divergence flagged.',
-  ]
-
-  return parts.join(' ')
+  return summarizeCost(data as CostEstimate)
 }
 
 // -----------------------------------------------------------------
-// A5. Recommendations — AI drafts, engineer signs
+// A5. Recommendations, written and signed by the engineer
 // -----------------------------------------------------------------
 
 const recommendationSchema = z
@@ -306,7 +333,7 @@ const recommendationSchema = z
     reportId: uuid.nullish(),
     detectionId: uuid.nullish(),
     draftText: z.string().max(10_000).nullish(),
-    provenance: z.enum(['gemini', 'heuristic', 'engineer']).default('engineer'),
+    provenance: z.literal('engineer').default('engineer'),
   })
   .strict()
   .refine((value) => Boolean(value.inspectionId || value.reportId), {
@@ -380,6 +407,39 @@ export async function getRecommendations(params: {
   const { data, error } = await query.order('created_at', { ascending: false }).limit(100)
   if (error) throw error
   return (data || []) as Recommendation[]
+}
+
+export interface PhotoRecommendation {
+  imageId: string
+  caption: string
+  location: string | null
+  recommendation: AiRecommendation
+  model: string | null
+  recordedAt: string | null
+}
+
+/**
+ * DeepSeek suggestions stored on the inspection's analysed photos. Read-only
+ * input for the engineer, who writes and signs the report recommendation.
+ */
+export async function getPhotoRecommendations(inspectionId: string): Promise<PhotoRecommendation[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('inspection_images')
+    .select('id, caption, ai_recommendation, ai_recommendation_model, ai_recommendation_at, capture_latitude, capture_longitude, capture_accuracy_m, capture_location_source')
+    .eq('inspection_id', uuid.parse(inspectionId))
+    .not('ai_recommendation', 'is', null)
+    .order('ai_recommendation_at', { ascending: false })
+    .limit(50)
+  if (error) throw error
+  return (data ?? []).map((row) => ({
+    imageId: String(row.id),
+    caption: String(row.caption ?? 'Inspection photo'),
+    location: formatCaptureLocation(row),
+    recommendation: row.ai_recommendation as AiRecommendation,
+    model: row.ai_recommendation_model ?? null,
+    recordedAt: row.ai_recommendation_at ?? null,
+  }))
 }
 
 // -----------------------------------------------------------------
@@ -496,61 +556,6 @@ export async function getReportPublication(reportId: string): Promise<{
     limitation, costs, detections, anchors, images,
   }
 }
-
-/** Load reviewed findings on the server so drafting never invents a default defect or severity. */
-/**
- * A refusal is returned, never thrown: production strips messages from thrown
- * server-action errors, so an expected "verify a detection first" guard would
- * reach the browser as an opaque React error instead of a sentence.
- */
-export type RecommendationDraftContext =
-  | {
-      available: true
-      damageType: import('@/app/types').DamageType
-      severity: import('@/app/types').SeverityLevel
-      elementType: import('@/app/types').StructuralElement
-      context: string
-    }
-  | { available: false; reason: string }
-
-export async function getRecommendationDraftContext(
-  reportId: string
-): Promise<RecommendationDraftContext> {
-  await requireRole(['engineer', 'admin'])
-  const supabase = await createClient()
-  const { data: report, error } = await supabase.from('reports')
-    .select('id, inspection_id, key_findings').eq('id', uuid.parse(reportId)).single()
-  if (error || !report?.inspection_id) {
-    return { available: false, reason: 'Link this report to an inspection before drafting from its evidence.' }
-  }
-  const { getDetectionsForInspection } = await import('./ai')
-  const [allDetections, costs, inspectionResult] = await Promise.all([
-    getDetectionsForInspection(report.inspection_id), getCostEstimates({ reportId }),
-    supabase.from('inspections').select('structural_element, notes, location').eq('id', report.inspection_id).single(),
-  ])
-  if (inspectionResult.error) {
-    return { available: false, reason: 'The linked inspection could not be read.' }
-  }
-  const reviewed = allDetections.filter((item) => item.verified_by && item.provenance !== 'legacy_synthetic')
-  if (reviewed.length === 0) {
-    return {
-      available: false,
-      reason:
-        'This inspection has no verified detections yet. Run the AI analysis on an image and verify a detection before drafting from evidence — or write the recommendation manually.',
-    }
-  }
-  const dominant = [...reviewed].sort((a, b) => b.severity_score - a.severity_score)[0]
-  const allowedElements = ['beam','column','slab','wall','foundation','facade','roof','general','other']
-  const element = inspectionResult.data?.structural_element
-  const context = [
-    `Report findings: ${report.key_findings ?? ''}`,
-    `Inspection: ${inspectionResult.data?.location ?? ''}. ${inspectionResult.data?.notes ?? ''}`,
-    `Verified findings: ${JSON.stringify(reviewed.map((item) => ({ type: item.damage_type, severity: item.severity, score: item.severity_score, notes: item.notes, provenance: item.provenance })))}`,
-    `Planning costs (PHP): ${JSON.stringify(costs.map((item) => ({ table: item.table_estimate_php, low: item.ai_low_php, likely: item.ai_likely_php, high: item.ai_high_php, confirmed: Boolean(item.confirmed_at), divergent: item.divergence_flag })))}`,
-  ].join('\n').slice(0, 2000)
-  return { available: true, damageType: dominant.damage_type, severity: dominant.severity, elementType: (allowedElements.includes(element) ? element : 'general') as import('@/app/types').StructuralElement, context }
-}
-
 
 export async function getReportNarrativeContext(reportId: string): Promise<{
   title: string; riskScore: number; riskLevel: import('@/app/types').RiskLevel; findings: string;

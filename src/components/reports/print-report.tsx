@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useQueries } from '@tanstack/react-query'
 import type { Report } from '@/app/types'
 import { getReportPublication } from '@/app/actions/reports-v2'
-import { formatPhp } from '@/app/lib/structural/cost-table'
+import { summarizeCost } from '@/app/lib/report-costs'
 import { preparePrintEvidence } from '@/app/lib/print-evidence'
 import { formatCaptureLocation } from '@/app/lib/capture/location'
 
@@ -53,9 +53,7 @@ function ReviewContent({ content }: { content: Publication }) {
         {content.costs.length === 0 ? <p className="text-xs mt-2">No cost estimate recorded.</p> : (
           <ul className="text-xs space-y-2 mt-2">
             {content.costs.map((cost) => <li key={cost.id}>
-              Table: {formatPhp(cost.table_estimate_php)}. {cost.ai_likely_php != null && <>AI advisory range: {formatPhp(cost.ai_low_php)}–{formatPhp(cost.ai_high_php)}; likely {formatPhp(cost.ai_likely_php)}. </>}
-              Source: {cost.provenance}. {cost.divergence_flag ? (cost.confirmed_at ? 'Divergence confirmed by reviewer.' : 'Divergence unconfirmed; not an approved figure.') : 'No divergence flagged.'}
-              {cost.override_reason && <p>Review basis: {cost.override_reason}</p>}
+              <span className="whitespace-pre-line">{summarizeCost(cost)}</span>{cost.confirmed_at ? '' : ' Not confirmed by an engineer.'}
             </li>)}
           </ul>
         )}

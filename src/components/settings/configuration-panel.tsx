@@ -6,7 +6,7 @@ import {
   CRACK_WIDTH_BANDS,
   EXPOSURE_LABELS,
 } from '@/app/lib/structural/crack-taxonomy'
-import { COST_TABLE_VERSION, ELEMENT_MULTIPLIERS, formatPhp, tableEstimate } from '@/app/lib/structural/cost-table'
+import { COST_TABLE_VERSION } from '@/app/lib/structural/cost-table'
 import {
   DIFFERENTIAL_SETTLEMENT_THRESHOLDS_MM,
   TILT_THRESHOLDS_MM_PER_M,
@@ -71,21 +71,9 @@ export function ConfigurationPanel() {
         </ul>
       </Panel>
 
-      <Panel title="Cost Model" description="Planning-level table, in PHP. The divergence band decides when an AI figure needs a written justification.">
+      <Panel title="Repair Cost" description="How planning-level repair costs are recorded.">
         <p className="text-xs text-slate-700 font-medium">
-          Divergence is flagged when the AI likely figure falls outside 0.5×–2.0× the table value.
-        </p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {Object.entries(ELEMENT_MULTIPLIERS).map(([element, multiplier]) => (
-            <div key={element} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-              <p className="text-xs font-semibold text-slate-500">{element}</p>
-              <p className="text-sm font-semibold text-slate-900 tabular-nums">{multiplier}×</p>
-            </div>
-          ))}
-        </div>
-        <p className="text-xs text-slate-500 font-medium">
-          Example · a medium crack on a column estimates{' '}
-          {formatPhp(tableEstimate('crack', 'medium', 'column'))}, which is the figure the report shows.
+          Repair costs are entered by the reviewing engineer with a stated basis.
         </p>
       </Panel>
 
