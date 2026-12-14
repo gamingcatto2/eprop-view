@@ -3,8 +3,9 @@
 import { useState } from 'react'
 import { chromeIntentUrl } from '@/app/lib/ar/xr-environment'
 
-const buttonClass =
-  'inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50'
+const baseClass = 'inline-flex min-h-[44px] items-center justify-center rounded-lg border px-4 text-sm font-semibold'
+const primaryClass = `${baseClass} border-primary bg-primary text-white hover:bg-primary/90`
+const buttonClass = `${baseClass} border-slate-300 bg-white text-slate-800 hover:bg-slate-50`
 
 /** "Open in Chrome" (Android intent) and "Copy link" for in-app browsers. */
 export function OpenElsewhereActions({ offerChrome, offerCopyLink }: { offerChrome: boolean; offerCopyLink: boolean }) {
@@ -24,7 +25,7 @@ export function OpenElsewhereActions({ offerChrome, offerCopyLink }: { offerChro
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
         {offerChrome && (
-          <a href={chromeIntentUrl(window.location)} className={`${buttonClass} bg-primary text-white border-primary hover:bg-primary/90`}>
+          <a href={chromeIntentUrl(window.location)} className={primaryClass}>
             Open in Chrome
           </a>
         )}
