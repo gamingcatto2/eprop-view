@@ -211,6 +211,25 @@ export interface InspectionImage {
   camera_model?: string | null
   training_eligible: boolean
   capture_notes?: string | null
+  // Capture location (migration 029). Null when the device gave no position.
+  capture_latitude?: number | null
+  capture_longitude?: number | null
+  capture_accuracy_m?: number | null
+  capture_location_source?: CaptureLocationSource | null
+  // Latest DeepSeek recommendation for this photo (migration 029).
+  ai_recommendation?: AiRecommendation | null
+  ai_recommendation_model?: string | null
+  ai_recommendation_at?: string | null
+}
+
+export type CaptureLocationSource = 'device_gps' | 'exif' | 'manual'
+export type RecommendationUrgency = 'routine' | 'scheduled' | 'urgent' | 'immediate'
+
+/** Advisory next step produced by image analysis. Always needs engineer review. */
+export interface AiRecommendation {
+  action: string
+  urgency: RecommendationUrgency
+  steps: string[]
 }
 
 export interface ImageComment {
@@ -230,7 +249,8 @@ export type SeverityLevel = 'low' | 'medium' | 'high' | 'critical'
 export type AIModelTask = 'classification' | 'detection' | 'segmentation'
 export type AIModelFormat = 'tfjs' | 'onnx' | 'heuristic' | 'mock'
 export type AIJobStatus = 'pending' | 'running' | 'completed' | 'failed'
-export type DetectionProvenance = 'model' | 'heuristic' | 'synthetic' | 'legacy_synthetic' | 'gemini'
+/** 'gemini' remains for stored legacy rows; new analyses use 'deepseek'. */
+export type DetectionProvenance = 'model' | 'heuristic' | 'synthetic' | 'legacy_synthetic' | 'gemini' | 'deepseek'
 
 export interface BoundingBox {
   x: number
@@ -285,7 +305,7 @@ export interface AIDamageDetection {
 }
 
 export interface AIAnalysisJob {
-  method?: 'heuristic' | 'gemini' | 'model'
+  method?: 'heuristic' | 'gemini' | 'deepseek' | 'model'
   /** Actual method, artifact digest and any fallback reason for this run. */
   method_detail?: {
     primary?: 'model' | 'heuristic'
@@ -372,6 +392,14 @@ export interface ARAnchor {
   /** Short-lived signed URL generated at read time; never persisted. */
   image_url?: string
   created_at: string
+  // Capture location (migration 029)
+  capture_latitude?: number | null
+  capture_longitude?: number | null
+  capture_accuracy_m?: number | null
+  capture_location_source?: CaptureLocationSource | null
+  captured_at?: string | null
+  /** Read-time join from the linked inspection image; never persisted here. */
+  ai_recommendation?: AiRecommendation | null
 }
 
 // Building Master Data types (Phase C)
@@ -655,7 +683,7 @@ export interface Recommendation {
   draft_text: string | null
   final_text: string | null
   status: RecommendationStatus
-  provenance: 'gemini' | 'heuristic' | 'engineer' | 'synthetic'
+  provenance: 'gemini' | 'deepseek' | 'heuristic' | 'engineer' | 'synthetic'
   signed_by: string | null
   signed_at: string | null
   created_at: string
@@ -691,7 +719,7 @@ export interface ShareToken {
 export interface Point { x: number; y: number }
 export type GeometryKind = 'polygon' | 'box' | 'none'
 export type AnnotationStatus = 'draft' | 'submitted' | 'approved' | 'rejected'
-export type AnnotationSource = 'manual' | 'heuristic' | 'gemini' | 'model'
+export type AnnotationSource = 'manual' | 'heuristic' | 'gemini' | 'deepseek' | 'model'
 export type ScaleSource = 'printed_reference' | 'manual_gsd' | 'unknown'
 export type LightingCondition = 'direct_sun' | 'diffuse' | 'flash' | 'low_light' | 'unknown'
 export type SurfaceState = 'dry' | 'wet' | 'efflorescence' | 'debris' | 'unknown'

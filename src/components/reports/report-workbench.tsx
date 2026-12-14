@@ -12,7 +12,7 @@ import {
   updateReportWithRevision,
   upsertReportLimitation,
 } from '@/app/actions/reports-v2'
-import { draftReportNarrative, getGeminiAvailability } from '@/app/actions/gemini-analysis'
+import { draftReportNarrative, getAiAvailability } from '@/app/actions/deepseek-analysis'
 import type { Report, ReportLimitation, ReportRevision, ShareToken } from '@/app/types'
 import { Chip, EmptyState, Field, InlineMessage, Panel, formatDate, inputClass, textareaClass, useAsyncAction } from '@/components/structural/ui'
 
@@ -47,7 +47,7 @@ export function ReportWorkbench({
   const [status, setStatus] = useState<(typeof STATUS_OPTIONS)[number]>(report.status)
   const [riskScore, setRiskScore] = useState(String(report.risk_score))
   const [findings, setFindings] = useState(report.key_findings ?? '')
-  const [findingsProvenance, setFindingsProvenance] = useState<'gemini'|'heuristic'|'engineer'>((report as Report & { findings_provenance?: 'gemini'|'heuristic'|'engineer' }).findings_provenance ?? 'engineer')
+  const [findingsProvenance, setFindingsProvenance] = useState<'gemini'|'deepseek'|'heuristic'|'engineer'>((report as Report & { findings_provenance?: 'gemini'|'deepseek'|'heuristic'|'engineer' }).findings_provenance ?? 'engineer')
   const [narrativeInfo, setNarrativeInfo] = useState('')
   const [notice, setNotice] = useState('Google may process submitted report context. Do not submit confidential client data.')
   const narrative = useAsyncAction()
@@ -104,7 +104,7 @@ export function ReportWorkbench({
   useEffect(() => {
     void refresh()
     void refreshShares()
-    void getGeminiAvailability().then((availability) => setNotice(availability.notice)).catch(() => setNotice('AI service availability could not be checked. Drafts require engineer review.'))
+    void getAiAvailability().then((availability) => setNotice(availability.notice)).catch(() => setNotice('AI service availability could not be checked. Drafts require engineer review.'))
   }, [refresh, refreshShares])
 
   const handleSave = async (event: React.FormEvent) => {
@@ -146,7 +146,7 @@ export function ReportWorkbench({
     if (result) {
       setFindings(result.narrative)
       setFindingsProvenance(result.provenance)
-      setNarrativeInfo(result.model ? `Draft source: Gemini (${result.model}).` : `Draft source: deterministic heuristic. ${result.fallbackReason ?? ''}`)
+      setNarrativeInfo(result.model ? `Draft source: DeepSeek (${result.model}).` : `Draft source: deterministic heuristic. ${result.fallbackReason ?? ''}`)
     }
   }
 

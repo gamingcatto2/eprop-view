@@ -3,14 +3,20 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  analyzeImageWithGemini,
-  analyzeARSnapshotWithGemini,
-} from "@/app/actions/gemini-analysis";
+  analyzeImageWithDeepSeek,
+  analyzeARSnapshotWithDeepSeek,
+  type DeepAnalysisResult,
+} from "@/app/actions/deepseek-analysis";
 import {
   isActionResult,
   isSanitisedServerError,
   SANITISED_SERVER_MESSAGE,
 } from "@/app/lib/action-result";
+import {
+  AiRecommendationCard,
+  RECOMMENDATION_NEEDS_DEEPSEEK,
+} from "@/components/ai/ai-recommendation";
+import { DEEPSEEK_DATA_NOTICE as DATA_NOTICE } from "@/app/lib/ai/notices";
 
 /** Deliberate submission only: live camera frames never call a paid/remote model. */
 export function DeepAnalysisButton({
@@ -22,16 +28,16 @@ export function DeepAnalysisButton({
 }) {
   const queryClient = useQueryClient();
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
+  const [result, setResult] = useState<DeepAnalysisResult | null>(null);
   const [error, setError] = useState("");
   const analyze = async () => {
     setPending(true);
     setError("");
-    setMessage("");
+    setResult(null);
     try {
       const outcome = anchorId
-        ? await analyzeARSnapshotWithGemini(anchorId)
-        : await analyzeImageWithGemini(imageId!);
+        ? await analyzeARSnapshotWithDeepSeek(anchorId)
+        : await analyzeImageWithDeepSeek(imageId!);
       if (!isActionResult(outcome) || !outcome.ok) {
         setError(
           isActionResult(outcome) && !outcome.ok
@@ -40,10 +46,7 @@ export function DeepAnalysisButton({
         );
         return;
       }
-      const result = outcome.data;
-      setMessage(
-        `${result.provenance === "gemini" ? `Gemini (${result.model})` : "Heuristic fallback (non-ML)"}: ${result.summary}${result.fallbackReason ? ` ${result.fallbackReason}` : ""}`,
-      );
+      setResult(outcome.data);
       await Promise.all(
         [
           "ai-jobs",
@@ -69,11 +72,7 @@ export function DeepAnalysisButton({
   };
   return (
     <section className="space-y-2 border-t border-slate-200 pt-3">
-      <p className="text-xs text-slate-600">
-        Deep analysis sends this saved photo to Google Gemini. Free-tier inputs
-        may be reviewed to improve Google products. Use demonstration imagery
-        only.
-      </p>
+      <p className="text-xs text-slate-600">{DATA_NOTICE}</p>
       <p className="text-xs text-slate-600">
         Visual suggestions require engineer review. Photos do not measure crack
         width, concrete strength, tilt or settlement.
@@ -86,9 +85,29 @@ export function DeepAnalysisButton({
       >
         {pending ? "Analyzing saved photo…" : "Deep AI analysis"}
       </button>
-      <p role="status" className="text-xs text-slate-700 whitespace-pre-line">
-        {message}
-      </p>
+      <div role="status" className="space-y-2">
+        {result && (
+          <>
+            <p className="text-xs text-slate-700 whitespace-pre-line">
+              {result.provenance === "deepseek"
+                ? `DeepSeek (${result.model})`
+                : "Heuristic fallback (non-ML)"}
+              : {result.summary}
+              {result.fallbackReason ? ` ${result.fallbackReason}` : ""}
+            </p>
+            {result.recommendation ? (
+              <AiRecommendationCard
+                recommendation={result.recommendation}
+                model={result.model}
+              />
+            ) : (
+              <p className="text-xs text-slate-600">
+                {RECOMMENDATION_NEEDS_DEEPSEEK}
+              </p>
+            )}
+          </>
+        )}
+      </div>
       {error && (
         <p role="alert" className="text-xs text-red-700">
           {error}

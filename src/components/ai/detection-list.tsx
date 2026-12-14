@@ -22,8 +22,10 @@ function methodLabel(provenance: AIDamageDetection['provenance']): string {
       return 'Trained detector'
     case 'heuristic':
       return 'Heuristic (non-ML)'
+    case 'deepseek':
+      return 'DeepSeek'
     case 'gemini':
-      return 'Gemini'
+      return 'Gemini (legacy)'
     case 'synthetic':
     case 'legacy_synthetic':
       return 'Synthetic preview data'
@@ -226,7 +228,7 @@ export function DetectionList({ detections }: DetectionListProps) {
               <div className="text-xs text-slate-500 font-medium flex items-center gap-2 flex-wrap">
                 <span>Method: {methodLabel(detection.provenance)}</span>
                 <span className="tabular-nums" title="This value is not a calibrated measure of accuracy.">
-                  {detection.provenance === 'gemini'
+                  {detection.provenance === 'deepseek' || detection.provenance === 'gemini'
                     ? 'Model confidence'
                     : detection.provenance === 'model'
                       ? 'Detection score'

@@ -115,9 +115,9 @@ async function run() {
     const missingRoles = ["admin", "engineer", "inspector", "viewer"].filter((role) => !availableRoles.has(role));
     if (missingRoles.length) throw new Error(`Role demonstration incomplete: no active ${missingRoles.join(", ")} account. Provision these roles in Settings before the capstone walkthrough.`);
     console.log(
-      masked(values.GEMINI_API_KEY)
-        ? "Gemini cannot be tested from this export: sensitive values are placeholders. Use Settings → System Health → Verify Gemini at runtime on Preview."
-        : "A local Gemini key is available; run the runtime probes before judging output quality.",
+      masked(values.DEEPSEEK_API_KEY)
+        ? "DeepSeek cannot be tested from this export: sensitive values are placeholders. Use Settings → System Health → Verify DeepSeek at runtime on Preview."
+        : "A local DeepSeek key is available; run the runtime probes before judging output quality.",
     );
   } finally {
     await client.end();
