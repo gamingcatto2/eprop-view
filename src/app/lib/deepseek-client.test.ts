@@ -37,16 +37,16 @@ test('an unconfigured key fails before any network call', async () => {
 })
 
 test('request body uses the model, json mode, disabled thinking and an image data URL', async () => {
-  let seen: { url: string; headers: Record<string, string>; body: Record<string, unknown> } | null = null
+  const seen: { value?: { url: string; headers: Record<string, string>; body: Record<string, unknown> } } = {}
   const api = client(FAKE_KEY, async (url, init) => {
-    seen = { url: String(url), headers: init?.headers as Record<string, string>, body: JSON.parse(String(init?.body)) }
+    seen.value = { url: String(url), headers: init?.headers as Record<string, string>, body: JSON.parse(String(init?.body)) }
     return completion('{"answer":"inspect first"}')
   })
   const result = await api.generateStructured({ ...base, image: { data: 'AAAA', mimeType: 'image/jpeg' } })
   assert.equal(result.value.answer, 'inspect first')
   assert.equal(result.model, 'deepseek-flash')
-  assert.ok(seen)
-  const { url, headers, body } = seen as NonNullable<typeof seen>
+  assert.ok(seen.value)
+  const { url, headers, body } = seen.value
   assert.equal(url, 'https://api.deepseek.com/chat/completions')
   assert.equal(headers.authorization, `Bearer ${FAKE_KEY}`)
   assert.equal(body.model, 'deepseek-flash')

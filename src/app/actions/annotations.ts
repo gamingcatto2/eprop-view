@@ -11,6 +11,7 @@ import { canEditAnnotation, nextStatusAfterReview, shouldSnapshotCandidate } fro
 import { deriveCrackWidthMm } from '@/app/lib/capture/geometry'
 import { computeTrainingEligible } from '@/app/lib/capture/geometry'
 import { severityToScore } from '@/app/lib/damage-score'
+import { resolveEvidenceLocation } from '@/app/lib/storage-location'
 import type {
   AnnotationStatus,
   CaptureMetadataInput,
@@ -97,6 +98,41 @@ export interface AnnotationQueueItem {
   draftCount: number
   submittedCount: number
   approvedCount: number
+  /** Signed for one hour at read time; null when signing failed. */
+  thumbnailUrl: string | null
+  /** Project name, else the inspection location. */
+  siteName: string | null
+}
+
+type QueueImageRow = InspectionImage & {
+  inspections?: { location?: string | null; projects?: { name?: string | null } | null } | null
+}
+
+/** One createSignedUrls call per bucket for the whole page of images. */
+async function signQueueThumbnails(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  images: InspectionImage[]
+): Promise<Map<string, string>> {
+  const byBucket = new Map<string, { id: string; path: string }[]>()
+  for (const image of images) {
+    try {
+      const location = resolveEvidenceLocation(image)
+      const list = byBucket.get(location.bucket) ?? []
+      list.push({ id: image.id, path: location.path })
+      byBucket.set(location.bucket, list)
+    } catch {
+      // A malformed path gets no thumbnail; the card still links to the editor.
+    }
+  }
+  const urls = new Map<string, string>()
+  for (const [bucket, entries] of byBucket) {
+    const { data, error } = await supabase.storage.from(bucket).createSignedUrls(entries.map((entry) => entry.path), 3600)
+    if (error || !data) continue
+    data.forEach((signed, index) => {
+      if (signed?.signedUrl && !signed.error) urls.set(entries[index].id, signed.signedUrl)
+    })
+  }
+  return urls
 }
 
 async function loadImage(
@@ -519,7 +555,7 @@ export async function listAnnotationQueue(input?: {
 
   let query = supabase
     .from('inspection_images')
-    .select('*')
+    .select('*, inspections(location, projects(name))')
     .order('uploaded_at', { ascending: false })
     .limit(100)
 
@@ -532,7 +568,9 @@ export async function listAnnotationQueue(input?: {
   if (error) throw error
   if (!images || images.length === 0) return []
 
-  const imageIds = (images as InspectionImage[]).map((image) => image.id)
+  const rows = images as unknown as QueueImageRow[]
+  const imageIds = rows.map((image) => image.id)
+  const thumbnails = await signQueueThumbnails(supabase, rows)
   const { data: annotations, error: annotationError } = await supabase
     .from('image_annotations')
     .select('image_id, status')
@@ -549,14 +587,16 @@ export async function listAnnotationQueue(input?: {
     counts.set(row.image_id, entry)
   }
 
-  return (images as InspectionImage[])
-    .map((image) => {
+  return rows
+    .map(({ inspections, ...image }) => {
       const entry = counts.get(image.id) ?? { draft: 0, submitted: 0, approved: 0 }
       return {
-        image,
+        image: image as InspectionImage,
         draftCount: entry.draft,
         submittedCount: entry.submitted,
         approvedCount: entry.approved,
+        thumbnailUrl: thumbnails.get(image.id) ?? null,
+        siteName: inspections?.projects?.name || inspections?.location || null,
       }
     })
     .filter((item) => {
