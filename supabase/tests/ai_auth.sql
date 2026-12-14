@@ -24,6 +24,21 @@ END $$;
 SELECT pg_temp.assert_true((SELECT count(*)=1 FROM ai_damage_detections WHERE image_id='dd111111-1111-4111-8111-111111111111' AND provenance='gemini'),'failed replacement retains previous result');
 SELECT * FROM replace_image_detections('dd111111-1111-4111-8111-111111111111','aa111111-1111-4111-8111-111111111111','gemini','[]');
 SELECT pg_temp.assert_true((SELECT risk_score=0 FROM inspections WHERE id='cc111111-1111-4111-8111-111111111111'),'no findings clears stale automated risk');
+-- DeepSeek (migration 029) uses the same path; Gemini rows above stay valid.
+SELECT * FROM replace_image_detections('dd111111-1111-4111-8111-111111111111','aa222222-2222-4222-8222-222222222222','deepseek',
+ '[{"damage_type":"spalling","severity":"high","severity_score":70,"confidence":0.8,"notes":"Visual suggestion only"}]');
+SELECT pg_temp.assert_true((SELECT count(*)=1 FROM ai_damage_detections WHERE image_id='dd111111-1111-4111-8111-111111111111' AND provenance='deepseek'),'DeepSeek result persists for engineer');
+SELECT pg_temp.assert_true((SELECT risk_score=8.4 FROM inspections WHERE id='cc111111-1111-4111-8111-111111111111'),'risk derived from DeepSeek detections');
+SELECT * FROM replace_image_detections('dd111111-1111-4111-8111-111111111111','aa111111-1111-4111-8111-111111111111','deepseek','[]');
+SELECT pg_temp.assert_true((SELECT count(*)=0 FROM ai_damage_detections WHERE image_id='dd111111-1111-4111-8111-111111111111' AND provenance='deepseek'),'empty DeepSeek run clears its own unreviewed findings');
+DO $$ BEGIN
+  BEGIN
+    PERFORM replace_image_detections('dd111111-1111-4111-8111-111111111111','aa222222-2222-4222-8222-222222222222','openai','[]');
+    RAISE EXCEPTION 'Unknown provider accepted';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Invalid analysis payload' THEN RAISE; END IF;
+  END;
+END $$;
 SELECT pg_temp.assert_true(consume_rate_limit('test-auth-budget',1,60),'first auth attempt allowed');
 SELECT pg_temp.assert_true(NOT consume_rate_limit('test-auth-budget',1,60),'second auth attempt blocked');
 SET LOCAL ROLE authenticated;
@@ -51,6 +66,21 @@ BEGIN
   PERFORM pg_temp.assert_true((SELECT risk_score=0 FROM inspections WHERE id='cc111111-1111-4111-8111-111111111111'),'rejected evidence is excluded from risk');
   result := commit_image_analysis(image,actor,'gemini',NULL,'[]',NULL);
   PERFORM pg_temp.assert_true(result->'job'->>'status'='completed' AND result->'job'->>'method'='gemini','zero findings still record method and completion');
+  result := commit_image_analysis(image,actor,'deepseek',NULL,'[]',NULL);
+  PERFORM pg_temp.assert_true(result->'job'->>'status'='completed' AND result->'job'->>'method'='deepseek','DeepSeek runs record their own method');
+  result := commit_image_analysis(image,actor,'deepseek',NULL,rows,NULL);
+  PERFORM pg_temp.assert_true((SELECT count(*)=1 FROM ai_damage_detections WHERE image_id=image AND provenance='deepseek'),'DeepSeek commit persists findings');
+  UPDATE inspection_images SET ai_recommendation='{"action":"Schedule an engineer inspection.","urgency":"scheduled","steps":["Measure on site."]}',
+    ai_recommendation_model='deepseek-flash',ai_recommendation_at=now(),
+    capture_latitude=14.65071,capture_longitude=121.0484,capture_accuracy_m=12,capture_location_source='device_gps' WHERE id=image;
+  BEGIN
+    UPDATE inspection_images SET capture_latitude=95 WHERE id=image;
+    RAISE EXCEPTION 'out-of-range latitude accepted';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  BEGIN
+    UPDATE inspection_images SET capture_location_source='guess' WHERE id=image;
+    RAISE EXCEPTION 'unknown location source accepted';
+  EXCEPTION WHEN check_violation THEN NULL; END;
   SELECT id INTO STRICT model FROM ai_models WHERE format='heuristic' LIMIT 1;
   INSERT INTO ai_analysis_jobs(image_id,model_id,status,created_at) VALUES(image,model,'running',now()-interval '1 hour') RETURNING id INTO older;
   INSERT INTO ai_analysis_jobs(image_id,model_id,status) VALUES(image,model,'running') RETURNING id INTO newer;
@@ -84,4 +114,4 @@ BEGIN
 END $$;
 RESET ROLE;
 ROLLBACK;
-\echo PASS analysis transaction, Gemini provenance, risk reset and server-only rate budgets
+\echo PASS analysis transaction, Gemini and DeepSeek provenance, capture location checks, risk reset and server-only rate budgets
