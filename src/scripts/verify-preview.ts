@@ -62,6 +62,9 @@ async function run() {
           .replace(/COMMIT;\s*$/i, "");
         await client.query("BEGIN");
         try {
+          // 027's search function body is rejected by Postgres 17 at creation
+          // time; 029 replaces it. Bodies are still checked when called.
+          if (filename.startsWith("027_")) await client.query("SET LOCAL check_function_bodies = off");
           await client.query(sql);
           await client.query("INSERT INTO public._eprop_migrations(filename) VALUES($1)", [filename]);
           await client.query("COMMIT");
