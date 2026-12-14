@@ -26,6 +26,7 @@ import {
 import { SeverityBadge } from '@/components/ai/severity-badge'
 import { Button } from '@/components/ui/button'
 import { MarkerlessInspection } from '@/components/ar/markerless-inspection'
+import { InAppBrowserBanner } from '@/components/ar/in-app-browser-banner'
 import { useCaptureLocation } from '@/components/ar/use-capture-location'
 import { CaptureLocationChip } from '@/components/ar/capture-location-chip'
 import { formatCaptureLocation } from '@/app/lib/capture/location'
@@ -551,6 +552,7 @@ export default function ARPage() {
   const [mode, setMode] = useState<'markerless' | 'reference'>('markerless')
   const [active, setActive] = useState(false)
   return <div className="space-y-4">
+    {!active && <InAppBrowserBanner />}
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="group" aria-label="Inspection tracking method">
       <button type="button" aria-pressed={mode === 'markerless'} disabled={active}
         onClick={() => setMode('markerless')} className="min-h-12 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-semibold aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white disabled:opacity-60">Markerless / photo inspection</button>
