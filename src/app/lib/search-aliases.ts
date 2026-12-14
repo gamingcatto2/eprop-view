@@ -76,7 +76,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   { id: 'buildings', label: 'Buildings', href: '/settings?tab=buildings', aliases: ['master data', 'buildings', 'floors', 'elements', 'structural elements', 'csv import'] },
   { id: 'geohazard', label: 'Geohazard layers', href: '/settings?tab=geohazard', aliases: ['shapefile', 'geojson', 'kml', 'import layer', 'hazard layers', 'layers'] },
   { id: 'audit', label: 'Audit log', href: '/settings?tab=audit', aliases: ['history', 'who did', 'activity', 'audit trail'] },
-  { id: 'health', label: 'System health', href: '/settings?tab=health', aliases: ['verify gemini', 'gemini', 'status', 'health check', 'diagnostics'] },
+  { id: 'health', label: 'System health', href: '/settings?tab=health', aliases: ['verify deepseek', 'deepseek', 'verify gemini', 'gemini', 'status', 'health check', 'diagnostics'] },
   { id: 'config', label: 'Thresholds', href: '/settings?tab=config', aliases: ['configuration', 'thresholds', 'cost table', 'rules', 'aci', 'risk bands'] },
   { id: 'demo', label: 'Sample data', href: '/settings?tab=demo', aliases: ['seed', 'sample data', 'demo data', 'test accounts', 'reset'] },
   { id: 'ai-models', label: 'AI models', href: '/settings?tab=overview&focus=ai-models', aliases: ['registry', 'model registry', 'detector', 'onnx', 'model', 'models'] },

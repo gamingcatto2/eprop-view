@@ -45,7 +45,7 @@ export function shouldSnapshotCandidate(
   current: CandidateGeometry & { source: string; original_geometry: unknown },
   patch: { polygon?: unknown; bbox?: unknown; damageType?: string }
 ): boolean {
-  if (current.source !== 'heuristic' && current.source !== 'gemini' && current.source !== 'model') return false
+  if (current.source !== 'heuristic' && current.source !== 'gemini' && current.source !== 'deepseek' && current.source !== 'model') return false
   if (current.original_geometry) return false
   return geometryChanged(current, patch)
 }

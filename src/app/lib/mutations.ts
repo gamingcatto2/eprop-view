@@ -269,6 +269,7 @@ export function useCreateARAnchor() {
       snapshotDataUrl,
       gsdMmPerPx,
       scaleSource,
+      location,
     }: {
       sessionId: string
       inspectionId: string
@@ -282,6 +283,7 @@ export function useCreateARAnchor() {
       snapshotDataUrl?: string
       gsdMmPerPx?: number
       scaleSource?: ScaleSource
+      location?: { latitude: number; longitude: number; accuracyM: number | null; capturedAt: string }
     }) => {
       return createARAnchor({
         sessionId,
@@ -296,6 +298,7 @@ export function useCreateARAnchor() {
         snapshotDataUrl,
         gsdMmPerPx,
         scaleSource,
+        location,
       })
     },
     onSuccess: (_, variables) => {

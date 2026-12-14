@@ -188,8 +188,10 @@ export function AIAnalysisPanel({ imageId }: AIAnalysisPanelProps) {
         <p className="text-xs text-slate-600 font-medium">
           {latestJob.method === 'model'
             ? `Trained detector: ${latestJob.method_detail?.crack_count ?? 0} crack box(es)`
-            : latestJob.method === 'gemini'
-              ? 'Gemini image analysis'
+            : latestJob.method === 'deepseek'
+              ? 'DeepSeek image analysis'
+              : latestJob.method === 'gemini'
+                ? 'Gemini (legacy) image analysis'
               : `Heuristic: ${latestJob.method_detail?.other_count ?? detections?.length ?? 0} box(es)`}
           {latestJob.method === 'model' && (latestJob.method_detail?.other_count ?? 0) > 0
             ? ` · heuristic: ${latestJob.method_detail?.other_count} corrosion/spalling box(es)`
@@ -237,8 +239,10 @@ export function AIAnalysisPanel({ imageId }: AIAnalysisPanelProps) {
           {latestJob?.status === 'completed'
             ? latestJob.method === 'model'
               ? `The trained crack detector found no visible crack regions${(latestJob.method_detail?.other_count ?? 0) > 0 ? '; the heuristic proposed other defect types.' : ', and the heuristic proposed no other defect types.'}`
-              : latestJob.method === 'gemini'
-                ? 'Gemini reported no visible defect patterns.'
+              : latestJob.method === 'deepseek'
+                ? 'DeepSeek reported no visible defect patterns.'
+                : latestJob.method === 'gemini'
+                  ? 'Gemini (legacy) reported no visible defect patterns.'
                 : 'The heuristic reported no visible defect patterns.'
             : latestJob ? 'No findings are available for this image.' : 'Not analyzed yet. Run analysis to inspect this image.'}
         </div>

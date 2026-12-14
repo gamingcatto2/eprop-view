@@ -24,6 +24,16 @@ import { createProject, deleteProject, setProjectArchived, updateProject } from 
 import { paginateItems, resolveFocusedItemPage, resolveProjectPersonnel } from '@/app/lib/ui-helpers'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { ProjectLocationPicker } from '@/components/projects/project-location-picker'
+import { LocationAutocomplete } from '@/components/projects/location-autocomplete'
+
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN
+
+function pinProximity(latitude: string, longitude: string): [number, number] | null {
+  const lat = Number(latitude)
+  const lng = Number(longitude)
+  if (!latitude.trim() || !longitude.trim() || !Number.isFinite(lat) || !Number.isFinite(lng)) return null
+  return [lng, lat]
+}
 import type { Project } from '@/app/types'
 
 type FilterKey = 'all' | 'active' | 'completed' | 'on_hold' | 'cancelled' | 'archived'
@@ -968,13 +978,29 @@ export function ProjectGrid() {
                 <label htmlFor="proj-location" className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Location address / area
                 </label>
-                <input
-                  id="proj-location"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="e.g. Pasig City, Metro Manila"
-                  className="w-full rounded-lg border border-input px-3.5 py-2.5 text-sm focus:border-primary"
-                />
+                {MAPBOX_TOKEN ? (
+                  <LocationAutocomplete
+                    id="proj-location"
+                    value={location}
+                    onChange={setLocation}
+                    onSelect={(place) => {
+                      setLocation(place.label)
+                      setLatitude(place.latitude)
+                      setLongitude(place.longitude)
+                    }}
+                    proximity={pinProximity(latitude, longitude)}
+                    accessToken={MAPBOX_TOKEN}
+                    placeholder="e.g. Pasig City, Metro Manila"
+                  />
+                ) : (
+                  <input
+                    id="proj-location"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    placeholder="e.g. Pasig City, Metro Manila"
+                    className="w-full rounded-lg border border-input px-3.5 py-2.5 text-sm focus:border-primary"
+                  />
+                )}
               </div>
 
               <div className="sm:col-span-2">

@@ -239,7 +239,7 @@ function ReportDetailPageContent() {
         {activeTab === 'costs' && (
           report.inspection_id
             ? <CostPanel report={report} />
-            : needsInspection('Cost estimates', 'Link this report to an inspection to review and confirm repair cost estimates.')
+            : needsInspection('Cost estimates', 'Link this report to an inspection to enter repair cost estimates.')
         )}
 
         {activeTab === 'detections' && (

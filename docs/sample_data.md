@@ -81,7 +81,7 @@ The first four accounts keep the emails and passwords documented in `docs/user_c
 Across the eight sites:
 
 - 12 buildings, 38 floors and 153 structural elements.
-- 36 inspections in every status, about 60 photos, about 60 AI detections from every source (model, heuristic, Gemini, engineer), and about 50 annotations in every review state.
+- 36 inspections in every status, about 60 photos, about 60 AI detections from every source (model, heuristic, DeepSeek, engineer), and about 50 annotations in every review state.
 - Comment threads on the photos, 6 AR sessions, settlement series, rebound-hammer tests, boreholes, forensic assessments and checklists.
 - 14 reports with revision histories, recommendations and costs.
 - 25 maintenance tasks, 18 months of damage trends, risk hotspots, hazard layers and about 180 backdated audit events.
@@ -146,3 +146,7 @@ Building the sample surfaced three database gaps. Migration `028_evidence_access
 | `src/app/lib/seed/sample/writer.ts`, `reset.ts`, `verify.ts`, `index.ts` | Writing, removal, identity checks, orchestration |
 | `src/scripts/seed-sample.ts`, `src/scripts/seed-deploy.ts` | CLI and deploy hook |
 | `src/app/lib/sample-data.test.ts`, `src/app/lib/sample-seed-guard.test.ts` | Fixture integrity, CHECK constraints, guards |
+
+## DeepSeek provenance (migration 029)
+
+Sample version `2026.12.2` records image analyses as `deepseek` instead of `gemini`. The database accepts `deepseek` only after migration `029_deepseek_and_field_fixes.sql`, so run `npm run db:migrate` before reseeding or deploying with `SEED_SAMPLE_DATA=1`. Sample cost estimates and report recommendations keep their earlier provenance and show as legacy rows.

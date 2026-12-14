@@ -10,6 +10,8 @@ import { CaptureCorrection } from './capture-correction'
 import { preAnnotateImage } from '@/app/actions/pre-annotate'
 import { reviewAnnotation, submitImageAnnotations } from '@/app/actions/annotations'
 import { isActionResult } from '@/app/lib/action-result'
+import { formatCaptureLocation } from '@/app/lib/capture/location'
+import { AiRecommendationCard } from '@/components/ai/ai-recommendation'
 import type { BoundingBox, ImageAnnotation, InspectionImage, Point, Role } from '@/app/types'
 
 export function AnnotationEditor({
@@ -174,6 +176,9 @@ export function AnnotationEditor({
         </span>
         <span>{draft.saving ? 'Saving…' : draft.error ? 'Not saved' : 'Saved'}</span>
       </div>
+      <p className="text-xs font-medium text-slate-600 tabular-nums">
+        Location: {formatCaptureLocation(image) ?? 'Not recorded'}
+      </p>
 
       {(draft.error || notice) && (
         <p role="status" className={`rounded-lg border px-3 py-2 text-xs font-semibold ${draft.error ? 'border-red-200 bg-red-50 text-red-700' : 'border-[#EAEAEA] bg-slate-50 text-slate-700'}`}>
@@ -246,6 +251,10 @@ export function AnnotationEditor({
             scaleKnown={scaleKnown}
             gsdMmPerPx={image.gsd_mm_per_px ?? null}
           />
+
+          {image.ai_recommendation && (
+            <AiRecommendationCard recommendation={image.ai_recommendation} model={image.ai_recommendation_model} />
+          )}
 
           <CaptureCorrection image={image} onSaved={() => router.refresh()} />
 

@@ -2,18 +2,19 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import {
-  confirmCostEstimate,
   createRecommendation,
   getCostEstimates,
-  getRecommendationDraftContext,
+  getPhotoRecommendations,
   getRecommendations,
   saveCostEstimate,
   signRecommendation,
+  updateCostEstimate,
+  type PhotoRecommendation,
 } from '@/app/actions/reports-v2'
-import { draftRecommendation, suggestRepairCost } from '@/app/actions/gemini-analysis'
 import { updateDetectionCrackTaxonomy } from '@/app/actions/structural'
 import { getDetectionsForInspection } from '@/app/actions/ai'
-import { formatPhp, tableEstimate } from '@/app/lib/structural/cost-table'
+import { useProfile } from '@/app/lib/queries'
+import { COST_EDITOR_NOTE, canEditCosts, costAmount, costAmountSchema, costBasisSchema, formatPhpPlain } from '@/app/lib/report-costs'
 import {
   CAUSE_LABELS,
   ORIENTATION_LABELS,
@@ -31,28 +32,43 @@ import type {
   SeverityLevel,
   StructuralElement,
 } from '@/app/types'
+import { AiRecommendationCard } from '@/components/ai/ai-recommendation'
 import { Chip, EmptyState, Field, InlineMessage, Panel, formatDate, inputClass, textareaClass, useAsyncAction } from '@/components/structural/ui'
 
 const DAMAGE_TYPES: DamageType[] = ['crack', 'corrosion', 'spalling', 'deformation', 'leakage', 'none']
 const SEVERITIES: SeverityLevel[] = ['low', 'medium', 'high', 'critical']
 const ELEMENTS: StructuralElement[] = ['beam', 'column', 'slab', 'wall', 'foundation', 'facade', 'roof', 'general', 'other']
 
+const BASIS_PLACEHOLDER = 'e.g. Epoxy injection, 6 m, contractor quote dated ...'
+
+/** Returns the first validation message, or null when the amount and basis are acceptable. */
+function costInputError(amount: string, basis: string): string | null {
+  const parsedAmount = costAmountSchema.safeParse(amount.trim() === '' ? undefined : Number(amount))
+  if (!parsedAmount.success) return parsedAmount.error.issues[0]?.message ?? 'Check the amount.'
+  const parsedBasis = costBasisSchema.safeParse(basis)
+  if (!parsedBasis.success) return parsedBasis.error.issues[0]?.message ?? 'Check the basis.'
+  return null
+}
+
 /**
- * Cost and action.
+ * Repair cost.
  *
- * The AI range and the deterministic table are shown side by side on purpose.
- * When they disagree beyond the accepted band the panel refuses to treat the
- * figure as agreed until an engineer writes down why.
+ * The reviewing engineer enters a planning-level figure and states its basis.
+ * Every other role reads the saved estimates.
  */
 export function CostPanel({ report }: { report: Report }) {
+  const { data: profile } = useProfile()
+  const canEdit = canEditCosts(profile?.role)
   const [damageType, setDamageType] = useState<DamageType>('crack')
   const [severity, setSeverity] = useState<SeverityLevel>('medium')
   const [element, setElement] = useState<StructuralElement>('general')
-  const [context, setContext] = useState('')
+  const [amount, setAmount] = useState('')
+  const [basis, setBasis] = useState('')
   const [estimates, setEstimates] = useState<CostEstimate[]>([])
-  const [suggestion, setSuggestion] = useState<Awaited<ReturnType<typeof suggestRepairCost>> | null>(null)
-  const [reason, setReason] = useState('')
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editAmount, setEditAmount] = useState('')
+  const [editBasis, setEditBasis] = useState('')
+  const [formError, setFormError] = useState<string | null>(null)
   const { pending, error, success, run } = useAsyncAction()
 
   const refresh = useCallback(async () => {
@@ -68,16 +84,10 @@ export function CostPanel({ report }: { report: Report }) {
     void refresh()
   }, [refresh])
 
-  const tableValue = tableEstimate(damageType, severity, element)
-
-  const handleSuggest = async () => {
-    const result = await run('AI estimate generated.', () =>
-      suggestRepairCost({ damageType, severity, elementType: element, context: context.trim() })
-    )
-    if (result) setSuggestion(result)
-  }
-
   const handleSave = async () => {
+    const problem = costInputError(amount, basis)
+    setFormError(problem)
+    if (problem) return
     const saved = await run('Cost estimate saved.', () =>
       saveCostEstimate({
         inspectionId: report.inspection_id,
@@ -85,160 +95,193 @@ export function CostPanel({ report }: { report: Report }) {
         damageType,
         severity,
         elementType: element,
-        aiLowPhp: suggestion?.aiLowPhp ?? null,
-        aiLikelyPhp: suggestion?.aiLikelyPhp ?? null,
-        aiHighPhp: suggestion?.aiHighPhp ?? null,
-        aiBasis: suggestion?.basis ?? null,
-        aiConfidence: suggestion?.confidence ?? null,
+        amountPhp: Number(amount),
+        basis: basis.trim(),
       })
     )
-
     if (saved) {
-      setSelectedId(saved.id)
+      setAmount('')
+      setBasis('')
       await refresh()
     }
   }
 
-  const handleConfirm = async (id: string) => {
-    const confirmed = await run('Estimate confirmed.', () => confirmCostEstimate(id, reason.trim()))
-    if (confirmed) {
-      setReason('')
+  const startEdit = (estimate: CostEstimate) => {
+    setEditingId(estimate.id)
+    const current = costAmount(estimate)
+    setEditAmount(current == null ? '' : String(Math.round(current)))
+    setEditBasis(estimate.override_reason ?? '')
+    setFormError(null)
+  }
+
+  const handleUpdate = async (id: string) => {
+    const problem = costInputError(editAmount, editBasis)
+    setFormError(problem)
+    if (problem) return
+    const updated = await run('Cost estimate updated.', () =>
+      updateCostEstimate({ costEstimateId: id, amountPhp: Number(editAmount), basis: editBasis.trim() })
+    )
+    if (updated) {
+      setEditingId(null)
       await refresh()
     }
   }
 
   return (
-    <Panel
-      title="Repair Cost & Action"
-      description="Planning-level figures only. The table value is computed; the AI range is advisory and must agree or be justified."
-    >
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <Field label="Defect" htmlFor="cost-damage">
-          <select id="cost-damage" value={damageType} onChange={(event) => setDamageType(event.target.value as DamageType)} className={inputClass}>
-            {DAMAGE_TYPES.map((value) => <option key={value} value={value}>{value}</option>)}
-          </select>
-        </Field>
-        <Field label="Severity" htmlFor="cost-severity">
-          <select id="cost-severity" value={severity} onChange={(event) => setSeverity(event.target.value as SeverityLevel)} className={inputClass}>
-            {SEVERITIES.map((value) => <option key={value} value={value}>{value}</option>)}
-          </select>
-        </Field>
-        <Field label="Element" htmlFor="cost-element">
-          <select id="cost-element" value={element} onChange={(event) => setElement(event.target.value as StructuralElement)} className={inputClass}>
-            {ELEMENTS.map((value) => <option key={value} value={value}>{value}</option>)}
-          </select>
-        </Field>
-      </div>
+    <Panel title="Repair Cost" description="Planning-level repair cost entered by the reviewing engineer.">
+      {canEdit ? (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Field label="Defect" htmlFor="cost-damage">
+              <select id="cost-damage" value={damageType} onChange={(event) => setDamageType(event.target.value as DamageType)} className={inputClass}>
+                {DAMAGE_TYPES.map((value) => <option key={value} value={value}>{value}</option>)}
+              </select>
+            </Field>
+            <Field label="Severity" htmlFor="cost-severity">
+              <select id="cost-severity" value={severity} onChange={(event) => setSeverity(event.target.value as SeverityLevel)} className={inputClass}>
+                {SEVERITIES.map((value) => <option key={value} value={value}>{value}</option>)}
+              </select>
+            </Field>
+            <Field label="Element" htmlFor="cost-element">
+              <select id="cost-element" value={element} onChange={(event) => setElement(event.target.value as StructuralElement)} className={inputClass}>
+                {ELEMENTS.map((value) => <option key={value} value={value}>{value}</option>)}
+              </select>
+            </Field>
+          </div>
 
-      <Field label="Site context (optional)" htmlFor="cost-context">
-        <input
-          id="cost-context"
-          value={context}
-          onChange={(event) => setContext(event.target.value)}
-          className={inputClass}
-          placeholder="Access constraints, heritage structure, occupied building"
-        />
-      </Field>
+          <Field label="Estimated repair cost (PHP)" htmlFor="cost-amount">
+            <input
+              id="cost-amount"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={100_000_000}
+              step={1}
+              required
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+              className={inputClass}
+            />
+          </Field>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="rounded-md border border-slate-200 bg-slate-50 p-3.5">
-          <p className="text-xs font-semibold text-slate-500">Deterministic table</p>
-          <p className="text-xl font-bold text-slate-900 tabular-nums mt-1">{formatPhp(tableValue)}</p>
-          <p className="text-xs text-slate-500 font-medium mt-1">Damage type × severity × element multiplier.</p>
-        </div>
+          <Field label="Basis of estimate" htmlFor="cost-basis">
+            <textarea
+              id="cost-basis"
+              required
+              minLength={10}
+              maxLength={2000}
+              value={basis}
+              onChange={(event) => setBasis(event.target.value)}
+              className={`${textareaClass} min-h-[96px]`}
+              placeholder={BASIS_PLACEHOLDER}
+            />
+          </Field>
 
-        <div className="rounded-md border border-slate-200 bg-slate-50 p-3.5">
-          <p className="text-xs font-semibold text-slate-500">AI-assisted estimate</p>
-          {suggestion?.aiLikelyPhp != null ? (
-            <>
-              <p className="text-xl font-bold text-slate-900 tabular-nums mt-1">{formatPhp(suggestion.aiLikelyPhp)}</p>
-              <p className="text-xs text-slate-500 font-medium mt-1">
-                Range {formatPhp(suggestion.aiLowPhp)} – {formatPhp(suggestion.aiHighPhp)} · confidence {Math.round((suggestion.confidence ?? 0) * 100)}%
-              </p>
-            </>
-          ) : (
-            <p className="text-xs text-slate-500 font-medium mt-2">
-              {suggestion?.fallbackReason ? 'AI unavailable — table value applies.' : 'Not requested yet.'}
-            </p>
-          )}
-        </div>
-      </div>
+          {formError && <InlineMessage tone="error">{formError}</InlineMessage>}
+          {error && <InlineMessage tone="error">{error}</InlineMessage>}
+          {success && <InlineMessage tone="success">{success}</InlineMessage>}
 
-      {suggestion?.divergenceFlag && (
-        <div className="rounded-md border border-amber-300 bg-amber-50 p-3.5">
-          <p className="text-xs font-semibold text-amber-900">Divergence flagged</p>
-          <p className="text-xs text-amber-900 font-medium mt-1">{suggestion.divergenceReason}</p>
-          <p className="text-xs text-amber-900/80 font-medium mt-1">
-            An engineer must confirm the figure and state why before it is treated as agreed.
-          </p>
-        </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={pending}
+              className="inline-flex items-center justify-center bg-primary text-white text-xs font-semibold px-5 py-2.5 rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50 min-h-[44px]"
+            >
+              {pending ? 'Saving…' : 'Save estimate'}
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="text-xs font-medium text-slate-600">{COST_EDITOR_NOTE}</p>
       )}
-
-      {error && <InlineMessage tone="error">{error}</InlineMessage>}
-      {success && <InlineMessage tone="success">{success}</InlineMessage>}
-
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={handleSuggest}
-          disabled={pending}
-          className="inline-flex items-center justify-center bg-slate-900 text-white text-xs font-semibold px-5 py-2.5 rounded-md hover:bg-slate-800 transition-colors disabled:opacity-50 min-h-[44px]"
-        >
-          {pending ? 'Working…' : 'Ask AI for a range'}
-        </button>
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={pending || damageType === 'none'}
-          className="inline-flex items-center justify-center bg-primary text-white text-xs font-semibold px-5 py-2.5 rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50 min-h-[44px]"
-        >
-          Save estimate
-        </button>
-      </div>
 
       <div className="border-t border-slate-200 pt-4">
         <h4 className="text-xs font-semibold text-slate-500 mb-2">Estimates on this inspection</h4>
         {estimates.length === 0 ? (
-          <EmptyState title="No cost estimate yet" message="A saved estimate shows the table value, the AI range and its confirmation state." />
+          <EmptyState title="No cost estimate yet" message="Saved estimates show the amount, its basis and who confirmed it." />
         ) : (
           <ul className="divide-y divide-slate-100">
-            {estimates.map((estimate) => (
-              <li key={estimate.id} className="py-3 space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-700">{formatPhp(estimate.table_estimate_php)}</span>
-                  {estimate.ai_likely_php != null && (
-                    <Chip tone="info">AI {formatPhp(estimate.ai_likely_php)}</Chip>
+            {estimates.map((estimate) => {
+              const value = costAmount(estimate)
+              const editing = editingId === estimate.id
+              return (
+                <li key={estimate.id} className="py-3 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-slate-700 tabular-nums">
+                      {value == null ? 'Amount not recorded' : formatPhpPlain(value)}
+                    </span>
+                    <Chip tone={estimate.confirmed_at ? 'good' : 'neutral'}>
+                      {estimate.confirmed_at ? 'Confirmed' : 'Unconfirmed'}
+                    </Chip>
+                    <span className="text-xs text-slate-500 font-medium">
+                      {estimate.provenance === 'engineer' ? 'Engineer' : `${estimate.provenance} (legacy)`} · {formatDate(estimate.created_at)}
+                    </span>
+                  </div>
+                  {!editing && (
+                    <p className="text-xs text-slate-600 font-medium whitespace-pre-line">
+                      Basis: {estimate.override_reason?.trim() || 'not recorded'}
+                    </p>
                   )}
-                  {estimate.divergence_flag && <Chip tone="warn">Divergent</Chip>}
-                  <Chip tone={estimate.confirmed_at ? 'good' : 'neutral'}>
-                    {estimate.confirmed_at ? 'Confirmed' : 'Unconfirmed'}
-                  </Chip>
-                  <span className="text-xs text-slate-500 font-medium">
-                    {estimate.provenance} · {formatDate(estimate.created_at)}
-                  </span>
-                </div>
-                {estimate.ai_basis && <p className="text-xs text-slate-600 font-medium">{estimate.ai_basis}</p>}
-                {estimate.divergence_flag && !estimate.confirmed_at && (
-                  <div className="flex flex-wrap items-end gap-2">
-                    <input
-                      aria-label="Reason for confirming this estimate"
-                      value={selectedId === estimate.id ? reason : ''}
-                      onChange={(event) => { setSelectedId(estimate.id); setReason(event.target.value) }}
- className={`${inputClass} max-w-[320px]`}
-                      placeholder="Why the AI figure is credible despite the divergence"
-                    />
+                  {canEdit && !editing && (
                     <button
                       type="button"
-                      onClick={() => handleConfirm(estimate.id)}
-                      disabled={pending || selectedId !== estimate.id || reason.trim().length < 10}
-                      className="inline-flex items-center justify-center bg-amber-600 text-white text-xs font-semibold px-4 py-2.5 rounded-md hover:bg-amber-700 transition-colors disabled:opacity-40 min-h-[44px]"
+                      onClick={() => startEdit(estimate)}
+                      disabled={pending}
+                      className="inline-flex items-center justify-center bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-4 py-2.5 rounded-md hover:bg-slate-50 transition-colors disabled:opacity-50 min-h-[44px]"
                     >
-                      Confirm with reason
+                      Edit
                     </button>
-                  </div>
-                )}
-              </li>
-            ))}
+                  )}
+                  {canEdit && editing && (
+                    <div className="space-y-2">
+                      <Field label="Estimated repair cost (PHP)" htmlFor={`cost-edit-amount-${estimate.id}`}>
+                        <input
+                          id={`cost-edit-amount-${estimate.id}`}
+                          type="number"
+                          inputMode="numeric"
+                          min={1}
+                          max={100_000_000}
+                          step={1}
+                          value={editAmount}
+                          onChange={(event) => setEditAmount(event.target.value)}
+                          className={inputClass}
+                        />
+                      </Field>
+                      <Field label="Basis of estimate" htmlFor={`cost-edit-basis-${estimate.id}`}>
+                        <textarea
+                          id={`cost-edit-basis-${estimate.id}`}
+                          minLength={10}
+                          maxLength={2000}
+                          value={editBasis}
+                          onChange={(event) => setEditBasis(event.target.value)}
+                          className={`${textareaClass} min-h-[96px]`}
+                          placeholder={BASIS_PLACEHOLDER}
+                        />
+                      </Field>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleUpdate(estimate.id)}
+                          disabled={pending}
+                          className="inline-flex items-center justify-center bg-primary text-white text-xs font-semibold px-4 py-2.5 rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50 min-h-[44px]"
+                        >
+                          Save changes
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setEditingId(null); setFormError(null) }}
+                          disabled={pending}
+                          className="inline-flex items-center justify-center bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-4 py-2.5 rounded-md hover:bg-slate-50 transition-colors disabled:opacity-50 min-h-[44px]"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         )}
       </div>
@@ -247,16 +290,17 @@ export function CostPanel({ report }: { report: Report }) {
 }
 
 /**
- * Recommendations: AI drafts, an engineer signs.
+ * Recommendation, written and signed by the engineer.
  *
  * The signature is the boundary. A draft is editable text with no authority; a
- * signed recommendation is what prints.
+ * signed recommendation is what prints. Suggestions stored on analysed photos
+ * are listed for reference only.
  */
 export function RecommendationPanel({ report }: { report: Report }) {
   const [items, setItems] = useState<Recommendation[]>([])
+  const [suggestions, setSuggestions] = useState<PhotoRecommendation[]>([])
   const [text, setText] = useState('')
   const [currentId, setCurrentId] = useState<string | null>(null)
-  const [provenance, setProvenance] = useState<'gemini' | 'heuristic' | 'engineer'>('engineer')
   const { pending, error, success, run } = useAsyncAction()
 
   const refresh = useCallback(async () => {
@@ -271,31 +315,18 @@ export function RecommendationPanel({ report }: { report: Report }) {
     void refresh()
   }, [refresh])
 
-  const handleDraft = async () => {
-    const draft = await run('Draft generated.', () =>
-      getRecommendationDraftContext(report.id).then((context) => {
-        if (!context.available) {
-          // Thrown on the client so the sentence survives production error
-          // sanitisation, unlike a server-side throw.
-          throw new Error(context.reason)
-        }
-        return draftRecommendation({
-          damageType: context.damageType,
-          severity: context.severity,
-          elementType: context.elementType,
-          context: context.context,
-        })
-      })
-    )
-    if (draft) {
-      setProvenance(draft.provenance)
-      setText(`${draft.action}\n\n${draft.rationale}\n\n${draft.steps.map((step) => `• ${step}`).join('\n')}`)
-    }
-  }
+  useEffect(() => {
+    if (!report.inspection_id) return
+    let cancelled = false
+    getPhotoRecommendations(report.inspection_id)
+      .then((rows) => { if (!cancelled) setSuggestions(rows) })
+      .catch(() => { if (!cancelled) setSuggestions([]) })
+    return () => { cancelled = true }
+  }, [report.inspection_id])
 
   const handleSaveDraft = async () => {
     const created = await run('Draft saved.', () =>
-      createRecommendation({ reportId: report.id, draftText: text, provenance })
+      createRecommendation({ reportId: report.id, draftText: text, provenance: 'engineer' })
     )
     if (created) {
       setCurrentId(created.id)
@@ -318,15 +349,15 @@ export function RecommendationPanel({ report }: { report: Report }) {
   return (
     <Panel
       title="Recommendation"
-      description="Drafts use verified findings and saved costs. Review and sign the final wording before publication."
+      description="The reviewing engineer writes and signs the recommendation before publication."
     >
       <Field label="Recommendation text" htmlFor="recommendation-text">
         <textarea
           id="recommendation-text"
           value={text}
-          onChange={(event) => { setText(event.target.value); setProvenance('engineer') }}
- className={`${textareaClass} min-h-[140px]`}
-          placeholder="Draft with the AI, then edit until it says what you would sign."
+          onChange={(event) => setText(event.target.value)}
+          className={`${textareaClass} min-h-[140px]`}
+          placeholder="Write the recommendation you will sign."
         />
       </Field>
 
@@ -334,9 +365,6 @@ export function RecommendationPanel({ report }: { report: Report }) {
       {success && <InlineMessage tone="success">{success}</InlineMessage>}
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={handleDraft} disabled={pending} className="inline-flex items-center justify-center bg-slate-900 text-white text-xs font-semibold px-5 py-2.5 rounded-md hover:bg-slate-800 transition-colors disabled:opacity-50 min-h-[44px]">
-          Draft with AI
-        </button>
         <button type="button" onClick={handleSaveDraft} disabled={pending || !text.trim()} className="inline-flex items-center justify-center bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-5 py-2.5 rounded-md hover:bg-slate-50 transition-colors disabled:opacity-50 min-h-[44px]">
           Save draft
         </button>
@@ -346,22 +374,40 @@ export function RecommendationPanel({ report }: { report: Report }) {
       </div>
 
       <div className="border-t border-slate-200 pt-4">
+        <h4 className="text-xs font-semibold text-slate-500 mb-2">Suggestions from analysed photos</h4>
+        {suggestions.length === 0 ? (
+          <p className="text-xs font-medium text-slate-600">No analysed photo has a stored suggestion yet.</p>
+        ) : (
+          <ul className="space-y-3">
+            {suggestions.map((item) => (
+              <li key={item.imageId} className="space-y-1">
+                <p className="text-xs font-semibold text-slate-700">
+                  {item.caption}{item.location ? ` · ${item.location}` : ''}
+                </p>
+                <AiRecommendationCard recommendation={item.recommendation} model={item.model} compact />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="border-t border-slate-200 pt-4">
         <h4 className="text-xs font-semibold text-slate-500 mb-2">On this report</h4>
         {items.length === 0 ? (
-          <EmptyState title="No recommendation yet" message="Drafts and signed recommendations appear here with their state and provenance." />
+          <EmptyState title="No recommendation yet" message="Drafts and signed recommendations appear here with their state." />
         ) : (
           <ul className="divide-y divide-slate-100">
             {items.map((item) => (
               <li key={item.id} className="py-3 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <Chip tone={item.status === 'signed' ? 'good' : 'neutral'}>{item.status}</Chip>
-                  <Chip tone="info">{item.provenance}</Chip>
+                  <Chip tone="info">{item.provenance === 'gemini' ? 'Gemini (legacy)' : item.provenance === 'deepseek' ? 'DeepSeek' : item.provenance}</Chip>
                   <span className="text-xs text-slate-500 font-medium">
                     {formatDate(item.signed_at ?? item.created_at)}
                   </span>
                 </div>
                 <p className="text-xs text-slate-700 font-medium whitespace-pre-line">
-                  {item.final_text ?? item.draft_text ?? '—'}
+                  {item.final_text ?? item.draft_text ?? 'No text'}
                 </p>
               </li>
             ))}

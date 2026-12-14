@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import {
-  verifyGeminiIntegration,
-  type GeminiDiagnostic,
-} from "@/app/actions/gemini-analysis";
+  verifyDeepSeekIntegration,
+  type DeepSeekDiagnostic,
+} from "@/app/actions/deepseek-analysis";
 import { createClient } from "@/app/lib/supabase/client";
 import { Chip, EmptyState, Panel } from "@/components/structural/ui";
 
@@ -31,7 +31,7 @@ export function SystemHealth() {
   const [counts, setCounts] = useState<Partial<HealthCounts>>({});
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [diagnostics, setDiagnostics] = useState<GeminiDiagnostic[]>([]);
+  const [diagnostics, setDiagnostics] = useState<DeepSeekDiagnostic[]>([]);
   const [checking, setChecking] = useState(false);
   const [diagnosticError, setDiagnosticError] = useState("");
   const [schemaIssues, setSchemaIssues] = useState<string[]>([]);
@@ -169,11 +169,12 @@ export function SystemHealth() {
         </p>
       )}
       <section className="rounded-md border border-slate-200 p-3 space-y-2">
-        <h3 className="text-sm font-semibold">Gemini integration check</h3>
+        <h3 className="text-sm font-semibold">DeepSeek integration check</h3>
         <p className="text-xs text-slate-600">
-          Runs four schema/transport probes using synthetic imagery and supplied
-          example findings. Uses up to four API requests. This is not an
-          accuracy or engineering calibration benchmark.
+          Runs two probes: a synthetic grey image that must return no defect,
+          and a report narrative from supplied example findings. Uses up to
+          four paid API requests. This is not an accuracy or engineering
+          calibration benchmark.
         </p>
         <button
           type="button"
@@ -183,7 +184,7 @@ export function SystemHealth() {
             setChecking(true);
             setDiagnosticError("");
             try {
-              setDiagnostics(await verifyGeminiIntegration());
+              setDiagnostics(await verifyDeepSeekIntegration());
             } catch (error) {
               setDiagnosticError(
                 error instanceof Error
@@ -195,7 +196,7 @@ export function SystemHealth() {
             }
           }}
         >
-          {checking ? "Checking Gemini…" : "Verify Gemini at runtime"}
+          {checking ? "Checking DeepSeek…" : "Verify DeepSeek at runtime"}
         </button>
         {diagnosticError && (
           <p role="alert" className="text-xs text-red-700">
@@ -208,7 +209,7 @@ export function SystemHealth() {
               <strong>
                 {row.scenario}: {row.status}
               </strong>{" "}
-              · {row.model ?? "no Gemini response"}
+              · {row.model ?? "no DeepSeek response"}
               <p className="whitespace-pre-line">{row.detail}</p>
             </li>
           ))}

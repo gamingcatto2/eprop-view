@@ -1,10 +1,13 @@
 import fs from "node:fs";
 import { parse } from "dotenv";
 import { Client } from "pg";
-const project = "gbuwldihkmapzondxkto";
 const local = fs.existsSync(".env.preview.local")
   ? parse(fs.readFileSync(".env.preview.local"))
   : {};
+// The agreed project. Override with EPROP_PROJECT_REF for another demo project;
+// the URL and the database user must still name that same project.
+const project = process.env.EPROP_PROJECT_REF ?? local.EPROP_PROJECT_REF ?? "gbuwldihkmapzondxkto";
+if (!/^[a-z0-9]{20}$/.test(project)) throw new Error("EPROP_PROJECT_REF must be a 20-character Supabase project ref.");
 const values = { ...local, ...process.env };
 const target = values.NEXT_PUBLIC_SUPABASE_URL;
 const masked = (value: string | undefined) =>
@@ -59,6 +62,9 @@ async function run() {
           .replace(/COMMIT;\s*$/i, "");
         await client.query("BEGIN");
         try {
+          // 027's search function body is rejected by Postgres 17 at creation
+          // time; 029 replaces it. Bodies are still checked when called.
+          if (filename.startsWith("027_")) await client.query("SET LOCAL check_function_bodies = off");
           await client.query(sql);
           await client.query("INSERT INTO public._eprop_migrations(filename) VALUES($1)", [filename]);
           await client.query("COMMIT");
@@ -115,9 +121,9 @@ async function run() {
     const missingRoles = ["admin", "engineer", "inspector", "viewer"].filter((role) => !availableRoles.has(role));
     if (missingRoles.length) throw new Error(`Role demonstration incomplete: no active ${missingRoles.join(", ")} account. Provision these roles in Settings before the capstone walkthrough.`);
     console.log(
-      masked(values.GEMINI_API_KEY)
-        ? "Gemini cannot be tested from this export: sensitive values are placeholders. Use Settings → System Health → Verify Gemini at runtime on Preview."
-        : "A local Gemini key is available; run the runtime probes before judging output quality.",
+      masked(values.DEEPSEEK_API_KEY)
+        ? "DeepSeek cannot be tested from this export: sensitive values are placeholders. Use Settings → System Health → Verify DeepSeek at runtime on Preview."
+        : "A local DeepSeek key is available; run the runtime probes before judging output quality.",
     );
   } finally {
     await client.end();

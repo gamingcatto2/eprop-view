@@ -10,10 +10,20 @@ import { computeFinalDamageScore, scoreToRiskLevel, severityToScore } from '@/ap
 import { referencePoseSchema } from '@/app/lib/ar/printed-reference'
 import { sessionTrackingSchema } from '@/app/lib/ar/markerless'
 import { buildCaptureRow, orientedDimensions } from '@/app/lib/capture/geometry'
-import type { ARSession, ARAnchor, ARPose, Vector3, DamageType, SeverityLevel, ScaleSource } from '@/app/types'
+import { captureLocationSchema, toExifGpsIfd, toLocationColumns, type CaptureLocationInput } from '@/app/lib/capture/location'
+import type { ARSession, ARAnchor, ARPose, Vector3, DamageType, SeverityLevel, ScaleSource, AiRecommendation, CaptureLocationSource } from '@/app/types'
 
 const BUCKET = 'inspection-images'
 const MAX_SNAPSHOT_BYTES = 8 * 1024 * 1024
+
+interface LinkedImageRow {
+  source_anchor_id: string
+  ai_recommendation: AiRecommendation | null
+  capture_latitude: number | null
+  capture_longitude: number | null
+  capture_accuracy_m: number | null
+  capture_location_source: CaptureLocationSource | null
+}
 
 /**
  * Get the active AR session for an inspection, if any.
@@ -56,7 +66,34 @@ export async function getARAnchorsForInspection(inspectionId: string): Promise<A
 
   // Snapshots live in a private bucket. Return short-lived URLs rather than
   // storing (or exposing) object paths as if they were image sources.
-  const anchors = (data || []) as ARAnchor[]
+  const rawAnchors = (data || []) as ARAnchor[]
+
+  // The photo recommendation lives on the linked inspection image.
+  const linked = new Map<string, LinkedImageRow>()
+  const withSnapshots = rawAnchors.filter((anchor) => anchor.snapshot_path).map((anchor) => anchor.id)
+  if (withSnapshots.length) {
+    const { data: images, error: imageError } = await supabase
+      .from('inspection_images')
+      .select('source_anchor_id, ai_recommendation, capture_latitude, capture_longitude, capture_accuracy_m, capture_location_source')
+      .in('source_anchor_id', withSnapshots)
+    if (imageError) console.error('Linked scan photo lookup failed:', imageError.message)
+    for (const row of (images ?? []) as LinkedImageRow[]) linked.set(row.source_anchor_id, row)
+  }
+  const anchors = rawAnchors.map((anchor) => {
+    const image = linked.get(anchor.id)
+    if (!image) return anchor
+    const hasOwnLocation = anchor.capture_latitude != null && anchor.capture_longitude != null
+    return {
+      ...anchor,
+      ai_recommendation: image.ai_recommendation ?? null,
+      ...(hasOwnLocation || image.capture_latitude == null ? {} : {
+        capture_latitude: image.capture_latitude,
+        capture_longitude: image.capture_longitude,
+        capture_accuracy_m: image.capture_accuracy_m,
+        capture_location_source: image.capture_location_source,
+      }),
+    }
+  })
   const signed = await Promise.all(
     anchors.map(async (anchor) => {
       if (!anchor.snapshot_path) return anchor
@@ -159,6 +196,8 @@ interface CreateARAnchorInput {
   snapshotDataUrl?: string
   gsdMmPerPx?: number
   scaleSource?: ScaleSource
+  /** Device position at capture. Optional: capture never waits for location. */
+  location?: { latitude: number; longitude: number; accuracyM: number | null; capturedAt: string }
 }
 
 const createAnchorSchema = z
@@ -182,6 +221,8 @@ const createAnchorSchema = z
     snapshotDataUrl: z.string().max(12_000_000).optional(),
     gsdMmPerPx: z.number().positive().max(100).optional(),
     scaleSource: z.enum(['printed_reference', 'manual_gsd', 'unknown']).optional(),
+    // Validated against the current time below.
+    location: z.unknown().optional(),
   })
   .strict()
   .refine((input) => !input.pose.reference || input.pose.reference.target.inspectionId === input.inspectionId, {
@@ -195,7 +236,8 @@ async function storeSnapshot(
   supabase: Awaited<ReturnType<typeof createClient>>,
   dataUrl: string,
   inspectionId: string,
-  userId: string
+  userId: string,
+  location: CaptureLocationInput | null
 ): Promise<{
   storagePath: string
   sourceWidth: number
@@ -216,11 +258,14 @@ async function storeSnapshot(
     throw new Error('Snapshot is not a readable image')
   }
 
-  const normalized = await sharp(buffer)
+  let pipeline = sharp(buffer)
     .rotate()
     .resize({ width: 1920, height: 1920, fit: 'inside', withoutEnlargement: true })
     .jpeg({ quality: 85, mozjpeg: true })
-    .toBuffer()
+  // Canvas JPEGs carry no EXIF. Embed the device position so the file keeps it
+  // outside the database too (round trip covered by capture-location.test.ts).
+  if (location) pipeline = pipeline.withExifMerge({ IFD3: toExifGpsIfd(location) })
+  const normalized = await pipeline.toBuffer()
 
   const storagePath = `${inspectionId}/${userId}/ar-${crypto.randomUUID()}.jpg`
   const { error } = await supabase.storage
@@ -253,6 +298,15 @@ export async function createARAnchor(input: CreateARAnchorInput): Promise<ARAnch
     throw new Error(parsed.error.issues[0]?.message ?? 'Invalid marker payload')
   }
   const anchorInput = parsed.data
+  let location: CaptureLocationInput | null = null
+  if (anchorInput.location !== undefined && anchorInput.location !== null) {
+    const parsedLocation = captureLocationSchema().safeParse(anchorInput.location)
+    if (!parsedLocation.success) throw new Error('The device location is not valid. Capture again without location.')
+    location = parsedLocation.data
+  }
+  const locationColumns = location
+    ? { ...toLocationColumns(location, 'device_gps'), captured_at: location.capturedAt }
+    : {}
   // The server derives reference-local coordinates instead of trusting a second,
   // potentially contradictory position supplied by the client.
   if (anchorInput.pose.reference) {
@@ -302,7 +356,7 @@ export async function createARAnchor(input: CreateARAnchorInput): Promise<ARAnch
     anchorInput.severity && validSeverities.includes(anchorInput.severity) ? anchorInput.severity : null
 
   const snapshot = anchorInput.snapshotDataUrl
-    ? await storeSnapshot(supabase, anchorInput.snapshotDataUrl, anchorInput.inspectionId, userId)
+    ? await storeSnapshot(supabase, anchorInput.snapshotDataUrl, anchorInput.inspectionId, userId, location)
     : null
   const snapshotPath = snapshot?.storagePath ?? null
 
@@ -319,6 +373,7 @@ export async function createARAnchor(input: CreateARAnchorInput): Promise<ARAnch
       world_position: anchorInput.worldPosition ?? null,
       notes: anchorInput.notes ?? '',
       snapshot_path: snapshotPath,
+      ...locationColumns,
     })
     .select()
     .single()
@@ -365,6 +420,7 @@ export async function createARAnchor(input: CreateARAnchorInput): Promise<ARAnch
         source_anchor_id: data.id,
         capture_method: anchorInput.pose.reference ? 'ar_printed_reference' : 'ar_markerless',
         ...captureRow,
+        ...locationColumns,
       })
       if (imageError) {
         // The anchor is already saved; a missing image row must not fail the

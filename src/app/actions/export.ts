@@ -5,6 +5,7 @@ import { requireCapabilityCheck } from '@/app/lib/dal'
 import { z } from 'zod'
 import type { WorkspaceFilters } from '@/app/lib/workspace-filters'
 import { readAllRows, toCsv } from '@/app/lib/record-export'
+import { summarizeCost } from '@/app/lib/report-costs'
 
 /**
  * CSV export.
@@ -54,7 +55,7 @@ export async function exportReportsCsv(projectId?: string | null, filters?: Work
   let query = supabase
     .from('reports')
     .select(
-      'report_id, title, date, location, status, risk_score, key_findings, content_updated_at, project_name:projects(name), recommendations(status,draft_text,final_text,provenance,signed_at), report_limitations(standard_exclusions,free_text), cost_estimates(table_estimate_php,ai_likely_php,override_php,confirmed_at,divergence_flag)'
+      'report_id, title, date, location, status, risk_score, key_findings, content_updated_at, project_name:projects(name), recommendations(status,draft_text,final_text,provenance,signed_at), report_limitations(standard_exclusions,free_text), cost_estimates(table_estimate_php,override_php,override_reason,confirmed_at)'
     )
     .order('date', { ascending: false })
     .order('id')
@@ -105,12 +106,7 @@ export async function exportReportsCsv(projectId?: string | null, filters?: Work
     const allCosts = (report.cost_estimates ?? []) as any[]
     const confirmedCosts = allCosts
       .filter((item: any) => item.confirmed_at)
-      .map((item: any) => {
-        const overridePart = item.override_php != null ? `Override PHP ${item.override_php}; ` : ''
-        const tablePart = item.table_estimate_php != null ? `Table PHP ${item.table_estimate_php}` : 'Table PHP not recorded'
-        const aiPart = `AI likely PHP ${item.ai_likely_php ?? 'not recorded'}`
-        return `${overridePart}${tablePart}; ${aiPart}`
-      })
+      .map((item: any) => summarizeCost(item))
       .join('\n')
     const unconfirmedCostCount = allCosts.filter((item: any) => !item.confirmed_at).length
     const costEstimatesCell =

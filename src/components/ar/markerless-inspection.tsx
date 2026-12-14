@@ -9,9 +9,15 @@ import { useStartARSession, useEndARSession, useCreateARAnchor, useDeleteARAncho
 import { hasCapability } from '@/app/lib/role-utils'
 import { inspectionStartError } from '@/app/lib/ar/permission-errors'
 import { MarkerlessRuntime, type XRInspectionState } from './markerless-runtime'
+import { useCaptureLocation } from './use-capture-location'
+import { CaptureLocationChip } from './capture-location-chip'
+import { formatCaptureLocation } from '@/app/lib/capture/location'
+import { AiRecommendationCard } from '@/components/ai/ai-recommendation'
+import { deviceCheckLine, readXrEnvironment, xrUnavailableReason, type XrUnavailableReason } from '@/app/lib/ar/xr-environment'
+import { OpenElsewhereActions } from './open-elsewhere-actions'
 
 const IDLE: XRInspectionState = { active: false, sessionKey: null, tracking: false, hit: false, pins: {}, message: null }
-const UNSUPPORTED_AR_MESSAGE = 'This device or browser does not support markerless live scanning. Use camera/photo inspection to save evidence without spatial tracking or printed targets.'
+type ArStartError = { message: string; reason?: XrUnavailableReason; deviceCheck?: string }
 
 export function MarkerlessInspection({ onActiveChange }: { onActiveChange?: (active: boolean) => void }) {
   const { data: profile } = useProfile()
@@ -34,7 +40,7 @@ export function MarkerlessInspection({ onActiveChange }: { onActiveChange?: (act
   const [busy, setBusy] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [arStartError, setArStartError] = useState<{ message: string } | null>(null)
+  const [arStartError, setArStartError] = useState<ArStartError | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [label, setLabel] = useState('Inspection point')
   const [notes, setNotes] = useState('')
@@ -49,6 +55,8 @@ export function MarkerlessInspection({ onActiveChange }: { onActiveChange?: (act
   const runtime = useRef<MarkerlessRuntime | null>(null)
   const endRowRef = useRef(endRow)
   endRowRef.current = endRow
+  const location = useCaptureLocation()
+  const stopLocation = location.stop
 
   const closeRow = useCallback(async () => {
     const row = rowRef.current
@@ -63,8 +71,9 @@ export function MarkerlessInspection({ onActiveChange }: { onActiveChange?: (act
     if (videoRef.current) videoRef.current.srcObject = null
     setCameraActive(false)
     setCameraPlaying(false)
+    stopLocation()
     await closeRow()
-  }, [closeRow])
+  }, [closeRow, stopLocation])
 
   useEffect(() => {
     let mounted = true
@@ -73,6 +82,7 @@ export function MarkerlessInspection({ onActiveChange }: { onActiveChange?: (act
     if (!navigator.xr) setXrSupported(false)
     runtime.current = new MarkerlessRuntime((next) => { if (mounted) setState(next) }, () => {
       generation.current++
+      stopLocation()
       if (mounted) setNotice('Scanning session ended. Saved records remain available; spatial points will not be restored in a new session.')
       void closeRow().catch(() => { if (mounted) setError('The scanning session ended, but its record could not be closed. Reload before starting again.') })
     })
@@ -84,11 +94,12 @@ export function MarkerlessInspection({ onActiveChange }: { onActiveChange?: (act
       streamRef.current = null
       void closeRow().catch((cause) => console.error('Could not close inspection session:', cause))
     }
-  }, [closeRow])
+  }, [closeRow, stopLocation])
 
   const active = state.active || cameraActive
   useEffect(() => {
-    if (!arStartError) return
+    // Environment reasons stay until closed: they carry actions to take.
+    if (!arStartError || arStartError.reason) return
     const timeout = window.setTimeout(() => setArStartError(null), 8000)
     return () => window.clearTimeout(timeout)
   }, [arStartError])
@@ -100,11 +111,15 @@ export function MarkerlessInspection({ onActiveChange }: { onActiveChange?: (act
   const start = async (mode: 'webxr' | 'camera') => {
     if (busyRef.current || !selectedId) return
     if (mode === 'webxr' && xrSupported === false) {
-      setArStartError({ message: UNSUPPORTED_AR_MESSAGE })
+      const env = readXrEnvironment()
+      const reason = xrUnavailableReason(env)
+      setArStartError({ message: reason.message, reason, deviceCheck: deviceCheckLine(env, xrSupported) })
       return
     }
     busyRef.current = true
     setBusy(true); setError(null); setNotice(null); setArStartError(null)
+    // Synchronous, inside the tap: asks for location without delaying the camera.
+    location.start()
     const current = ++generation.current
     try {
       let key: string
@@ -167,7 +182,7 @@ export function MarkerlessInspection({ onActiveChange }: { onActiveChange?: (act
       }
       if (current !== generation.current) throw new Error('The session ended before the point could be saved')
       const marker = await createMarker({ sessionId: row.id, inspectionId: row.inspectionId,
-        label: label.trim() || 'Inspection point', notes, damageType: 'none', pose, snapshotDataUrl })
+        label: label.trim() || 'Inspection point', notes, damageType: 'none', pose, snapshotDataUrl, location: location.current() })
       if (current === generation.current) {
         runtime.current?.register(marker.id, pose)
         setDetailsOpen(false)
@@ -189,6 +204,15 @@ export function MarkerlessInspection({ onActiveChange }: { onActiveChange?: (act
       <div className="min-w-0 flex-1">
         <p className="font-semibold">Markerless live scanning unavailable</p>
         <p className="mt-1">{arStartError.message}</p>
+        {arStartError.reason && <div className="mt-3 space-y-3 text-slate-800">
+          <OpenElsewhereActions offerChrome={arStartError.reason.offerChrome} offerCopyLink={arStartError.reason.offerCopyLink} />
+          <button type="button" disabled={busy || !selectedId} onClick={() => { setArStartError(null); void start('camera') }}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50">Use camera/photo inspection</button>
+          {arStartError.deviceCheck && <details className="text-xs">
+            <summary className="min-h-[44px] cursor-pointer py-3 font-semibold">Device check</summary>
+            <p className="font-mono">{arStartError.deviceCheck}</p>
+          </details>}
+        </div>}
       </div>
       <button type="button" aria-label="Dismiss scanning error" onClick={() => setArStartError(null)} className="min-h-[44px] min-w-[44px] rounded-lg px-2 font-semibold">Close</button>
     </div>}
@@ -222,7 +246,10 @@ export function MarkerlessInspection({ onActiveChange }: { onActiveChange?: (act
       </div>)}
       {active && <div className="absolute inset-0 flex flex-col justify-between p-3 pointer-events-none">
         <div className="flex items-start justify-between gap-2 pointer-events-auto">
-          <p role="status" className="rounded-lg bg-black/80 p-2 text-xs text-white">{state.active ? state.tracking ? state.hit ? 'Surface detected · session only' : 'Aim at a surface' : 'Tracking lost' : 'Camera/photo annotation'}</p>
+          <div className="flex flex-col items-start gap-2">
+            <p role="status" className="rounded-lg bg-black/80 p-2 text-xs text-white">{state.active ? state.tracking ? state.hit ? 'Surface detected · session only' : 'Aim at a surface' : 'Tracking lost' : 'Camera/photo annotation'}</p>
+            <CaptureLocationChip status={location.status} accuracyM={location.accuracyM} />
+          </div>
           <button type="button" disabled={busy || saving} onClick={() => void stop().catch(() => setError('Could not close the session record. Reload before starting again.'))}
             className="min-h-[44px] rounded-lg bg-white px-3 text-sm font-semibold">End inspection</button>
         </div>
@@ -257,6 +284,8 @@ export function MarkerlessInspection({ onActiveChange }: { onActiveChange?: (act
           <p className="font-semibold">{marker.label}</p>
           <p className="text-xs text-slate-600">{marker.pose.sessionTracking?.kind === 'webxr-session-v1' ? 'WebXR session-only record · not a restored checkpoint' : marker.pose.sessionTracking?.kind === 'camera-frame-v1' ? 'Photo annotation · no spatial tracking' : marker.pose.reference ? 'Printed-reference record' : 'Legacy record'}</p>
           {marker.snapshot_path && <DeepAnalysisButton anchorId={marker.id} />}
+          {formatCaptureLocation(marker) && <p className="text-xs text-slate-600">Location: {formatCaptureLocation(marker)}</p>}
+          {marker.ai_recommendation && <div className="mt-2"><AiRecommendationCard recommendation={marker.ai_recommendation} compact /></div>}
           {marker.notes && <p className="text-sm text-slate-600">{marker.notes}</p>}
           {marker.image_url && <img src={marker.image_url} alt={`Evidence for ${marker.label}`} className="mt-2 h-24 w-36 rounded-lg object-cover" />}
         </div>

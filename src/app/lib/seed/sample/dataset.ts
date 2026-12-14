@@ -164,15 +164,15 @@ function weightedSeverity(defect: DefectPlan): 'low' | 'medium' | 'high' | 'crit
 const MODEL_FOR_PROVENANCE: Record<DefectPlan['provenance'], string | null> = {
   model: '$model:onnx',
   heuristic: '$model:heuristic',
-  gemini: null,
+  deepseek: null,
   engineer: null,
   synthetic: null,
 }
 
-const ANNOTATION_SOURCE: Record<DefectPlan['provenance'], 'manual' | 'heuristic' | 'gemini' | 'model'> = {
+const ANNOTATION_SOURCE: Record<DefectPlan['provenance'], 'manual' | 'heuristic' | 'deepseek' | 'model'> = {
   model: 'model',
   heuristic: 'heuristic',
-  gemini: 'gemini',
+  deepseek: 'deepseek',
   engineer: 'manual',
   synthetic: 'manual',
 }
@@ -413,7 +413,7 @@ export function buildSampleDataset(clock: Clock = createClock()): SampleDataset 
 
     // Jobs: what ran on this photo.
     const jobAt = addMinutes(uploadedAt, 4)
-    const jobRow = (key: string, method: 'model' | 'heuristic' | 'gemini', status: 'completed' | 'failed' | 'running', detail: Row, error = '') => ({
+    const jobRow = (key: string, method: 'model' | 'heuristic' | 'deepseek', status: 'completed' | 'failed' | 'running', detail: Row, error = '') => ({
       id: sampleId(`job:${imageKey}:${key}`),
       image_id: imageId,
       model_id: method === 'model' ? '$model:onnx' : method === 'heuristic' ? '$model:heuristic' : null,
@@ -433,12 +433,12 @@ export function buildSampleDataset(clock: Clock = createClock()): SampleDataset 
       case 'heuristic':
         tables.ai_analysis_jobs.push(jobRow('1', 'heuristic', 'completed', { primary: 'heuristic', flag: 'off', heuristic_latency_ms: 120 + rng.int(0, 80) }))
         break
-      case 'gemini':
-        tables.ai_analysis_jobs.push(jobRow('1', 'gemini', 'completed', { model: 'gemini-3.8-flash', fallback_reason: null }))
+      case 'deepseek':
+        tables.ai_analysis_jobs.push(jobRow('1', 'deepseek', 'completed', { model: 'deepseek-flash', fallback_reason: null }))
         break
       case 'failed':
-        tables.ai_analysis_jobs.push(jobRow('1', 'gemini', 'failed', { model: 'gemini-3.8-flash' }, 'Gemini quota exhausted (HTTP 429) on every fallback model. Nothing was saved; run the local detector instead.'))
-        tables.ai_analysis_jobs.push({ ...jobRow('2', 'heuristic', 'completed', { primary: 'heuristic', flag: 'off', fallback_reason: 'Run manually after the Gemini failure' }), started_at: addMinutes(jobAt, 30), completed_at: addMinutes(jobAt, 31), created_at: addMinutes(jobAt, 30) })
+        tables.ai_analysis_jobs.push(jobRow('1', 'deepseek', 'failed', { model: 'deepseek-flash' }, 'DeepSeek is temporarily unavailable (HTTP 503) after one retry. Nothing was saved; run the local detector instead.'))
+        tables.ai_analysis_jobs.push({ ...jobRow('2', 'heuristic', 'completed', { primary: 'heuristic', flag: 'off', fallback_reason: 'Run manually after the DeepSeek failure' }), started_at: addMinutes(jobAt, 30), completed_at: addMinutes(jobAt, 31), created_at: addMinutes(jobAt, 30) })
         break
       case 'running':
         tables.ai_analysis_jobs.push(jobRow('1', 'model', 'running', { primary: 'model', flag: 'on' }))
@@ -770,7 +770,7 @@ export function buildSampleDataset(clock: Clock = createClock()): SampleDataset 
         capture_notes: printed ? 'Scale from the printed 150 mm reference target in frame.' : 'Markerless capture; no metric scale.',
         annotation_suggested_at: addMinutes(at, 5),
       })
-      const analysis = capture[0].provenance === 'gemini' ? 'gemini' : capture[0].provenance === 'model' ? 'model' : 'heuristic'
+      const analysis = capture[0].provenance === 'deepseek' ? 'deepseek' : capture[0].provenance === 'model' ? 'model' : 'heuristic'
       addEvidence({
         imageKey: anchor.key,
         imageId: captureImageId,
