@@ -29,6 +29,7 @@
     "chart.js": "^4.5.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "exif-reader": "^2.0.3",
     "jsqr": "1.4.0",
     "lucide-react": "^1.16.0",
     "mapbox-gl": "3.20.0",

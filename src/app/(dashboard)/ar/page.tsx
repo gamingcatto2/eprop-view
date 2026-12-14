@@ -26,6 +26,10 @@ import {
 import { SeverityBadge } from '@/components/ai/severity-badge'
 import { Button } from '@/components/ui/button'
 import { MarkerlessInspection } from '@/components/ar/markerless-inspection'
+import { useCaptureLocation } from '@/components/ar/use-capture-location'
+import { CaptureLocationChip } from '@/components/ar/capture-location-chip'
+import { formatCaptureLocation } from '@/app/lib/capture/location'
+import { AiRecommendationCard } from '@/components/ai/ai-recommendation'
 
 function ARPageContent() {
   const { data: profile, isLoading: profileLoading } = useProfile()
@@ -58,6 +62,10 @@ function ARPageContent() {
   }, [selectedInspectionId, inspections])
 
   const inspectionId = selectedInspectionId
+  const captureLocation = useCaptureLocation()
+  const stopCaptureLocation = captureLocation.stop
+  const startCaptureLocation = captureLocation.start
+  const currentCaptureLocation = captureLocation.current
 
   const {
     activeMode,
@@ -160,6 +168,7 @@ function ARPageContent() {
   const wasActiveRef = useRef(false)
   useEffect(() => {
     if (wasActiveRef.current && !isActive) {
+      stopCaptureLocation()
       const sessionToClose = dbSessionIdRef.current
       dbSessionIdRef.current = null
       setDbSessionId(null)
@@ -169,7 +178,7 @@ function ARPageContent() {
       }
     }
     wasActiveRef.current = isActive
-  }, [isActive, inspectionId, endSessionRow])
+  }, [isActive, inspectionId, endSessionRow, stopCaptureLocation])
 
   const handleStart = useCallback(async () => {
     if (!inspectionId || startLock.current) return
@@ -178,6 +187,8 @@ function ARPageContent() {
     setStarting(true)
     setStartError(null)
     setMarkerError(null)
+    // Synchronous, inside the tap: the capture never waits for a position.
+    startCaptureLocation()
     try {
       // Printed references use the web camera on both Android and iPhone.
       await startProgressiveAR({ cameraOnly: true })
@@ -196,6 +207,7 @@ function ARPageContent() {
       }
     } catch (err) {
       if (generation === workspaceGeneration.current) setStartError(inspectionStartError(err, 'camera'))
+      stopCaptureLocation()
       await endProgressiveAR()
     } finally {
       if (generation === workspaceGeneration.current) {
@@ -203,7 +215,7 @@ function ARPageContent() {
         setStarting(false)
       }
     }
-  }, [inspectionId, startProgressiveAR, startARSession, endProgressiveAR, endSessionRow])
+  }, [inspectionId, startProgressiveAR, startARSession, endProgressiveAR, endSessionRow, startCaptureLocation, stopCaptureLocation])
 
   const handleEnd = useCallback(async () => {
     await endProgressiveAR()
@@ -219,11 +231,11 @@ function ARPageContent() {
       const { pose, snapshotDataUrl } = evidence
       await createARAnchor.mutateAsync({ sessionId: dbSessionId, inspectionId,
         label: `Marker ${anchors.length + 1}`, pose, damageType: 'none', snapshotDataUrl,
-        notes: `Manual point on ${evidence.pose.reference.target.label}. No defect classification was made.` })
+        notes: `Manual point on ${evidence.pose.reference.target.label}. No defect classification was made.`, location: currentCaptureLocation() })
     } catch (err) {
       setMarkerError(err instanceof Error ? err.message : 'Could not save the marker. Try again.')
     }
-  }, [isActive, dbSessionId, inspectionId, createARAnchor, captureEvidence, anchors.length])
+  }, [isActive, dbSessionId, inspectionId, createARAnchor, captureEvidence, anchors.length, currentCaptureLocation])
 
   const handleDeleteAnchor = useCallback(
     async (anchorId: string) => {
@@ -395,6 +407,11 @@ function ARPageContent() {
             frame={tracking.frame} viewport={tracking.viewport} placementPose={dbSessionId ? hitPose : null}
             trackingStatus={tracking.status} trackingMessage={tracking.message} placing={createARAnchor.isPending} />
           <AROverlay anchors={anchors} frame={tracking.frame} viewport={tracking.viewport} />
+          {isActive && (
+            <div className="pointer-events-none absolute left-3 top-3 z-20">
+              <CaptureLocationChip status={captureLocation.status} accuracyM={captureLocation.accuracyM} />
+            </div>
+          )}
         </div>
 
         {/* Controls Column */}
@@ -407,6 +424,7 @@ function ARPageContent() {
               inspectionId={inspectionId}
               hitPose={hitPose}
               captureEvidence={captureEvidence}
+              getLocation={currentCaptureLocation}
             />
           )}
 
@@ -474,6 +492,12 @@ function ARPageContent() {
                               ? `Reference: ${reference.target.label} · ${reference.target.id.slice(0, 8)}`
                               : 'Legacy marker — no printed reference'}
                           </div>
+                          {formatCaptureLocation(anchor) && (
+                            <div className="mt-1 text-xs text-slate-600">Location: {formatCaptureLocation(anchor)}</div>
+                          )}
+                          {anchor.ai_recommendation && (
+                            <div className="mt-2"><AiRecommendationCard recommendation={anchor.ai_recommendation} compact /></div>
+                          )}
                         </div>
                       </div>
 

@@ -153,3 +153,31 @@ export function formatCaptureLocation(row: {
   if (row.capture_location_source) details.push(SOURCE_LABELS[row.capture_location_source] ?? row.capture_location_source)
   return `${lat.toFixed(5)}, ${lng.toFixed(5)}${details.length ? ` (${details.join(', ')})` : ''}`
 }
+
+function toDmsRational(value: number): string {
+  const absolute = Math.abs(value)
+  const degrees = Math.floor(absolute)
+  const minutesFloat = (absolute - degrees) * 60
+  const minutes = Math.floor(minutesFloat)
+  // Hundredths of a second are about 0.3 m, finer than any phone fix.
+  let hundredths = Math.round((minutesFloat - minutes) * 60 * 100)
+  let carryMinutes = minutes
+  let carryDegrees = degrees
+  if (hundredths >= 6000) { hundredths -= 6000; carryMinutes++ }
+  if (carryMinutes >= 60) { carryMinutes -= 60; carryDegrees++ }
+  return `${carryDegrees}/1 ${carryMinutes}/1 ${hundredths}/100`
+}
+
+/**
+ * GPS IFD values in the string form sharp's withExif/withExifMerge expects
+ * (IFD3). Verified by a round trip through exif-reader in the unit tests.
+ */
+export function toExifGpsIfd(input: { latitude: number; longitude: number }): Record<string, string> {
+  return {
+    GPSVersionID: '2 3 0 0',
+    GPSLatitudeRef: input.latitude < 0 ? 'S' : 'N',
+    GPSLatitude: toDmsRational(input.latitude),
+    GPSLongitudeRef: input.longitude < 0 ? 'W' : 'E',
+    GPSLongitude: toDmsRational(input.longitude),
+  }
+}

@@ -6,6 +6,7 @@ import type { Report } from '@/app/types'
 import { getReportPublication } from '@/app/actions/reports-v2'
 import { formatPhp } from '@/app/lib/structural/cost-table'
 import { preparePrintEvidence } from '@/app/lib/print-evidence'
+import { formatCaptureLocation } from '@/app/lib/capture/location'
 
 interface PrintReportProps {
   reports: Report[]
@@ -65,6 +66,7 @@ function ReviewContent({ content }: { content: Publication }) {
         <ul className="space-y-2 mt-2 text-xs">
           {content.detections.map((detection) => <li key={detection.id} className="rounded-lg border border-slate-200 p-3">
             <strong>{detection.damage_type} · {detection.severity}</strong> · score {Number(detection.severity_score).toFixed(1)}/100 · method {detection.provenance ?? 'unknown'} · {detection.verified_by ? 'Engineer verified' : 'Unverified suggestion'}
+            {content.images.find((image) => image.id === detection.image_id)?.location && <p>Photo location: {content.images.find((image) => image.id === detection.image_id)?.location}.</p>}
             <p>{detection.provenance === 'heuristic' ? 'Heuristic response strength' : 'Model-reported confidence'}: {(detection.confidence * 100).toFixed(1)}%.</p>
             {detection.damage_type === 'crack' && <p>
               Recorded width: {detection.crack_width_mm == null ? 'not measured' : `${detection.crack_width_mm} mm`} · project width band: {detection.crack_width_band ?? 'unclassified'} · orientation: {detection.crack_orientation ?? 'not recorded'} · pattern: {detection.crack_pattern ?? 'not recorded'} · cause: {detection.crack_cause ?? 'undetermined'}.
@@ -74,13 +76,13 @@ function ReviewContent({ content }: { content: Publication }) {
           </li>)}
         </ul>
       </section>}
-      {content.images.length > 0 && <section><h4 className="text-sm font-bold">Photographic evidence</h4><div className="grid grid-cols-2 gap-3 mt-2">{content.images.map((image) => <figure key={image.id} className="border border-slate-200 p-2">{image.signed_url && <img src={image.signed_url} alt={image.caption} width={640} height={480} className="w-full h-auto" />}<figcaption className="text-xs mt-1">{image.caption}</figcaption></figure>)}</div></section>}
+      {content.images.length > 0 && <section><h4 className="text-sm font-bold">Photographic evidence</h4><div className="grid grid-cols-2 gap-3 mt-2">{content.images.map((image) => <figure key={image.id} className="border border-slate-200 p-2">{image.signed_url && <img src={image.signed_url} alt={image.caption} width={640} height={480} className="w-full h-auto" />}<figcaption className="text-xs mt-1">{image.caption}{image.location ? <> · Location: {image.location}</> : null}</figcaption></figure>)}</div></section>}
       {content.anchors.length > 0 && <section>
         <h4 className="text-sm font-bold">Captured inspection evidence</h4>
         <div className="grid grid-cols-2 gap-3 mt-2">
           {content.anchors.map((anchor) => <figure key={anchor.id} className="border border-slate-200 rounded-lg p-3">
             {anchor.image_url ? <img src={anchor.image_url} alt={`Captured evidence: ${anchor.label}`} width={640} height={480} className="w-full h-auto" /> : <p className="text-xs">No captured photograph for this point.</p>}
-            <figcaption className="text-xs mt-2">{anchor.label} · {anchor.damage_type ?? 'annotation'}. Coordinates are session/reference annotations, not surveyed measurements.</figcaption>
+            <figcaption className="text-xs mt-2">{anchor.label} · {anchor.damage_type ?? 'annotation'}. Coordinates are session/reference annotations, not surveyed measurements.{formatCaptureLocation(anchor) ? <> Capture location: {formatCaptureLocation(anchor)}.</> : null}</figcaption>
           </figure>)}
         </div>
       </section>}

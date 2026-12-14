@@ -6,6 +6,7 @@ import { requireRole } from '@/app/lib/dal'
 import { recordAuditEvent } from '@/app/lib/audit'
 import { checkDivergence, formatPhp, tableEstimate } from '@/app/lib/structural/cost-table'
 import { z } from 'zod'
+import { formatCaptureLocation } from '@/app/lib/capture/location'
 import type {
   AIDamageDetection,
   ARAnchor,
@@ -41,7 +42,7 @@ const reportUpdateSchema = z
     status: z.enum(['open', 'in_review', 'critical', 'completed']).optional(),
     riskScore: z.number().min(0).max(10).optional(),
     keyFindings: z.string().max(20_000).optional(),
-    findingsProvenance: z.enum(['gemini','heuristic','engineer']).optional(),
+    findingsProvenance: z.enum(['gemini','deepseek','heuristic','engineer']).optional(),
     reopen: z.boolean().default(false),
     expectedUpdatedAt: z.string().datetime({ offset: true }).nullish(),
   })
@@ -457,7 +458,7 @@ export async function getReportPublication(reportId: string): Promise<{
   costs: CostEstimate[]
   detections: AIDamageDetection[]
   anchors: ARAnchor[]
-  images: { id: string; caption: string; signed_url: string | null }[]
+  images: { id: string; caption: string; signed_url: string | null; location: string | null }[]
 }> {
   await requireRole(['engineer', 'admin'])
   const supabase = await createClient()
@@ -487,7 +488,7 @@ export async function getReportPublication(reportId: string): Promise<{
     const location = resolveEvidenceLocation(row)
     const { data, error } = await supabase.storage.from(location.bucket).createSignedUrl(location.path, 3600)
     if (error) throw new Error('Could not load photographic evidence for this report.')
-    return { id: String(row.id), caption: String(row.caption ?? 'Inspection evidence'), signed_url: data?.signedUrl ?? null }
+    return { id: String(row.id), caption: String(row.caption ?? 'Inspection evidence'), signed_url: data?.signedUrl ?? null, location: formatCaptureLocation(row) }
   }))
 
   return {

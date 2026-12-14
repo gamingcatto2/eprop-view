@@ -8,12 +8,15 @@ import { Button } from '@/components/ui/button'
 import type { ReferenceEvidence } from '@/app/lib/ar/capture-reference'
 import { gsdFromReference } from '@/app/lib/capture/geometry'
 import type { ARPose, DamageType, SeverityLevel } from '@/app/types'
+import type { CaptureLocationPayload } from './use-capture-location'
 
 interface ARAnchorFormProps {
   sessionId: string
   inspectionId: string
   hitPose?: ARPose | null
   captureEvidence: () => ReferenceEvidence | null
+  /** Latest device position at the moment of saving, when location is on. */
+  getLocation?: () => CaptureLocationPayload | undefined
   onSaved?: () => void
 }
 
@@ -29,7 +32,7 @@ const labelMap: Record<DamageType, string> = {
   none: 'Structural Member',
 }
 
-export function ARAnchorForm({ sessionId, inspectionId, hitPose, captureEvidence, onSaved }: ARAnchorFormProps) {
+export function ARAnchorForm({ sessionId, inspectionId, hitPose, captureEvidence, getLocation, onSaved }: ARAnchorFormProps) {
   const createAnchor = useCreateARAnchor()
   const { activeMode } = useARSessionContext()
   const evidenceUnavailable = activeMode === 'webxr'
@@ -127,6 +130,7 @@ export function ARAnchorForm({ sessionId, inspectionId, hitPose, captureEvidence
         snapshotDataUrl: evidence,
         gsdMmPerPx,
         scaleSource: freshPose.reference ? 'printed_reference' : 'unknown',
+        location: getLocation?.(),
       })
 
       setSnapshot(null)

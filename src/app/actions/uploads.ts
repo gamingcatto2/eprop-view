@@ -1,6 +1,7 @@
 'use server'
 
 import sharp from 'sharp'
+import exifReader from 'exif-reader'
 import { resolveEvidenceLocation } from '@/app/lib/storage-location'
 import type { Metadata as SharpMetadata } from 'sharp'
 import { z } from 'zod'
@@ -9,6 +10,13 @@ import { requireRole } from '@/app/lib/dal'
 import { enforceRateLimit } from '@/app/lib/rate-limit'
 import type { CaptureMetadataInput, InspectionImage } from '@/app/types'
 import { buildCaptureRow } from '@/app/lib/capture/geometry'
+import {
+  captureLocationSchema,
+  exifDateToIso,
+  exifGpsToDecimal,
+  toLocationColumns,
+  type CaptureLocationColumns,
+} from '@/app/lib/capture/location'
 
 const BUCKET = 'inspection-images'
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -44,14 +52,36 @@ const captureSchema = z
   })
   .strict()
 
-const finalizeSchema = z
-  .object({
-    inspectionId: z.string().uuid(),
-    storagePath: z.string().min(1).max(500),
-    caption: z.string().trim().max(200).optional(),
-    capture: captureSchema.optional(),
-  })
-  .strict()
+function finalizeSchema() {
+  return z
+    .object({
+      inspectionId: z.string().uuid(),
+      storagePath: z.string().min(1).max(500),
+      caption: z.string().trim().max(200).optional(),
+      capture: captureSchema.optional(),
+      /** Opt-in position of the device at upload time, used only when the file has no GPS. */
+      deviceLocation: captureLocationSchema().optional(),
+    })
+    .strict()
+}
+
+/**
+ * Read GPS and the original capture time before the re-encode strips EXIF.
+ * Unreadable EXIF is ignored: location is helpful, never required.
+ */
+function readExifCapture(exif: Buffer | undefined): { location: CaptureLocationColumns | null; capturedAt: string | null } {
+  if (!exif?.length) return { location: null, capturedAt: null }
+  try {
+    const parsed = exifReader(exif)
+    const gps = exifGpsToDecimal(parsed.GPSInfo as Parameters<typeof exifGpsToDecimal>[0])
+    return {
+      location: gps ? toLocationColumns(gps, 'exif') : null,
+      capturedAt: exifDateToIso(parsed.Photo?.DateTimeOriginal ?? null),
+    }
+  } catch {
+    return { location: null, capturedAt: null }
+  }
+}
 
 async function assertInspectionAccess(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -112,7 +142,7 @@ export async function prepareInspectionImageUpload(input: unknown): Promise<{
  */
 export async function finalizeInspectionImageUpload(input: unknown): Promise<InspectionImage> {
   const { userId, role } = await requireRole(['inspector', 'admin'])
-  const parsed = finalizeSchema.safeParse(input)
+  const parsed = finalizeSchema().safeParse(input)
   if (!parsed.success) {
     throw new Error('Invalid upload reference')
   }
@@ -183,6 +213,11 @@ export async function finalizeInspectionImageUpload(input: unknown): Promise<Ins
     throw new Error('Could not finalise the upload. Please retry.')
   }
 
+  const exifCapture = readExifCapture(metadata.exif)
+  const deviceLocation = parsed.data.deviceLocation
+  const locationColumns = exifCapture.location
+    ?? (deviceLocation ? toLocationColumns(deviceLocation, 'device_gps') : null)
+
   // The re-encode may have downscaled the image, so its stored dimensions —
   // not the source ones — are what GSD and annotation coordinates describe.
   const storedMetadata = await sharp(normalized).metadata()
@@ -201,6 +236,12 @@ export async function finalizeInspectionImageUpload(input: unknown): Promise<Ins
       caption: caption || 'Site photo',
       uploader_id: userId,
       ...captureRow,
+      ...(locationColumns ?? {}),
+      captured_at: exifCapture.capturedAt ?? captureRow.captured_at,
+      // The upload position is where the photo was sent from, not where it was taken.
+      ...(!exifCapture.location && deviceLocation && !captureRow.capture_notes
+        ? { capture_notes: 'Location recorded at upload, not at capture.' }
+        : {}),
     })
     .select()
     .single()
