@@ -9,7 +9,7 @@ EPROPVIEW is an undergraduate computer science capstone for recording property i
 - Private inspection photographs, comments, signed evidence URLs, and verified archival copies. Archival uses a second Supabase bucket; it is not an implemented external S3/Storj replication service.
 - Browser live image scanning reference tracking and markerless inspection records. Tracking is device-dependent; saved photographs can be deliberately submitted for deeper analysis. Live image scanning does not measure structural capacity, crack width, tilt, or settlement.
 - Camera and AR access are requested from the Start button. If a saved denial suppresses the prompt, restore this site’s Camera permission to Allow or Ask, check the browser’s camera access in device settings, then tap Start again. Previously granted access may start without another prompt. See the [browser permission rules](https://w3c.github.io/mediacapture-main/#dom-mediadevices-getusermedia).
-- Deterministic visual heuristics for live analysis, plus optional Gemini image classification, repair-cost suggestions, recommendations, and report narrative drafts. There is no trained defect-detection model or validated prediction-accuracy claim.
+- Deterministic visual heuristics for live analysis, plus optional DeepSeek image classification with a suggested next step per photo, and report narrative drafts. Repair costs and the signed report recommendation are written by the reviewing engineer. There is no trained defect-detection model or validated prediction-accuracy claim.
 - Structural observations including crack taxonomy, manually measured crack widths, settlement, rebound-hammer readings, soil investigation, erosion, and forensic assessments. Rebound strength correlation is indicative and requires calibration. Crack width bands are project-defined; ACI exposure limits are separate serviceability guidance.
 - Report revisions, optimistic concurrency checks, review requirements, engineer signatures, completed-report locking and reopening, printable evidence and limitations, and expiring/revocable public snapshots.
 - Shared URL filters and local saved filter presets across the dashboard, document workspace, and reports. Structural/detection filters for project-level maintenance and hotspots match inspections in that project.
@@ -25,10 +25,11 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-public-key
 SUPABASE_SERVICE_ROLE_KEY=your-server-only-key
 NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN=your-mapbox-token
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
-GEMINI_API_KEY=your-optional-server-only-key
+DEEPSEEK_API_KEY=your-optional-server-only-key
+# DEEPSEEK_MODEL=deepseek-flash
 ```
 
-Never put service-role or Gemini keys in `NEXT_PUBLIC_*` variables. `npm run dev` starts development; `npm run build` and `npm run start` run the production build.
+Never put service-role or DeepSeek keys in `NEXT_PUBLIC_*` variables. `npm run dev` starts development; `npm run build` and `npm run start` run the production build.
 
 ## Sample data
 
@@ -57,15 +58,17 @@ npm run db:migrate:preview
 
 Vercel CLI environment exports replace sensitive values with `[SENSITIVE]`. Those placeholders are not credentials and cannot establish whether the deployed key works. A Supabase API key is also not a PostgreSQL connection string. The verifier reports missing schema and absent demonstration roles rather than presenting setup as complete. Provision active admin, engineer, inspector, and viewer accounts for the capstone demonstration.
 
-## Gemini behavior
+## DeepSeek behavior
 
-Remote analysis happens on deliberate actions, not live camera frames. Validated Gemini responses are identified as `gemini`; deterministic fallback results are identified as `heuristic`. Reviewed engineering inputs and signatures remain separate. Model confidence and heuristic response strength are uncalibrated scores, not measured accuracy. Costs are provisional PHP planning ranges, not quotations.
+Remote analysis happens on deliberate actions, not live camera frames. The server calls the DeepSeek Chat Completions API with the model in `DEEPSEEK_MODEL` (default `deepseek-flash`), JSON output and thinking disabled. Validated DeepSeek responses are identified as `deepseek`; deterministic fallback results are identified as `heuristic`. Rows saved as `gemini` before the migration remain valid and display as "Gemini (legacy)". Reviewed engineering inputs and signatures remain separate. Model confidence and heuristic response strength are uncalibrated scores, not measured accuracy.
 
-The client tries `gemini-3.8-flash`, then `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` on quota exhaustion, temporary HTTP 408/500/502/503/504 errors, or connection timeouts/failures. Each model is attempted at most once; authorization, request and validation errors are not retried. Availability failures surface an identified fallback; malformed output is rejected. Existing reviewed findings survive replacement failures. Photos without a calibrated scale cannot create physical crack-width readings.
+The client retries once on HTTP 429, 500, 503 or 504, a busy server, a network failure or blank content. Authentication (401), an empty balance (402) and request errors (400, 422) are not retried. Availability failures fall back to the heuristic and say why; malformed output is rejected. Existing reviewed findings survive replacement failures. Photos without a calibrated scale cannot create physical crack-width readings.
 
-For a preview walkthrough, run the local detector on an inspection photo, review the proposed boxes, and reload the image. A completed run with zero findings stays in the history. Rejecting a false positive removes its contribution to inspection risk. Verifying a high or critical finding opens one maintenance priority, including after a retry. The local detector screens for crack-like lines, corrosion-like colour and spalling-like texture. Gemini can also suggest deformation or leakage from a deliberately submitted photo.
+Each DeepSeek photo analysis also stores a suggested next step (action, urgency and up to six steps) on the photo. It is shown as "AI suggestion, engineer review required" in scanning records, the annotate editor and the report Recommendations tab. Capture location (device GPS during live scanning, photo EXIF on upload, or the device location when the inspector opts in) is stored with each photo and printed with the evidence.
 
-An admin can use **Settings → System Health → Verify Gemini** on the runtime that holds the actual key. This makes up to four synthetic integration requests for image analysis, cost, recommendation, and narrative output. Passing these probes establishes connectivity and schema behavior, not engineering accuracy. Meaningful performance still requires an annotated evaluation set and engineer review. Free-tier submissions may be used by Google to improve products; use demonstration data without confidential/client-identifiable imagery.
+For a preview walkthrough, run the local detector on an inspection photo, review the proposed boxes, and reload the image. A completed run with zero findings stays in the history. Rejecting a false positive removes its contribution to inspection risk. Verifying a high or critical finding opens one maintenance priority, including after a retry. The local detector screens for crack-like lines, corrosion-like colour and spalling-like texture. DeepSeek can also suggest deformation or leakage from a deliberately submitted photo.
+
+An admin can use **Settings → System Health → Verify DeepSeek at runtime** on the runtime that holds the actual key. This makes two synthetic integration requests, an image negative control and a narrative draft. Passing these probes establishes connectivity and schema behavior, not engineering accuracy. Meaningful performance still requires an annotated evaluation set and engineer review. Photos and text sent for analysis are processed by DeepSeek under its terms; use demonstration data without confidential or client-identifiable imagery.
 
 ## Verification
 

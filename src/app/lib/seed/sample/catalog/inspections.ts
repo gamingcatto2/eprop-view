@@ -12,9 +12,9 @@ import type { SiteKey } from './sites'
  */
 
 export type ReviewState = 'verified' | 'rejected' | 'pending'
-export type Provenance = 'model' | 'heuristic' | 'gemini' | 'engineer' | 'synthetic'
+export type Provenance = 'model' | 'heuristic' | 'deepseek' | 'engineer' | 'synthetic'
 export type AnnotationState = 'none' | 'draft' | 'submitted' | 'approved' | 'mixed' | 'clean'
-export type AnalysisPlan = 'model' | 'heuristic' | 'gemini' | 'failed' | 'running' | 'empty' | 'none'
+export type AnalysisPlan = 'model' | 'heuristic' | 'deepseek' | 'failed' | 'running' | 'empty' | 'none'
 
 export interface DefectPlan {
   kind: DefectKind
@@ -137,10 +137,10 @@ export const INSPECTIONS: InspectionPlan[] = [
       },
       {
         key: 'N3-1', caption: 'Leakage and efflorescence at the retaining wall joint', material: 'concrete', elementType: 'wall',
-        surface: 'wet', lighting: 'low_light', camera: PHONE, analysis: 'gemini', annotation: 'submitted',
+        surface: 'wet', lighting: 'low_light', camera: PHONE, analysis: 'deepseek', annotation: 'submitted',
         defects: [
-          { kind: 'leakage', at: [0.38, 0.45], size: 0.32, raw: 46, confidence: 0.77, review: 'verified', provenance: 'gemini', note: 'Active seepage along the horizontal construction joint.' },
-          { kind: 'efflorescence', at: [0.66, 0.56], size: 0.22, raw: 22, confidence: 0.64, review: 'verified', provenance: 'gemini', note: 'Salt deposits below the joint; long-term leaching.' },
+          { kind: 'leakage', at: [0.38, 0.45], size: 0.32, raw: 46, confidence: 0.77, review: 'verified', provenance: 'deepseek', note: 'Active seepage along the horizontal construction joint.' },
+          { kind: 'efflorescence', at: [0.66, 0.56], size: 0.22, raw: 22, confidence: 0.64, review: 'verified', provenance: 'deepseek', note: 'Salt deposits below the joint; long-term leaching.' },
         ],
       },
     ],
@@ -233,10 +233,10 @@ export const INSPECTIONS: InspectionPlan[] = [
     images: [
       {
         key: 'B2-1', caption: 'Spalled precast fin with exposed bar', material: 'concrete', elementType: 'wall',
-        lighting: 'direct_sun', camera: DSLR, analysis: 'gemini', annotation: 'approved',
+        lighting: 'direct_sun', camera: DSLR, analysis: 'deepseek', annotation: 'approved',
         defects: [
-          { kind: 'spalling', at: [0.5, 0.5], size: 0.3, raw: 62, confidence: 0.84, review: 'verified', provenance: 'gemini', note: 'Spall with exposed, corroded reinforcement; fall hazard.' },
-          { kind: 'corrosion', at: [0.5, 0.52], size: 0.12, raw: 48, confidence: 0.71, review: 'verified', provenance: 'gemini', note: 'Section loss on the exposed bar is minor.' },
+          { kind: 'spalling', at: [0.5, 0.5], size: 0.3, raw: 62, confidence: 0.84, review: 'verified', provenance: 'deepseek', note: 'Spall with exposed, corroded reinforcement; fall hazard.' },
+          { kind: 'corrosion', at: [0.5, 0.52], size: 0.12, raw: 48, confidence: 0.71, review: 'verified', provenance: 'deepseek', note: 'Section loss on the exposed bar is minor.' },
         ],
         comments: [
           { by: 'david', text: 'Barricade the sidewalk below this bay until the fins are made safe.', after: 0, read: true },
@@ -295,10 +295,10 @@ export const INSPECTIONS: InspectionPlan[] = [
     images: [
       {
         key: 'B6-1', caption: 'Beam on grid 1 with visible deflection', material: 'concrete', elementType: 'beam',
-        lighting: 'diffuse', camera: PHONE, analysis: 'gemini', annotation: 'submitted',
+        lighting: 'diffuse', camera: PHONE, analysis: 'deepseek', annotation: 'submitted',
         defects: [
-          { kind: 'deformation', at: [0.5, 0.36], size: 0.8, raw: 64, confidence: 0.69, review: 'pending', provenance: 'gemini', note: 'Apparent mid-span sag; estimate span/250 or worse by eye.' },
-          { kind: 'crack', at: [0.5, 0.56], size: 0.2, angle: 92, widthMm: 0.4, raw: 42, confidence: 0.66, review: 'pending', provenance: 'gemini', orientation: 'vertical', pattern: 'multiple', cause: 'overload', note: 'Flexural cracks at mid-span soffit.' },
+          { kind: 'deformation', at: [0.5, 0.36], size: 0.8, raw: 64, confidence: 0.69, review: 'pending', provenance: 'deepseek', note: 'Apparent mid-span sag; estimate span/250 or worse by eye.' },
+          { kind: 'crack', at: [0.5, 0.56], size: 0.2, angle: 92, widthMm: 0.4, raw: 42, confidence: 0.66, review: 'pending', provenance: 'deepseek', orientation: 'vertical', pattern: 'multiple', cause: 'overload', note: 'Flexural cracks at mid-span soffit.' },
         ],
         comments: [{ by: 'sarah', text: 'Ask the tenant to stop loading this bay. I will check the design loads.', after: 1, read: true }],
       },
@@ -354,10 +354,10 @@ export const INSPECTIONS: InspectionPlan[] = [
     images: [
       {
         key: 'S2-1', caption: 'Stair landing soffit, spall with exposed bars', material: 'concrete', elementType: 'slab',
-        lighting: 'flash', camera: TABLET, analysis: 'gemini', annotation: 'approved',
+        lighting: 'flash', camera: TABLET, analysis: 'deepseek', annotation: 'approved',
         defects: [
-          { kind: 'spalling', at: [0.5, 0.46], size: 0.4, raw: 78, confidence: 0.91, review: 'verified', provenance: 'gemini', note: 'Large spall; bottom bars exposed over about 600 mm.' },
-          { kind: 'corrosion', at: [0.5, 0.48], size: 0.16, raw: 74, confidence: 0.86, review: 'verified', provenance: 'gemini', note: 'Section loss estimated at 20–30% on two bars.' },
+          { kind: 'spalling', at: [0.5, 0.46], size: 0.4, raw: 78, confidence: 0.91, review: 'verified', provenance: 'deepseek', note: 'Large spall; bottom bars exposed over about 600 mm.' },
+          { kind: 'corrosion', at: [0.5, 0.48], size: 0.16, raw: 74, confidence: 0.86, review: 'verified', provenance: 'deepseek', note: 'Section loss estimated at 20–30% on two bars.' },
         ],
         comments: [
           { by: 'sarah', text: 'Keep the stair closed. I am issuing a shoring instruction today.', after: 0, read: true },
@@ -366,8 +366,8 @@ export const INSPECTIONS: InspectionPlan[] = [
       },
       {
         key: 'S2-2', caption: 'Stair landing edge, secondary spall', material: 'concrete', elementType: 'slab',
-        lighting: 'flash', camera: TABLET, analysis: 'gemini', annotation: 'approved',
-        defects: [{ kind: 'spalling', at: [0.42, 0.6], size: 0.22, raw: 55, confidence: 0.8, review: 'verified', provenance: 'gemini', note: 'Cover delaminated along the landing edge.' }],
+        lighting: 'flash', camera: TABLET, analysis: 'deepseek', annotation: 'approved',
+        defects: [{ kind: 'spalling', at: [0.42, 0.6], size: 0.22, raw: 55, confidence: 0.8, review: 'verified', provenance: 'deepseek', note: 'Cover delaminated along the landing edge.' }],
       },
     ],
   },
@@ -378,8 +378,8 @@ export const INSPECTIONS: InspectionPlan[] = [
     images: [
       {
         key: 'S3-2', caption: 'Gymnasium south wall, leaking downpipe', material: 'block', elementType: 'wall',
-        surface: 'wet', lighting: 'diffuse', camera: TABLET, analysis: 'gemini', annotation: 'submitted',
-        defects: [{ kind: 'leakage', at: [0.62, 0.45], size: 0.3, raw: 30, confidence: 0.72, review: 'verified', provenance: 'gemini', note: 'Water staining from a split downpipe joint.' }],
+        surface: 'wet', lighting: 'diffuse', camera: TABLET, analysis: 'deepseek', annotation: 'submitted',
+        defects: [{ kind: 'leakage', at: [0.62, 0.45], size: 0.3, raw: 30, confidence: 0.72, review: 'verified', provenance: 'deepseek', note: 'Water staining from a split downpipe joint.' }],
       },
       {
         key: 'S3-1', caption: 'Truss 4 bearing, corrosion under the gutter', material: 'steel', elementType: 'beam',
@@ -452,8 +452,8 @@ export const INSPECTIONS: InspectionPlan[] = [
       },
       {
         key: 'H3-1', caption: 'Water entering the trial pit from the storm drain', material: 'masonry', elementType: 'foundation',
-        surface: 'wet', lighting: 'low_light', camera: PHONE, analysis: 'gemini', annotation: 'submitted',
-        defects: [{ kind: 'leakage', at: [0.5, 0.62], size: 0.36, raw: 58, confidence: 0.75, review: 'verified', provenance: 'gemini', note: 'Continuous inflow from a cracked clay drain.' }],
+        surface: 'wet', lighting: 'low_light', camera: PHONE, analysis: 'deepseek', annotation: 'submitted',
+        defects: [{ kind: 'leakage', at: [0.5, 0.62], size: 0.36, raw: 58, confidence: 0.75, review: 'verified', provenance: 'deepseek', note: 'Continuous inflow from a cracked clay drain.' }],
       },
     ],
   },
@@ -474,8 +474,8 @@ export const INSPECTIONS: InspectionPlan[] = [
       },
       {
         key: 'H5-1', caption: 'Efflorescence on the south façade below the gutter', material: 'masonry', elementType: 'wall',
-        surface: 'efflorescence', lighting: 'direct_sun', camera: PHONE, analysis: 'gemini', annotation: 'approved',
-        defects: [{ kind: 'efflorescence', at: [0.46, 0.4], size: 0.38, raw: 26, confidence: 0.7, review: 'verified', provenance: 'gemini', note: 'Salt bloom from repeated wetting.' }],
+        surface: 'efflorescence', lighting: 'direct_sun', camera: PHONE, analysis: 'deepseek', annotation: 'approved',
+        defects: [{ kind: 'efflorescence', at: [0.46, 0.4], size: 0.38, raw: 26, confidence: 0.7, review: 'verified', provenance: 'deepseek', note: 'Salt bloom from repeated wetting.' }],
       },
     ],
   },
@@ -519,8 +519,8 @@ export const INSPECTIONS: InspectionPlan[] = [
     images: [
       {
         key: 'L2-1', caption: 'Roof sheeting perforated by corrosion', material: 'steel', elementType: 'other',
-        lighting: 'direct_sun', camera: PHONE, analysis: 'gemini', annotation: 'approved',
-        defects: [{ kind: 'corrosion', at: [0.5, 0.45], size: 0.42, raw: 66, confidence: 0.82, review: 'verified', provenance: 'gemini', note: 'Through-corrosion at the eave laps.' }],
+        lighting: 'direct_sun', camera: PHONE, analysis: 'deepseek', annotation: 'approved',
+        defects: [{ kind: 'corrosion', at: [0.5, 0.45], size: 0.42, raw: 66, confidence: 0.82, review: 'verified', provenance: 'deepseek', note: 'Through-corrosion at the eave laps.' }],
       },
       {
         key: 'L2-2', caption: 'Portal rafter 3, surface rust', material: 'steel', elementType: 'beam',
@@ -665,8 +665,8 @@ export const AR_SESSIONS: ARSessionPlan[] = [
     anchors: [
       { key: 'AR3-a', label: 'E5 spall with exposed bar', damage: 'spalling', severity: 'high', minutesIn: 5, notes: 'Exposed bar 300 mm long.',
         capture: [
-          { kind: 'spalling', at: [0.58, 0.5], size: 0.3, raw: 62, confidence: 0.86, review: 'verified', provenance: 'gemini', note: 'Spall with exposed tie and main bar.' },
-          { kind: 'corrosion', at: [0.58, 0.52], size: 0.14, raw: 58, confidence: 0.8, review: 'verified', provenance: 'gemini', note: 'Visible section loss on the tie.' },
+          { kind: 'spalling', at: [0.58, 0.5], size: 0.3, raw: 62, confidence: 0.86, review: 'verified', provenance: 'deepseek', note: 'Spall with exposed tie and main bar.' },
+          { kind: 'corrosion', at: [0.58, 0.52], size: 0.14, raw: 58, confidence: 0.8, review: 'verified', provenance: 'deepseek', note: 'Visible section loss on the tie.' },
         ] },
       { key: 'AR3-b', label: 'E5 rust stain, upper', damage: 'corrosion', severity: 'medium', minutesIn: 12, notes: 'Staining above the spall.',
         capture: [{ kind: 'corrosion', at: [0.6, 0.35], size: 0.2, raw: 40, confidence: 0.67, review: 'pending', provenance: 'heuristic', note: 'Staining, no cracking yet.' }] },

@@ -14,7 +14,7 @@ import { ensureSampleAccounts, listAllUsers, writeSampleDataset, type Log } from
  * Bump SAMPLE_DATA_VERSION whenever the fixtures change: `ensure` reseeds an
  * environment whose recorded version differs, and skips one that matches.
  */
-export const SAMPLE_DATA_VERSION = '2026.12.1'
+export const SAMPLE_DATA_VERSION = '2026.12.2'
 
 /** Days the public sample share link stays valid after each seed or deploy. */
 const ACTIVE_SHARE_DAYS = 60

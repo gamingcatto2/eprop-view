@@ -145,7 +145,7 @@ describe('Sample dataset', () => {
     assert.deepEqual([...statuses('maintenance_priorities')].sort(), ['completed', 'deferred', 'in_progress', 'pending'])
     assert.ok(statuses('ai_analysis_jobs').has('failed') && statuses('ai_analysis_jobs').has('running'))
     const provenance = statuses('ai_damage_detections', 'provenance')
-    for (const value of ['model', 'heuristic', 'gemini', 'engineer']) assert.ok(provenance.has(value), `no ${value} detection`)
+    for (const value of ['model', 'heuristic', 'deepseek', 'engineer']) assert.ok(provenance.has(value), `no ${value} detection`)
     assert.ok(t.inspections.some((row) => row.lead_inspector_id == null), 'no unassigned inspection')
     assert.ok(t.cost_estimates.some((row) => row.divergence_flag === true), 'no divergent cost')
   })
