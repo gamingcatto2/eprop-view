@@ -47,7 +47,11 @@ export function DeepAnalysisButton({
         return;
       }
       setResult(outcome.data);
-      await Promise.all(
+      // Show the result at once. The page lists refresh in the background;
+      // waiting for all of them kept the button on "Analyzing" long after
+      // the analysis had finished.
+      setPending(false);
+      void Promise.all(
         [
           "ai-jobs",
           "ai-detections",
@@ -58,7 +62,7 @@ export function DeepAnalysisButton({
           "stats",
           "ar-anchors",
         ].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
-      );
+      ).catch(() => {});
     } catch (caught) {
       const raw = caught instanceof Error ? caught.message : "";
       setError(
