@@ -1,10 +1,13 @@
 import fs from "node:fs";
 import { parse } from "dotenv";
 import { Client } from "pg";
-const project = "gbuwldihkmapzondxkto";
 const local = fs.existsSync(".env.preview.local")
   ? parse(fs.readFileSync(".env.preview.local"))
   : {};
+// The agreed project. Override with EPROP_PROJECT_REF for another demo project;
+// the URL and the database user must still name that same project.
+const project = process.env.EPROP_PROJECT_REF ?? local.EPROP_PROJECT_REF ?? "gbuwldihkmapzondxkto";
+if (!/^[a-z0-9]{20}$/.test(project)) throw new Error("EPROP_PROJECT_REF must be a 20-character Supabase project ref.");
 const values = { ...local, ...process.env };
 const target = values.NEXT_PUBLIC_SUPABASE_URL;
 const masked = (value: string | undefined) =>
